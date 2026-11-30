@@ -128,7 +128,7 @@ that folder's README for the spec review). Rules:
   `overrides.css`: phone order is headline → portrait → buttons, desktop keeps the text
   column beside the portrait. The portrait shrinks with the viewport but never below
   250px; under 720px tall the floating chips are hidden so they don't cover it.
-- **WhatsApp is answered first by an AI assistant** — `AiAnswersNote.astro` states this
+- **WhatsApp is answered by Alex himself** — `WhoAnswersNote.astro` states this
   next to every place someone is about to write (hero CTA, contact card, contact form,
   floating button tooltip). Keep that disclosure if you touch the WhatsApp copy.
 - A case card whose product ships as a mobile app sets `stores` in the data file and
@@ -258,7 +258,7 @@ specimen at `local/design/skill-handoff-v2/components/skill-handoff.html`
 (the "הצעה" block). Under the download button, the card now carries a
 reassurance line, the 3 install steps as a numbered list (the old single
 text link is gone), the `/install-skill` detail link, a WhatsApp route
-(button + the reused `AiAnswersNote` disclosure — never re-typed, always
+(button + the reused `WhoAnswersNote` disclosure — never re-typed, always
 imported), and the two developer command lines as copy rows with their own
 copy button. Three new `data-track` labels join the existing download
 one, all computed from `skillKey`, never hand-typed per guide:

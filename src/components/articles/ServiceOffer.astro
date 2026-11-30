@@ -13,7 +13,7 @@
  * is the version that names the exact pain and advertises the service,
  * replacing the earlier draft that read as an apology.
  *
- * `AiAnswersNote` is imported, never re-typed as prose, per the ruling.
+ * `WhoAnswersNote` is imported, never re-typed as prose, per the ruling.
  * The WhatsApp button's `data-track` is computed from the slug, never
  * hand-typed per guide: `guide-offer-whatsapp-${slug}`.
  *
@@ -26,7 +26,7 @@
  * one at the end.
  */
 import WhatsAppIcon from "@components/home/WhatsAppIcon.astro";
-import AiAnswersNote from "@components/home/AiAnswersNote.astro";
+import WhoAnswersNote from "@components/home/WhoAnswersNote.astro";
 import { waLink } from "@/data/site-contact";
 
 interface Props {
@@ -60,5 +60,5 @@ const whatsappHref = waLink("היי אלכס, יש לי שאלה על ההעלא
       <span>לדבר איתי על ההעלאה</span>
     </a>
   </div>
-  <AiAnswersNote class="art-offer-note" />
+  <WhoAnswersNote class="art-offer-note" />
 </div>

@@ -14,12 +14,12 @@
  * Two states, driven by whether the article carries a `skill` (the
  * hand-off card), never by a new frontmatter field:
  * - `compact` (the hand-off card already showed a WhatsApp button and the
- *   AI-answers-first disclosure a few centimetres above): eyebrow + own-
- *   voice paragraph + examples link only — no `.ah-btn`, no `AiAnswersNote`.
+ *   who-answers disclosure a few centimetres above): eyebrow + own-
+ *   voice paragraph + examples link only — no `.ah-btn`, no `WhoAnswersNote`.
  * - full (no hand-off card above it, so this is the only place left to
  *   write to Alex from): adds the WhatsApp button and the disclosure.
  *
- * `AiAnswersNote` is imported, never re-typed as prose. All `data-track`
+ * `WhoAnswersNote` is imported, never re-typed as prose. All `data-track`
  * labels are computed from the slug, never hand-typed per guide:
  * `guide-about-examples-${slug}`, `guide-about-whatsapp-${slug}`,
  * `guide-about-home-${slug}`. The root element carries
@@ -34,7 +34,7 @@
  * `.art-about-link` verbatim — no new class, no new component.
  */
 import WhatsAppIcon from "@components/home/WhatsAppIcon.astro";
-import AiAnswersNote from "@components/home/AiAnswersNote.astro";
+import WhoAnswersNote from "@components/home/WhoAnswersNote.astro";
 import { waLink } from "@/data/site-contact";
 
 interface Props {
@@ -74,5 +74,5 @@ const whatsappHref = waLink();
       </a>
     )}
   </div>
-  {!compact && <AiAnswersNote class="art-about-note" />}
+  {!compact && <WhoAnswersNote class="art-about-note" />}
 </div>

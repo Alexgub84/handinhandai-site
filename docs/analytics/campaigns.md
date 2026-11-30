@@ -92,3 +92,25 @@ including the 12 faults that became rules, is
 This is the only campaign with reach numbers attached. It is the benchmark the
 store-skill campaign should be read against: 1 group, about 46,000 members, 26
 readers on the article.
+
+## WhatsApp number and label change — deploy date of `fix/whatsapp-personal-number`
+
+Not an announcement; a site change that affects how to read the label table
+across this date. Ordered by Alex, 29 Nov 2026: "change it all to my personal
+number." On deploy, every WhatsApp CTA on the site switched from the old
+business number (054-505-3620, answered first by Sasha, the AI assistant) to
+Alex's personal number (054-634-0926, answered by him directly), and the
+default greeting changed from asking for a diagnostic call to a plain hello.
+Seven homepage WhatsApp CTAs that were previously counted only by their visible
+text (`בואו נדבר` top-nav, the WhatsApp contact tile, both Services tracks, the
+CaseStudies closing CTA, the home About CTA, the WhyToggle CTA, the footer
+CTA) gained explicit `data-track` labels (`nav-whatsapp`,
+`contact-whatsapp`, `services-track-01-whatsapp`, `services-track-02-whatsapp`,
+`case-studies-whatsapp`, `about-whatsapp`, `why-toggle-whatsapp`,
+`footer-whatsapp`) in this change. A reviewer comparing click counts before
+and after this date should expect the old text-based labels to stop and the
+new named labels to start — that is this change, not a drop in traffic. The
+legal identity block (`/about`, `/privacy-sasha`, the legal footer) keeps the
+old business number on purpose, for Meta Business Verification. The old
+business line keeps running, now with a note from Sasha pointing people to the
+new personal number.

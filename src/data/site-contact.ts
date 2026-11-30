@@ -1,7 +1,20 @@
-const WHATSAPP_NUMBER = "972545053620";
+/**
+ * Single source of the WhatsApp number for every entry point on the site.
+ * Alex's personal number, supplied 2026-11-30 — swap here and nowhere else.
+ */
+const WHATSAPP_NUMBER = "972546340926";
+
+/** E.164 digits without the leading "+", for places that already expect that shape. */
+const WHATSAPP_E164 = WHATSAPP_NUMBER;
+
+/** Local 0-prefixed form, e.g. "0546340926" — derived, never retyped. */
+const LOCAL_DIGITS = `0${WHATSAPP_NUMBER.slice(3)}`;
+
+/** Formatted "05X-XXX-XXXX" display, derived from the local digits. */
+const PHONE_DISPLAY = `${LOCAL_DIGITS.slice(0, 3)}-${LOCAL_DIGITS.slice(3, 6)}-${LOCAL_DIGITS.slice(6)}`;
 
 /** Default greeting prefilled in the WhatsApp composer from homepage CTAs. */
-export const waGreeting = "היי אלכס, הגעתי מהאתר ואשמח לשיחת אבחון 🙂";
+export const waGreeting = "היי אלכס, הגעתי מהאתר";
 
 /** Build a wa.me link with optional custom prefilled text (falls back to the greeting). */
 export const waLink = (text?: string): string =>
@@ -16,15 +29,20 @@ export const legal = {
   city: { he: "רמת גן", en: "Ramat Gan" },
   /** Full address is published only on /about and the privacy identity block — never in footers. */
   address: { he: "האשל 8, רמת גן", en: "Ha'Eshel 8, Ramat Gan" },
+  /** Deliberately NOT derived from WHATSAPP_NUMBER above — this is the business
+   * line on file with Meta Business Verification and the tax documents, and
+   * must keep matching them character-for-character regardless of what
+   * number the site's WhatsApp CTAs point at. See manager ruling 2,
+   * 2026-11-29 (whatsapp-personal-number work order). */
   businessPhoneDisplay: "054-505-3620",
   businessPhoneTel: "+972545053620",
 } as const;
 
 export const siteContact = {
   email: "alexg@handinhandai.com",
-  phoneDisplay: "054-505-3620",
-  phoneTel: "+972545053620",
+  phoneDisplay: PHONE_DISPLAY,
+  phoneTel: `+${WHATSAPP_E164}`,
   whatsapp: `https://wa.me/${WHATSAPP_NUMBER}`,
-  /** WhatsApp link with the default diagnostic greeting — used by homepage CTAs. */
+  /** WhatsApp link with the default greeting — used by homepage CTAs. */
   whatsappCta: waLink(),
 } as const;

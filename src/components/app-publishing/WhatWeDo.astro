@@ -4,7 +4,7 @@
    Absorbs the old "איך זה עובד, צעד אחר צעד" 7-step walkthrough's remaining
    detail into `closingNote` below the numbered list (Steps.astro is
    deleted, not kept as a tenth section). Gains this page's first real
-   WhatsApp button, with the AI-answers-first disclosure next to it like
+   WhatsApp button, with the who-answers disclosure next to it like
    every other WhatsApp entry point on the site, and image slot 5: the
    five-step ProcessDiagram, visualizing the offer as a sequence before the
    numbered list spells it out in words. Content comes from this section's
@@ -12,7 +12,7 @@
 import NumberedList from "@/components/home/NumberedList.astro";
 import ProcessDiagram from "./ProcessDiagram.astro";
 import WhatsAppIcon from "@/components/home/WhatsAppIcon.astro";
-import AiAnswersNote from "@/components/home/AiAnswersNote.astro";
+import WhoAnswersNote from "@/components/home/WhoAnswersNote.astro";
 import { waLink } from "@/data/site-contact";
 import { waMessage, type WhatWeDoSectionData } from "@/data/app-publishing";
 
@@ -36,7 +36,7 @@ const cta = data.cta.kind === "whatsapp" ? waLink(waMessage) : undefined;
           <WhatsAppIcon class="h-[18px] w-[18px]" />
           {data.cta.label}
         </a>
-        <AiAnswersNote />
+        <WhoAnswersNote />
       </div>
     )}
   </div>

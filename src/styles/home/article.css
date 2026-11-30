@@ -981,7 +981,7 @@ body {
 }
 
 /* Single closing CTA + WhatsApp disclosure. `.ai-note` itself is imported
-   verbatim from overrides.css via the real AiAnswersNote.astro component —
+   verbatim from overrides.css via the real WhoAnswersNote.astro component —
    not redefined here. */
 .art-cta {
   margin-top: 32px;

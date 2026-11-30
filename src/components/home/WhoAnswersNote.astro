@@ -1,5 +1,5 @@
 ---
-/* Disclosure: the WhatsApp line is answered first by Alex's AI assistant.
+/* Disclosure: who actually answers the WhatsApp line — Alex, not a bot.
    Shown next to WhatsApp CTAs so people know what to expect before they write.
    `variant="line"` = one muted sentence, `variant="panel"` = bordered block. */
 import LucideIcon from "./LucideIcon.astro";
@@ -15,14 +15,13 @@ const { variant = "line", class: className } = Astro.props;
   <p class:list={["ai-note ai-note--panel", className]}>
     <span class="ai-note__ic"><LucideIcon name="bot" class="ct-i" /></span>
     <span>
-      <b>בוואטסאפ עונה ראשון העוזר הדיגיטלי שלי.</b>
-      הוא מברר מה אתם צריכים, תמיד זמין, ומעביר אליי — ואני חוזר אליכם בעצמי.
-      תמיד אפשר לבקש ממנו לדבר איתי ישירות.
+      <b>בוואטסאפ אני עונה בעצמי.</b>
+      אין בוט ואין מוקד. אם אני באמצע עבודה, אני חוזר אליכם כשאני מתפנה.
     </span>
   </p>
 ) : (
   <span class:list={["ai-note", className]}>
     <LucideIcon name="bot" class="ct-i" />
-    <span>בוואטסאפ עונה קודם העוזר הדיגיטלי שלי (AI), ואז אני</span>
+    <span>בוואטסאפ עונה אלכס בעצמו, לא עוזר אוטומטי. אם אני באמצע עבודה, התשובה מגיעה כשאני מתפנה.</span>
   </span>
 )}

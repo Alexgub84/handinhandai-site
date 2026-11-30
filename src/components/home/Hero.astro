@@ -5,7 +5,7 @@ import WhatsAppIcon from "./WhatsAppIcon.astro";
 import { siteContact } from "@/data/site-contact";
 import { homeProfile } from "@/data/home-profile";
 import { hasPublishedArticles } from "@/data/articles";
-import AiAnswersNote from "./AiAnswersNote.astro";
+import WhoAnswersNote from "./WhoAnswersNote.astro";
 
 
 const wa = siteContact.whatsappCta;
@@ -64,6 +64,7 @@ const rotating = ["למציאות.", "למערכת.", "לפיצ'ר."];
       target="_blank"
       rel="noopener noreferrer"
       class="ah-btn ah-btn-primary !rounded-xl !px-[18px] !py-2.5 !text-[15px]"
+      data-track="nav-whatsapp"
     >
       <WhatsAppIcon class="h-[18px] w-[18px]" />
       <span class="hidden sm:inline">בואו נדבר</span>
@@ -127,7 +128,7 @@ const rotating = ["למציאות.", "למערכת.", "לפיצ'ר."];
         שיחת אבחון ראשונה — בלי התחייבות
       </div>
 
-      <AiAnswersNote class="ah-ai-note" />
+      <WhoAnswersNote class="ah-ai-note" />
     </div>
 
     <div class="ah-visual relative aspect-[1/1.05] w-[min(100%,440px)] justify-self-center lg:w-[min(100%,560px)]">

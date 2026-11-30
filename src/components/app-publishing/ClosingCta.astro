@@ -5,7 +5,7 @@
    this page points to the same WhatsApp conversation, never a mix of
    competing actions. */
 import WhatsAppIcon from "@/components/home/WhatsAppIcon.astro";
-import AiAnswersNote from "@/components/home/AiAnswersNote.astro";
+import WhoAnswersNote from "@/components/home/WhoAnswersNote.astro";
 import { waLink } from "@/data/site-contact";
 import { waMessage, type ClosingCtaSectionData } from "@/data/app-publishing";
 
@@ -26,7 +26,7 @@ const cta = data.cta.kind === "whatsapp" ? waLink(waMessage) : undefined;
           <WhatsAppIcon class="h-[18px] w-[18px]" />
           {data.cta.label}
         </a>
-        <AiAnswersNote />
+        <WhoAnswersNote />
       </div>
     )}
   </div>
