@@ -1,6 +1,7 @@
 ---
 import { type Lang } from '@i18n/ui';
 import { buildOrganizationSchema } from '@/data/organization-schema';
+import { siteContact } from '@/data/site-contact';
 
 interface Props {
   lang: Lang;
@@ -38,18 +39,15 @@ const fullImageUrl = ogImage.startsWith('http')
 
 const pageTitle = `${title} | Hand in Hand AI`;
 
-// Organization JSON-LD — WhatsApp contactPoint sourced from Header.
-const WHATSAPP_E164 = '+972545053620';
-const WHATSAPP_URL = 'https://wa.me/972545053620';
-
+// Organization JSON-LD — WhatsApp contactPoint sourced from siteContact.
 const organizationSchema = {
   ...buildOrganizationSchema(siteOrigin),
   contactPoint: [
     {
       '@type': 'ContactPoint',
       contactType: 'customer support',
-      telephone: WHATSAPP_E164,
-      url: WHATSAPP_URL,
+      telephone: siteContact.phoneTel,
+      url: siteContact.whatsapp,
       availableLanguage: ['Hebrew', 'English'],
     },
   ],

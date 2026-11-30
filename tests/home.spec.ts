@@ -157,12 +157,37 @@ test.describe("homepage v3 (/)", () => {
     expect(headline!.y).toBeLessThan(portrait!.y + portrait!.height);
   });
 
-  test("tells people an AI assistant answers WhatsApp first", async ({ page }) => {
-    await expect(page.locator("#top .ai-note")).toContainText("העוזר הדיגיטלי");
-    await expect(page.locator("#contact .ai-note--panel")).toContainText("עונה ראשון העוזר הדיגיטלי");
-    await expect(page.locator("#contact .ct-ai-badge")).toContainText("עוזר AI");
+  test("tells people Alex himself answers WhatsApp, not a bot", async ({ page }) => {
+    await expect(page.locator("#top .ai-note")).toContainText("עונה אלכס בעצמו");
+    await expect(page.locator("#contact .ai-note--panel")).toContainText("בוואטסאפ אני עונה בעצמי");
+    await expect(page.locator("#contact .ct-ai-badge")).toContainText("עונה אלכס בעצמו");
     await expect(page.locator("[data-ct-form] .ai-note")).toBeVisible();
-    await expect(page.locator("[data-fw] .fw-tip")).toContainText("עוזר AI");
+    await expect(page.locator("[data-fw] .fw-tip")).toContainText("עונה אלכס בעצמו");
+
+    const body = await page.locator("body").innerText();
+    expect(body).not.toContain("עוזר AI");
+    expect(body).not.toContain("העוזר הדיגיטלי");
+    expect(body).not.toContain("סשה");
+  });
+
+  test("seven WhatsApp CTAs carry computed data-track labels pointing at the site number", async ({ page }) => {
+    const labels = [
+      "nav-whatsapp",
+      "contact-whatsapp",
+      "services-track-01-whatsapp",
+      "services-track-02-whatsapp",
+      "case-studies-whatsapp",
+      "about-whatsapp",
+      "why-toggle-whatsapp",
+      "footer-whatsapp",
+    ];
+    for (const label of labels) {
+      const el = page.locator(`[data-track="${label}"]`);
+      await expect(el).toHaveCount(1);
+      await expect(el).toHaveAttribute("href", new RegExp(WA.replace(".", "\\.")));
+    }
+
+    await expect(page.locator("#contact .ct-method.wa .v")).toHaveText(siteContact.phoneDisplay);
   });
 
   test("exposes ProfessionalService JSON-LD for SEO/AI findability", async ({ page }) => {

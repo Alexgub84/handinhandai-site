@@ -1,4 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
+import { siteContact } from '../src/data/site-contact';
+
+const WA = siteContact.whatsapp.replace('https://', '');
 
 // Issue #155, second half — regression guard. The old narrated "install as
 // a plugin" paragraph hand-wrote its developer command inside `.art-term`
@@ -91,6 +94,9 @@ for (const { path, skillKey } of SKILL_GUIDES) {
     await expect(copyButtons).toHaveCount(0);
 
     const waButton = page.locator(`[data-track="skill-handoff-whatsapp-${skillKey}"]`);
-    await expect(waButton).toHaveAttribute('href', /^https:\/\/wa\.me\/972545053620\?text=/);
+    await expect(waButton).toHaveAttribute(
+      'href',
+      new RegExp(`^https://${WA.replace('.', '\\.')}\\?text=`),
+    );
   });
 }

@@ -29,7 +29,7 @@ const personSchema = buildPersonSchema(siteOrigin);
         <li><strong>מס' עוסק:</strong> {legal.osekNumber}</li>
         <li><strong>כתובת:</strong> {legal.address.he}</li>
         <li><strong>טלפון:</strong> <a href={`tel:${legal.businessPhoneTel}`}>{legal.businessPhoneDisplay}</a></li>
-        <li><strong>WhatsApp (מענה אוטומטי חכם):</strong> <a href={siteContact.whatsapp}>{siteContact.phoneDisplay}</a></li>
+        <li><strong>WhatsApp:</strong> <a href={siteContact.whatsapp}>{siteContact.phoneDisplay}</a></li>
         <li><strong>דוא"ל:</strong> <a href={`mailto:${siteContact.email}`}>{siteContact.email}</a></li>
       </ul>
     </section>
@@ -49,7 +49,7 @@ const personSchema = buildPersonSchema(siteOrigin);
         <li><strong>Business (Osek) number:</strong> {legal.osekNumber}</li>
         <li><strong>Address:</strong> {legal.address.en}</li>
         <li><strong>Phone:</strong> <a href={`tel:${legal.businessPhoneTel}`}>{legal.businessPhoneDisplay}</a></li>
-        <li><strong>WhatsApp (smart automated line):</strong> <a href={siteContact.whatsapp}>{siteContact.phoneDisplay}</a></li>
+        <li><strong>WhatsApp:</strong> <a href={siteContact.whatsapp}>{siteContact.phoneDisplay}</a></li>
         <li><strong>Email:</strong> <a href={`mailto:${siteContact.email}`}>{siteContact.email}</a></li>
       </ul>
     </section>

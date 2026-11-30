@@ -17,7 +17,7 @@
    flagged to the manager as an open question; ship as specified, revisit if
    a fuller spec turns up. */
 import WhatsAppIcon from "@/components/home/WhatsAppIcon.astro";
-import AiAnswersNote from "@/components/home/AiAnswersNote.astro";
+import WhoAnswersNote from "@/components/home/WhoAnswersNote.astro";
 import { waLink } from "@/data/site-contact";
 import { pricingTable, addOns, exclusions, waMessage, type PricingSectionData } from "@/data/app-publishing";
 
@@ -101,7 +101,7 @@ const cta = data.cta.kind === "whatsapp" ? waLink(waMessage) : undefined;
           <WhatsAppIcon class="h-[18px] w-[18px]" />
           {data.cta.label}
         </a>
-        <AiAnswersNote />
+        <WhoAnswersNote />
       </div>
     )}
   </div>

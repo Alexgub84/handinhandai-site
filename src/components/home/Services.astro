@@ -95,7 +95,13 @@ const trackWa = (title: string): string => waLink(`היי אלכס, הגעתי �
               ))}
             </ol>
             <div class="tr-cta">
-              <a class="tr-btn" href={trackWa(t.title)} target="_blank" rel="noopener noreferrer">
+              <a
+                class="tr-btn"
+                href={trackWa(t.title)}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-track={`services-track-${t.no}-whatsapp`}
+              >
                 {t.cta} <LucideIcon name="arrow-left" class="tr-i" />
               </a>
             </div>

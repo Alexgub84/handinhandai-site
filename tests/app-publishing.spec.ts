@@ -181,7 +181,7 @@ test.describe("/app-publishing landing page", () => {
     expect(serialised).not.toContain("קישור למאמר");
   });
 
-  test("the AI-answers-first disclosure sits next to the WhatsApp CTA", async ({ page }) => {
+  test("the who-answers disclosure sits next to the WhatsApp CTA", async ({ page }) => {
     await expect(page.locator(".ai-note, .ai-note--panel").first()).toBeVisible();
     const cta = page.locator(`a[href*="${WA}"]`).first();
     await expect(cta).toBeVisible();
