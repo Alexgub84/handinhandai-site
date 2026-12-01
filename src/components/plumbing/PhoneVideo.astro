@@ -1,0 +1,75 @@
+---
+/* The phone-framed, muted video player for a service chapter's demo clip.
+ * New component shape for this page (work order's Design section allows
+ * exactly one new shape here plus the scene block). Bezel/shadow formula
+ * matches the earlier product-page design reference's phone-frame specimen,
+ * itself built from this site's own .cs-browser border/shadow formula in
+ * app.css — no new colour or radius invented, only hsl(var(--token))
+ * references.
+ *
+ * Markup matches the work order's Design section exactly: muted, playsinline,
+ * loop, controls, preload="metadata", poster — nothing plays itself on page
+ * load anywhere on this page.
+ */
+interface Props {
+  src: string;
+  poster: string;
+  caption: string;
+}
+
+const { src, poster, caption } = Astro.props;
+---
+
+<figure class="pv-phone">
+  <div class="pv-notch"></div>
+  <div class="pv-screen">
+    <video muted playsinline loop controls preload="metadata" poster={poster}>
+      <source src={src} type="video/mp4" />
+    </video>
+  </div>
+  <figcaption class="pv-caption">{caption}</figcaption>
+</figure>
+
+<style>
+  .pv-phone {
+    width: min(240px, 60vw);
+    margin: 0 auto;
+    aspect-ratio: 1080 / 1920;
+    border-radius: 34px;
+    padding: 9px;
+    background: hsl(var(--foreground));
+    box-shadow: 0 30px 60px -30px hsl(var(--shadow) / var(--shadow-a));
+    position: relative;
+  }
+  .pv-notch {
+    position: absolute;
+    inset-block-start: 9px;
+    inset-inline: 0;
+    margin-inline: auto;
+    width: 34%;
+    height: 14px;
+    border-radius: 999px;
+    background: hsl(var(--foreground));
+    z-index: 2;
+  }
+  .pv-screen {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 24px;
+    overflow: hidden;
+    background: hsl(var(--background-deep));
+  }
+  .pv-screen video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .pv-caption {
+    margin-block-start: 10px;
+    text-align: center;
+    font-size: 13px;
+    color: hsl(var(--muted-foreground));
+  }
+</style>

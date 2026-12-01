@@ -1,0 +1,66 @@
+---
+/* Chapter 1 — his morning, not our product (docs/landing-page.md). He has to
+ * recognise himself before any product or logo appears: a scene, one plain
+ * line of what we do (no product nouns), one photo (not generated — see
+ * ImagePlaceholder below), one WhatsApp question. */
+import ImagePlaceholder from "@/components/app-publishing/ImagePlaceholder.astro";
+import WhatsAppIcon from "@/components/home/WhatsAppIcon.astro";
+import { hero, waLink } from "@/data/plumbing";
+---
+
+<section class="pg-section pl-hero" dir="rtl">
+  <div class="pg-wrap pl-hero-wrap">
+    <div class="pl-scene">
+      {hero.sceneLines.map((line) => <p>{line}</p>)}
+    </div>
+    <p class="pl-what-we-do">{hero.whatWeDo}</p>
+
+    <ImagePlaceholder alt={hero.photo.alt} caption={hero.photo.caption} aspect="4/3" />
+
+    <div class="pl-cta-row">
+      <a
+        href={waLink}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="ah-btn ah-btn-primary"
+        data-track="plumbing-hero-whatsapp"
+      >
+        <WhatsAppIcon class="h-[18px] w-[18px]" />
+        <span>{hero.ctaLabel}</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .pl-hero-wrap {
+    max-width: 640px;
+  }
+  .pl-scene {
+    display: grid;
+    gap: 10px;
+    margin-block-end: 18px;
+  }
+  .pl-scene p {
+    margin: 0;
+    font-size: clamp(1.3rem, 3.4vw, 1.9rem);
+    font-weight: 800;
+    line-height: 1.35;
+    color: hsl(var(--foreground));
+  }
+  .pl-what-we-do {
+    margin: 0 0 28px;
+    font-size: clamp(1.02rem, 1.8vw, 1.15rem);
+    color: hsl(var(--muted-foreground));
+    line-height: 1.6;
+  }
+  .pl-cta-row {
+    margin-block-start: 28px;
+    display: flex;
+    justify-content: center;
+  }
+  .pl-cta-row .ah-btn {
+    text-align: center;
+    white-space: normal;
+  }
+</style>

@@ -1,0 +1,46 @@
+---
+/* Chapter 5 — how we know this works (docs/landing-page.md). Type only, no
+ * visuals, no charts, no logos: the real-use numbers, set large. */
+import { evidence } from "@/data/plumbing";
+---
+
+<section class="pg-section pl-evidence" dir="rtl">
+  <div class="pg-wrap pl-evidence-wrap">
+    <h2 class="pg-h2">איך אנחנו יודעים שזה עובד</h2>
+    <ul class="pl-numbers">
+      {evidence.numbers.map((line) => <li>{line}</li>)}
+    </ul>
+    <p class="pl-framing">{evidence.framing}</p>
+  </div>
+</section>
+
+<style>
+  .pl-evidence-wrap {
+    max-width: 680px;
+  }
+  .pl-evidence .pg-h2 {
+    text-align: center;
+    margin-block-end: 28px;
+  }
+  .pl-numbers {
+    list-style: none;
+    margin: 0 0 20px;
+    padding: 0;
+    display: grid;
+    gap: 16px;
+  }
+  .pl-numbers li {
+    font-size: clamp(1.1rem, 2.4vw, 1.4rem);
+    font-weight: 800;
+    color: hsl(var(--foreground));
+    line-height: 1.45;
+    text-align: center;
+  }
+  .pl-framing {
+    margin: 0;
+    text-align: center;
+    font-size: 14.5px;
+    color: hsl(var(--muted-foreground));
+    font-style: italic;
+  }
+</style>

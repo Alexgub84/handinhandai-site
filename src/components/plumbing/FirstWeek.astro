@@ -1,0 +1,28 @@
+---
+/* Chapter 7 — what the first week looks like (docs/landing-page.md): three
+ * steps written as his days, not onboarding stages. No visual — the
+ * chapter doesn't read thin enough to need one. Reuses the site's existing
+ * NumberedList component (src/components/home/) rather than re-deriving
+ * its markup. */
+import NumberedList from "@/components/home/NumberedList.astro";
+import { firstWeek } from "@/data/plumbing";
+
+const items = firstWeek.steps.map((text) => ({ text }));
+---
+
+<section class="pg-section pl-first-week" dir="rtl">
+  <div class="pg-wrap pl-first-week-wrap">
+    <h2 class="pg-h2">איך נראה השבוע הראשון</h2>
+    <NumberedList items={items} />
+  </div>
+</section>
+
+<style>
+  .pl-first-week-wrap {
+    max-width: 640px;
+  }
+  .pl-first-week .pg-h2 {
+    text-align: center;
+    margin-block-end: 28px;
+  }
+</style>
