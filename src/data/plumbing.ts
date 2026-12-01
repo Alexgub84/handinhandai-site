@@ -78,7 +78,7 @@ export const serviceA: ServiceChapterData = {
   video: {
     src: "/videos/orders.mp4",
     poster: "/videos/orders-poster.jpg",
-    caption: "מסך אמיתי, שם העסק הוחלף.",
+    caption: "הדגמה. כל מה שמוצג קיים במערכת.",
   },
 };
 
@@ -95,7 +95,7 @@ export const serviceB: ServiceChapterData = {
   video: {
     src: "/videos/operations.mp4",
     poster: "/videos/operations-poster.jpg",
-    caption: "מסך אמיתי, שם העסק הוחלף.",
+    caption: "הדגמה. כל מה שמוצג קיים במערכת.",
   },
 };
 
@@ -108,7 +108,7 @@ export const evidence = {
     "3,760 שורות צ'ק ליסט שסומנו מהטלפון, בשבועיים.",
     "367 דוחות שהופקו.",
     "115 ליקויים שנפתחו ונמעקבו.",
-    "1,529 פריטים ממוחרגים משמונה מחירוני ספקים.",
+    "1,529 פריטים בקטלוג, משמונה מחירוני ספקים.",
   ],
   framing: "המספרים האלה הם שלנו, מהעסקים שמריצים את זה. לא הדגמה.",
 };
