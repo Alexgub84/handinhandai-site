@@ -1,9 +1,9 @@
 ---
 /* Chapter 1 — his morning, not our product (docs/landing-page.md). He has to
  * recognise himself before any product or logo appears: a scene, one plain
- * line of what we do (no product nouns), one photo (not generated — see
- * ImagePlaceholder below), one WhatsApp question. */
-import ImagePlaceholder from "@/components/app-publishing/ImagePlaceholder.astro";
+ * line of what we do (no product nouns), one WhatsApp question. Manager
+ * ruling (2026-12-01, after landing-390.png): no photo placeholder here —
+ * the scene text and the two phone-framed films are the page's visuals. */
 import WhatsAppIcon from "@/components/home/WhatsAppIcon.astro";
 import { hero, waLink } from "@/data/plumbing";
 ---
@@ -14,8 +14,6 @@ import { hero, waLink } from "@/data/plumbing";
       {hero.sceneLines.map((line) => <p>{line}</p>)}
     </div>
     <p class="pl-what-we-do">{hero.whatWeDo}</p>
-
-    <ImagePlaceholder alt={hero.photo.alt} caption={hero.photo.caption} aspect="4/3" />
 
     <div class="pl-cta-row">
       <a

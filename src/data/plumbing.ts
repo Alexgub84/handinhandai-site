@@ -28,39 +28,29 @@ export const meta = {
   description:
     "שתי מערכות אמיתיות, בשימוש יומיומי: אחת שעוקבת אחרי מה שהוזמן ומה שהגיע, אחת שבודקת את ההתקנה באתר ומפיקה את הדוח.",
   canonicalPath: "/plumbing",
-  // No dedicated OG asset exists yet for this page (chapter 1's own photo
-  // isn't generated either — see hero.photo below) — falls back to the
-  // site default, same pattern /app-publishing uses while it has none of
-  // its own (src/pages/app-publishing.astro).
+  // No dedicated OG asset exists yet for this page — falls back to the site
+  // default, same pattern /app-publishing uses while it has none of its own
+  // (src/pages/app-publishing.astro).
   ogImagePath: "/og/default.jpg",
 };
 
-/** Chapter 1 — his morning, not our product. */
+/** Chapter 1 — his morning, not our product. Manager ruling (2026-12-01,
+ * after landing-390.png): no photo slot — the scene text and the two
+ * phone-framed films carry the page's visuals, nothing else. */
 export const hero = {
   sceneLines: [
     "7:10 בבוקר. אתה בדרך לעבודה הראשונה, הטלפון על הברך.",
     "שלוש עבודות היום — וזאת שתעלה לך כסף היא זאת שאף אחד לא כתב.",
   ],
   whatWeDo: "שתי מערכות: אחת עוקבת אחרי מה שהוזמן ומה שהגיע, אחת בודקת מה שנבנה באתר.",
-  photo: {
-    alt: "דלת ואן פתוחה בבוקר מוקדם, טלפון ביד עובדת, רחוב",
-    caption: "תמונה אמיתית — ואן, בוקר מוקדם, טלפון ביד. ממתינה לצילום (לא נוצרה על ידי מודל).",
-  },
   ctaLabel: "אפשר לראות איך זה עובד אצלי?",
 };
 
-/** Chapter 2 — the two days you already know. No product, no CTA. */
+/** Chapter 2 — the two days you already know. No product, no CTA, no photo
+ * (manager ruling, same as hero above). */
 export const twoDays = {
   sceneA: "הזמנת 40. ירדו מהמשאית 28. אף אחד לא ספר, הפתק נכנס למגירה, וגילית שלושה שבועות אחר כך שהחשבונית לא תואמת לעבודה.",
-  photoA: {
-    alt: "תעודת משלוח מקומטת על מושב הואן",
-    caption: "תעודת משלוח מקומטת על מושב הואן. ממתינה לצילום.",
-  },
   sceneB: "ההתקנה נגמרה. התמונה שמוכיחה את זה נמצאת בטלפון של מישהו. הרשימה של מה שעוד צריך לתקן נמצאת בראש שלך. הלקוח מבקש דוח עד יום חמישי.",
-  photoB: {
-    alt: "קו צנרת בדירה לא גמורה, בלי אף אחד בפריים",
-    caption: "קו צנרת בדירה לא גמורה. ממתינה לצילום.",
-  },
 };
 
 export interface ServiceChapterData {
@@ -72,11 +62,11 @@ export interface ServiceChapterData {
     poster: string;
     caption: string;
   };
-  abilities: string[];
-  images: { alt: string; caption: string }[];
 }
 
-/** Chapter 3 — service A: what you ordered, and what actually arrived. */
+/** Chapter 3 — service A: what you ordered, and what actually arrived.
+ * Manager ruling (2026-12-01): no abilities bullet list — the scene lines
+ * and the film carry the chapter, the plan forbids feature lists. */
 export const serviceA: ServiceChapterData = {
   id: "service-a",
   name: SERVICE_A_NAME,
@@ -90,20 +80,10 @@ export const serviceA: ServiceChapterData = {
     poster: "/videos/orders-poster.jpg",
     caption: "מסך אמיתי, שם העסק הוחלף.",
   },
-  abilities: [
-    "קטלוג של כ-1,529 פריטים משמונה מחירוני ספקים.",
-    "הזמנה שנבנית שלב אחר שלב בטלפון, עם שמירה אוטומטית.",
-    "שלושה אישורים לפני שההזמנה יוצאת: העובד באתר, הרכש, הבעלים.",
-    "PDF ממותג נשלח לספק בוואטסאפ.",
-    "תמונת תעודת המשלוח נבדקת שורה־שורה מול ההזמנה.",
-  ],
-  images: [
-    { alt: "מסך בניית הזמנה בטלפון", caption: "בניית ההזמנה, שלב אחר שלב בטלפון. ממתין לצילום מסך אמיתי." },
-    { alt: "מסך תוצאת בדיקת תעודת משלוח, עם חוסר", caption: "תוצאת הבדיקה מול תעודת המשלוח, עם חוסר שמופיע. ממתין לצילום מסך אמיתי." },
-  ],
 };
 
-/** Chapter 4 — service B: the site check, and the report at the end of it. */
+/** Chapter 4 — service B: the site check, and the report at the end of it.
+ * Manager ruling (2026-12-01): no abilities bullet list, same as above. */
 export const serviceB: ServiceChapterData = {
   id: "service-b",
   name: SERVICE_B_NAME,
@@ -117,17 +97,6 @@ export const serviceB: ServiceChapterData = {
     poster: "/videos/operations-poster.jpg",
     caption: "מסך אמיתי, שם העסק הוחלף.",
   },
-  abilities: [
-    "צ'ק ליסט לכל דירה, על הטלפון.",
-    "תמונה שמצורפת ישירות לסעיף.",
-    "ליקוי שנפתח עם התמונה שלו.",
-    "דוח PDF בלחיצה אחת.",
-    "כניסה נפרדת לקבלן, שרואה רק את הפריטים שלו.",
-  ],
-  images: [
-    { alt: "טלפון ביד בתוך דירה, סעיף אחד מסומן", caption: "סימון סעיף בטלפון, בתוך הדירה. ממתין לצילום מסך אמיתי." },
-    { alt: "רשימת ליקויים פתוחים על מסך אחד", caption: "רשימת הליקויים הפתוחים, מסך אחד. ממתין לצילום מסך אמיתי." },
-  ],
 };
 
 export const serviceChapters: ServiceChapterData[] = [serviceA, serviceB];

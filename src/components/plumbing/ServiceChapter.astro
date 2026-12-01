@@ -1,15 +1,9 @@
 ---
 /* Chapters 3 and 4 — each service's own chapter (docs/landing-page.md):
- * scene first (3 lines), then the film in a phone frame, then the
- * abilities (max 5, one sentence each), then two real-screen image slots.
- * No real screens exist in this repo/worktree to crop (landing-page.md's
- * open item 3), so both image slots render as ImagePlaceholder rather than
- * inventing or mocking a screen — same rule chapter 1's photo already
- * follows. Desktop: the two service chapters may sit side by side from
- * this chapter onward (docs/landing-page.md, "Mobile first") — this
- * component doesn't decide that; the page lays two instances in a
- * side-by-side grid at desktop width. */
-import ImagePlaceholder from "@/components/app-publishing/ImagePlaceholder.astro";
+ * scene first (3 lines), then the film in a phone frame. Manager ruling
+ * (2026-12-01, after landing-390.png): no abilities bullet list and no
+ * "real screen" image placeholders — the plan forbids feature lists, and
+ * the scene text plus the film are the chapter's only visuals. */
 import PhoneVideo from "@/components/plumbing/PhoneVideo.astro";
 import type { ServiceChapterData } from "@/data/plumbing";
 
@@ -28,16 +22,6 @@ const { data } = Astro.props;
   </div>
 
   <PhoneVideo src={data.video.src} poster={data.video.poster} caption={data.video.caption} />
-
-  <ul class="ap-article-bullets pl-abilities">
-    {data.abilities.map((line) => <li>{line}</li>)}
-  </ul>
-
-  <div class="pl-images">
-    {data.images.map((img) => (
-      <ImagePlaceholder alt={img.alt} caption={img.caption} aspect="9/16" />
-    ))}
-  </div>
 </article>
 
 <style>
@@ -58,49 +42,5 @@ const { data } = Astro.props;
     font-weight: 600;
     color: hsl(var(--foreground));
     line-height: 1.6;
-  }
-  .pl-abilities {
-    margin-block-start: 24px;
-    max-width: 60ch;
-  }
-  .pl-images {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 16px;
-    margin-block-start: 24px;
-  }
-  @media (max-width: 480px) {
-    .pl-images {
-      grid-template-columns: 1fr;
-    }
-  }
-
-  /* ap-article-bullets: ported from the earlier product-page design
-     reference's pattern specimen, itself built from this site's own
-     bullet-dot convention — not a new primitive, scoped to this page only
-     since src/styles/home isn't in the file map for this work order. */
-  :global(.ap-article-bullets) {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    gap: 10px;
-  }
-  :global(.ap-article-bullets li) {
-    position: relative;
-    padding-inline-start: 22px;
-    color: hsl(var(--foreground));
-    line-height: 1.6;
-    font-size: 15px;
-  }
-  :global(.ap-article-bullets li::before) {
-    content: "";
-    position: absolute;
-    inset-inline-start: 0;
-    top: 0.6em;
-    width: 8px;
-    height: 8px;
-    border-radius: 999px;
-    background: hsl(var(--primary));
   }
 </style>
