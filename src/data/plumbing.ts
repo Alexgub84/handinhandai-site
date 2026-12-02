@@ -57,6 +57,11 @@ export const twoDays = {
 export interface ServiceChapterData {
   id: string;
   name: string;
+  /** Claude Design's two-chapter dot colour (orange for the orders chapter,
+   * teal/cyan for the installs chapter) — maps to the --accent / --cyan
+   * tokens in theme.css. Field added for the v3 Claude Design pass
+   * (briefs/wo-landing-page-v3-claude-design.md); no Hebrew string involved. */
+  dot: "accent" | "cyan";
   sceneLines: [string, string, string];
   video: {
     src: string;
@@ -71,6 +76,7 @@ export interface ServiceChapterData {
 export const serviceA: ServiceChapterData = {
   id: "service-a",
   name: SERVICE_A_NAME,
+  dot: "accent",
   sceneLines: [
     "העובד מצלם את תעודת המשלוח בדלת.",
     "המערכת קוראת אותה שורה־שורה מול ההזמנה.",
@@ -88,6 +94,7 @@ export const serviceA: ServiceChapterData = {
 export const serviceB: ServiceChapterData = {
   id: "service-b",
   name: SERVICE_B_NAME,
+  dot: "cyan",
   sceneLines: [
     "האיש בדירה מסמן את הסעיף בטלפון ומצלם אותו.",
     "כל דבר שלא תקין הופך לליקוי, עם התמונה מצורפת.",

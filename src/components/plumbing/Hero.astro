@@ -8,10 +8,10 @@ import WhatsAppIcon from "@/components/home/WhatsAppIcon.astro";
 import { hero, waLink } from "@/data/plumbing";
 ---
 
-<section class="pg-section pl-hero" dir="rtl">
-  <div class="pg-wrap pl-hero-wrap">
+<section class="pg-section pg-section--hero pl-hero" dir="rtl">
+  <div class="pg-wrap pg-wrap--reading pl-hero-wrap">
     <div class="pl-scene">
-      {hero.sceneLines.map((line) => <p>{line}</p>)}
+      {hero.sceneLines.map((line, i) => <p class={i === 1 ? "pl-scene-muted" : ""}>{line}</p>)}
     </div>
     <p class="pl-what-we-do">{hero.whatWeDo}</p>
 
@@ -31,31 +31,40 @@ import { hero, waLink } from "@/data/plumbing";
 </section>
 
 <style>
-  .pl-hero-wrap {
-    max-width: 640px;
+  /* Chapter 1 asymmetric top/bottom padding — Claude Design spec
+     clamp(72px,12vh,150px) top / clamp(56px,8vh,96px) bottom. */
+  .pg-section--hero {
+    padding-block-start: clamp(72px, 12vh, 150px);
+    padding-block-end: clamp(56px, 8vh, 96px);
   }
   .pl-scene {
     display: grid;
-    gap: 10px;
-    margin-block-end: 18px;
+    gap: 14px;
+    margin-block-end: 28px;
   }
   .pl-scene p {
     margin: 0;
-    font-size: clamp(1.3rem, 3.4vw, 1.9rem);
-    font-weight: 800;
-    line-height: 1.35;
+    font-size: clamp(1.75rem, 4.6vw, 3.4rem);
+    font-weight: 900;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    text-wrap: pretty;
     color: hsl(var(--foreground));
+  }
+  .pl-scene-muted {
+    color: hsl(var(--muted-foreground));
   }
   .pl-what-we-do {
     margin: 0 0 28px;
-    font-size: clamp(1.02rem, 1.8vw, 1.15rem);
-    color: hsl(var(--muted-foreground));
-    line-height: 1.6;
+    max-width: 60ch;
+    font-size: clamp(1.05rem, 1.6vw, 1.25rem);
+    color: hsl(var(--foreground));
+    line-height: 1.7;
+    border-block-start: 1px solid hsl(var(--border));
+    padding-block-start: 22px;
   }
   .pl-cta-row {
-    margin-block-start: 28px;
     display: flex;
-    justify-content: center;
   }
   .pl-cta-row .ah-btn {
     text-align: center;

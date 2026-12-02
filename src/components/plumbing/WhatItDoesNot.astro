@@ -4,25 +4,23 @@
 import { notDoing } from "@/data/plumbing";
 ---
 
-<section class="pg-section pl-not-doing" dir="rtl" style="background:hsl(var(--background-deep));">
+<section class="pg-section pl-not-doing" dir="rtl">
   <div class="pg-wrap pl-not-doing-wrap">
-    <h2 class="pg-h2">מה זה לא עושה</h2>
     <p>{notDoing.text}</p>
   </div>
 </section>
 
 <style>
   .pl-not-doing-wrap {
-    max-width: 620px;
-    text-align: center;
-  }
-  .pl-not-doing .pg-h2 {
-    margin-block-end: 16px;
+    max-width: 760px;
   }
   .pl-not-doing-wrap p {
     margin: 0;
-    font-size: clamp(1rem, 1.8vw, 1.15rem);
-    color: hsl(var(--muted-foreground));
-    line-height: 1.7;
+    font-size: clamp(1.3rem, 2.4vw, 1.9rem);
+    font-weight: 700;
+    line-height: 1.55;
+    letter-spacing: -0.01em;
+    text-wrap: pretty;
+    color: hsl(var(--foreground));
   }
 </style>

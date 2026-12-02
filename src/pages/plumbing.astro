@@ -50,7 +50,7 @@ const serviceLd = {
   <Hero />
   <TwoDays />
 
-  <section class="pg-section pl-services" dir="rtl" style="background:hsl(var(--background-deep));">
+  <section class="pg-section pl-services" dir="rtl">
     <div class="pg-wrap pl-services-grid">
       {serviceChapters.map((chapter) => <ServiceChapter data={chapter} />)}
     </div>
@@ -63,17 +63,16 @@ const serviceLd = {
 </HomeDocumentShell>
 
 <style>
-  .pl-services-grid {
-    display: grid;
-    gap: 56px;
-  }
   /* "On a desktop the two service chapters may sit side by side from
      chapter 3 onwards, nothing else changes" (docs/landing-page.md,
-     "Mobile first"). */
-  @media (min-width: 900px) {
-    .pl-services-grid {
-      grid-template-columns: 1fr 1fr;
-      align-items: start;
-    }
+     "Mobile first") — Claude Design's v3 spec gets there with a fluid
+     auto-fit grid (same gap formula as chapter 2's two columns) instead of
+     a hard breakpoint, so it reflows at whatever width two 440px columns
+     stop fitting, not a fixed 900px. */
+  .pl-services-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr));
+    gap: clamp(64px, 8vh, 96px) clamp(28px, 4vw, 64px);
+    align-items: start;
   }
 </style>

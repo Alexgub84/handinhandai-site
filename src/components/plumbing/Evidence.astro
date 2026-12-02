@@ -1,12 +1,19 @@
 ---
 /* Chapter 5 — how we know this works (docs/landing-page.md). Type only, no
- * visuals, no charts, no logos: the real-use numbers, set large. */
+ * visuals, no charts, no logos: the real-use numbers, set large.
+ *
+ * Claude Design's v3 spec (briefs/wo-landing-page-v3-claude-design.md) ships
+ * this chapter with its `darkEvidence` toggle ON: a dark band, no heading,
+ * each number as its own border-topped row. The dark band reuses the site's
+ * existing `.theme-dark` utility (theme.css) — the same class the homepage
+ * already applies to its own dark sections — rather than a new literal,
+ * since its --background/--foreground/--muted-foreground/--border values
+ * are exactly the design's evidenceBg/Fg/Muted/Border tokens. */
 import { evidence } from "@/data/plumbing";
 ---
 
-<section class="pg-section pl-evidence" dir="rtl">
+<section class="pg-section pl-evidence theme-dark bg-background text-foreground font-sans" dir="rtl">
   <div class="pg-wrap pl-evidence-wrap">
-    <h2 class="pg-h2">איך אנחנו יודעים שזה עובד</h2>
     <ul class="pl-numbers">
       {evidence.numbers.map((line) => <li>{line}</li>)}
     </ul>
@@ -16,31 +23,29 @@ import { evidence } from "@/data/plumbing";
 
 <style>
   .pl-evidence-wrap {
-    max-width: 680px;
-  }
-  .pl-evidence .pg-h2 {
-    text-align: center;
-    margin-block-end: 28px;
+    max-width: 760px;
   }
   .pl-numbers {
     list-style: none;
-    margin: 0 0 20px;
+    margin: 0;
     padding: 0;
     display: grid;
-    gap: 16px;
   }
   .pl-numbers li {
-    font-size: clamp(1.1rem, 2.4vw, 1.4rem);
+    padding: 20px 0;
+    border-block-start: 1px solid hsl(var(--border));
+    font-size: clamp(1.25rem, 2.2vw, 1.75rem);
     font-weight: 800;
-    color: hsl(var(--foreground));
     line-height: 1.45;
-    text-align: center;
+    letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums;
+    text-wrap: pretty;
   }
   .pl-framing {
     margin: 0;
-    text-align: center;
-    font-size: 14.5px;
+    padding-block-start: 6px;
+    font-size: clamp(1rem, 1.4vw, 1.1rem);
+    line-height: 1.7;
     color: hsl(var(--muted-foreground));
-    font-style: italic;
   }
 </style>
