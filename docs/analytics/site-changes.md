@@ -1,0 +1,394 @@
+# Site changes log — what could move the numbers, and when
+
+Why this file is in the repo: analytics collection started 2026-11-04, and a
+usage review reading the numbers needs to know what changed on the live site
+underneath them, at what date, so it can split its comparison windows at that
+date instead of reading a step change as organic growth or decline. Alex,
+1 December 2026: "save the point where we changed the number ... maybe we'll
+have some file with different site updates so we can analyze what happened."
+
+**The rule:** any PR that changes a page a visitor sees, a CTA, a label, or
+the collector gets a line here, added in the *same* PR. Not every merged PR —
+pure docs, CI, dependency-bump and internal-dashboard-only PRs stay out. If
+you are not sure whether a change qualifies, ask: would a usage review need
+to know this happened before trusting a number either side of this date? If
+yes, it goes here.
+
+**What belongs here:** a new page going live, a CTA or its label changing, a
+redirect changing, copy a visitor reads changing, and any change to the
+collector itself (schema, event logic, what counts as live vs preview,
+what's fixed vs broken in the counting). All of it is read against
+`docs/analytics/campaigns.md`, which records *why* traffic moved (an
+announcement); this file records *what on the site* could have moved it
+instead, or alongside it.
+
+**What never belongs here:** target research, editorial drafts still in
+`draft: true` (not visible to a visitor until the PR that flips them live),
+and test-infrastructure or CI-only changes that touch no production code
+path. A guide created as an unpublished draft gets no line here — the line
+belongs to the PR that actually publishes it.
+
+Newest first. Dates are UTC merge times, read from `gh pr list --json
+mergedAt`.
+
+---
+
+## 2026-11-30 02:50 UTC — WhatsApp goes to Alex's personal number (#236)
+
+Every WhatsApp button on the site now opens Alex's personal number,
+054-634-0926, answered by him directly — not the old business number
+answered first by Sasha, the AI assistant. The prefilled greeting changed
+from a diagnostic-call ask to a plain "היי אלכס, הגעתי מהאתר". The on-page
+line that told a reader an assistant answers first was replaced. And eight
+WhatsApp buttons that previously had no `data-track` label at all got one
+in this same change — so **per-label click counts from before this date are
+incomplete for those eight buttons**: clicks happened, but `/stats` could
+only ever fall back to visible text or `aria-label` for them, not a stable
+label, before 2026-11-30.
+
+**Numbers it should move:** WhatsApp click-through rate (same button, new
+destination and greeting, may change completion), the mix of per-label
+click counts for the eight newly-labelled buttons (reads as a jump from
+zero, not new behaviour), and any reading of "who answers" funnel data that
+assumed Sasha was first in the chain.
+
+---
+
+## 2026-11-27 14:59 UTC — every guide gets somewhere to go next (#235)
+
+`GuideHandoffClosing.astro` and `SkillHandoff.astro` changed, and the
+closing of every one of the 9 then-live guides was edited so no guide ends
+without a next step.
+
+**Numbers it should move:** hand-off-section reach, related-article
+click-through, and time-to-exit on guides' closing sections.
+
+## 2026-11-26 19:40 UTC — guide published: testing an AI-built app (#234)
+
+`/articles/test-an-ai-built-app` goes live; added to the `/stats` per-guide
+funnel.
+
+**Numbers it should move:** a new landing page starts collecting from zero;
+`/articles/` listing gains an entry.
+
+## 2026-11-26 10:17 UTC — guide published: does my app expose data (#233)
+
+`/articles/does-my-app-have-holes` goes live.
+
+**Numbers it should move:** same as above, for this guide.
+
+## 2026-11-25 01:20 UTC — guide published: terms of use and privacy cost (#230)
+
+`/articles/terms-of-use-privacy-cost` goes live.
+
+**Numbers it should move:** same pattern — new landing page from zero.
+
+## 2026-11-25 00:34 UTC — guide published: making money from an AI-built app (#229)
+
+`/articles/sell-an-ai-built-app` goes live.
+
+**Numbers it should move:** same pattern.
+
+## 2026-11-25 00:09 UTC — guide published: an AI-built app that got tangled (#228)
+
+`/articles/app-got-tangled` goes live.
+
+**Numbers it should move:** same pattern.
+
+## 2026-11-24 23:09 UTC — guide published: do you need a Mac to publish (#227)
+
+`/articles/do-you-need-a-mac` goes live.
+
+**Numbers it should move:** same pattern.
+
+## 2026-11-24 07:50 UTC — trailing-slash /contact/ links redirect correctly (#226)
+
+`/contact/` and `/en/contact/` (with the trailing slash) now 302 to
+`/#contact` instead of landing on a dead page.
+
+**Numbers it should move:** fewer dead-end sessions on those exact paths,
+more landing on the homepage contact section.
+
+## 2026-11-23 17:10 UTC — guide landing structure, service offer, sign-off (#225)
+
+`ServiceOffer.astro` and `SkillPromise.astro` added; the closing of
+`publish-app-to-stores` and `web-app-to-store-shell` restructured around a
+service offer and a sign-off.
+
+**Numbers it should move:** per-part reach/dwell on those two guides'
+closing parts, hand-off-section reach.
+
+## 2026-11-18 09:11 UTC — store-publishing guide's gaps closed (#222)
+
+Content fixes to `publish-app-to-stores` and `web-app-to-store-shell`
+before they were promoted wider.
+
+**Numbers it should move:** none sharply expected, but scroll-depth or
+dwell read against the pre-fix text on either guide, before this date, is
+against different wording than after it.
+
+## 2026-11-17 08:51 UTC — skill download pointed at v1.3.0 (#221)
+
+`publish-app-to-stores`'s skill download moved to release v1.3.0; one
+hand-off sentence corrected.
+
+**Numbers it should move:** GitHub's `download_count` for the new release
+asset starts from zero for this version; it is release-wide, not
+guide-wide, per `functions/lib/github-releases.mjs`.
+
+## 2026-11-15 11:20 UTC — guide published: turning a website into a store app (#213)
+
+`/articles/web-app-to-store-shell` goes live — the 8th guide, published
+directly (not through the 2026-11-10 batch flip).
+
+**Numbers it should move:** new landing page from zero; `/articles/`
+listing gains an entry.
+
+## 2026-11-15 10:36 UTC — Hebrew rewritten across the homepage and 5 guides (#217)
+
+Wording across `AiAnswersNote`, `CaseStudies`, `Contact`, `Hero`,
+`Services`, `WhyAlex`, `WhyToggle`, and five live guides' content rewritten
+to remove lines that read as translated English. No layout change.
+
+**Numbers it should move:** none directly, but any scroll-depth or engaged
+time read across this date is against materially different wording on the
+homepage and those five guides.
+
+## 2026-11-13 20:22 UTC — /install-skill sentence corrected (#215)
+
+One broken Hebrew sentence on `/install-skill` fixed.
+
+**Numbers it should move:** negligible.
+
+## 2026-11-12 20:46 UTC — skill hand-off card v2 (#209)
+
+Every guide's hand-off card gained a reassurance line, 3 numbered install
+steps, a WhatsApp route button, and two copy-to-clipboard command rows.
+
+**Numbers it should move:** the hand-off section's own click labels split
+into new ones that did not exist before this date
+(`skill-handoff-whatsapp-*`, `skill-handoff-copy-plugin-*`,
+`skill-handoff-copy-npx-*`) — a per-label count of zero before this date
+means the label didn't exist, not that nobody clicked.
+
+## 2026-11-12 06:03 UTC — skill download pointed at v1.2.0 (#203)
+
+`publish-app-to-stores`'s skill download moved to v1.2.0; text updated to
+state browser mode.
+
+**Numbers it should move:** GitHub `download_count` for that release asset
+starts from zero.
+
+## 2026-11-11 17:08 UTC — skill download pointed at v1.1.1 (#201)
+
+`get-verified-for-whatsapp-cloud-api`'s skill download moved to v1.1.1;
+text updated to state browser mode.
+
+**Numbers it should move:** GitHub `download_count` for that release asset
+starts from zero.
+
+## 2026-11-11 14:52 UTC — skill download pointed at v1.0.1 (#199)
+
+First version bump after the 2026-11-10 publish.
+
+**Numbers it should move:** GitHub `download_count` for that release asset
+starts from zero.
+
+## 2026-11-11 10:47 UTC — hand-off card moved to the decide/do hinge (#197)
+
+The skill hand-off card moved from the end of a guide to partway through
+the body on guides that set `handoffAfter`; a static process diagram added
+above the body on the two guides that declare `diagramSteps`.
+
+**Numbers it should move:** hand-off-section reach and click-through should
+rise on the guides this applied to — the card is now seen before a reader
+might have already left.
+
+## 2026-11-11 08:31 UTC — editorial pass 2: app-or-website (#193)
+
+## 2026-11-11 08:15 UTC — editorial pass 2: publish-app-to-stores (#192)
+
+## 2026-11-11 08:00 UTC — editorial pass 2: off-the-ai-builder (#189)
+
+## 2026-11-11 08:00 UTC — editorial pass 2: site-app-without-signal (#191)
+
+## 2026-11-11 08:00 UTC — freelancer-or-agency: Apple/Play mixup fixed, light pass (#188)
+
+## 2026-11-11 07:59 UTC — editorial pass 2: get-verified-for-whatsapp-cloud-api (#187)
+
+## 2026-11-11 07:51 UTC — editorial pass 2: custom-vs-off-the-shelf-construction (#186)
+
+Six wording-only passes on six of the 7 just-published guides, same day.
+
+**Numbers it should move:** none expected; any per-part dwell or scroll
+number from before these edits is against slightly different text on the
+same URL and same labels.
+
+## 2026-11-11 06:32 UTC — a part's dwell clock stopped resetting mid-view (#177)
+
+Fixed `Analytics.astro` double-counting bug where a section's dwell timer
+reset while the reader was still inside it.
+
+**Numbers it should move:** this is a direct fix to the per-part dwell
+numbers themselves — dwell times recorded before this date are
+systematically different (shorter, from the reset) than after it.
+
+## 2026-11-11 06:06 UTC — per-part reach and dwell tracking added (#175)
+
+Guides with declared `parts` get wrapped in tracked sections; a per-part
+funnel appears on `/stats` (issue #174). No visible change to a reader.
+
+**Numbers it should move:** per-part reach/dwell numbers exist from this
+date onward — there is no prior data to compare against for any guide.
+
+## 2026-11-11 05:02 UTC — guides-list link reworded (#173)
+
+The link on `/articles/` changed from "to read the guide" to "open the case
+file".
+
+**Numbers it should move:** click-through on that link; the `data-track`
+label is unchanged, so the count itself stays comparable — only the visible
+wording differs.
+
+## 2026-11-10 12:20 UTC — /articles/ redesigned to the case-file look (#141)
+
+The articles listing page rebuilt in the "case-file" visual design, with
+new links connecting it to each guide (issue #124).
+
+**Numbers it should move:** listing-page engagement, click-through from the
+listing into individual guides.
+
+## 2026-11-10 11:34 UTC — download-first hand-off card, /install-skill added (#165)
+
+The hand-off card on the two then-live guides changed to a download-first
+design; `/install-skill` published as a new page (issue #155).
+
+**Numbers it should move:** new page traffic on `/install-skill`; hand-off
+click-through pattern changes on both guides.
+
+## 2026-11-10 09:17 UTC — live vs preview tagging, per-guide funnel, download count (#164)
+
+Every analytics row starts carrying `env` (`live`/`preview`); D1 schema
+migration applied; per-guide funnel and GitHub download count added to
+`/stats` (issue #149). No visible change to a reader.
+
+**Numbers it should move:** this is the date from which live and preview
+traffic can be told apart at all. Rows from before this date carry
+`env = NULL` ("unknown" in `/stats`), not `preview` — do not read them as
+hidden preview traffic.
+
+## 2026-11-10 07:42 UTC — the 7 guides publish (#163)
+
+7 guides flip from `draft: true` to `draft: false` and become publicly
+reachable for the first time: `app-or-website`,
+`custom-vs-off-the-shelf-construction`, `freelancer-or-agency`,
+`get-verified-for-whatsapp-cloud-api`, `off-the-ai-builder`,
+`publish-app-to-stores`, `site-app-without-signal`.
+
+**Numbers it should move:** the single biggest discontinuity in this log.
+`/articles/` stops being empty; almost every per-article and per-guide
+number is meaningless before this date and starts from zero at it.
+
+## 2026-11-10 06:56 UTC — /articles/ no longer contradicts itself to crawlers (#161)
+
+Fixed `/articles/` being excluded from search indexing while still listed
+in the sitemap — the exact contradiction Google flagged (issue #160). No
+visible change to a reader.
+
+**Numbers it should move:** organic/search arrivals on `/articles/*` pages,
+once re-indexed; this is a crawler-facing fix, not a visitor-facing one.
+
+## 2026-11-10 06:01 UTC — old /contact links redirect to the homepage (#159)
+
+`/contact` links now redirect to the homepage's `#contact` section instead
+of a dead page (issue #158).
+
+**Numbers it should move:** fewer dead-end sessions on `/contact`, more
+landing on the homepage contact section.
+
+## 2026-11-10 05:57 UTC — article-list sections render right to left (#157)
+
+The article-section listing — already live on `/app-publishing` — now
+renders right-to-left correctly (issue #156).
+
+**Numbers it should move:** negligible; a rendering-correctness fix on an
+already-live page.
+
+## 2026-11-08 21:33 UTC — collector fails closed without ANALYTICS_SALT (#150)
+
+The collector now writes nothing rather than hashing visitors with a
+public fallback salt when `ANALYTICS_SALT` is unset (issue #138). No
+visible change to a reader.
+
+**Numbers it should move:** critical for reading any gap in the counters —
+after this date, a missing secret means zero rows written (and a logged
+warning), not rows written with a salt anyone could read in this public
+repo's history.
+
+## 2026-11-08 21:33 UTC — a guides band added to the homepage (#126)
+
+A guides band and its own nav entry added to the homepage; the page no
+longer links to a guide with no content yet (issue #124).
+
+**Numbers it should move:** homepage-to-guide click-through, clicks on the
+new nav entry.
+
+## 2026-11-07 19:09 UTC — /privacy-sasha connector naming corrected (#92)
+
+The privacy page's description of the WhatsApp connector corrected to name
+the Meta WhatsApp Cloud API, dropping a stale "Green API" reference.
+
+**Numbers it should move:** negligible; legal-page wording only.
+
+## 2026-11-07 14:00 UTC — legal business name added to the footer (#135)
+
+The homepage footer gained the registered business name.
+
+**Numbers it should move:** negligible; footer wording only.
+
+## 2026-11-04 10:45 UTC — analytics D1 binding committed to wrangler.toml (#116)
+
+The `ANALYTICS_DB` binding moved from the Cloudflare dashboard (where a
+merge could silently wipe it) into `wrangler.toml`, committed (issue #115).
+No visible change to a reader.
+
+**Numbers it should move:** collection reliability — before this fix, a
+deploy could silently stop analytics writes with nothing in the repo
+showing why.
+
+## 2026-11-04 07:52 UTC — /app-publishing landing page launched (#91)
+
+`/app-publishing` published for the first time (issue #82).
+
+**Numbers it should move:** a new landing page starts collecting from
+zero.
+
+## 2026-11-04 06:16 UTC — plain Markdown articles get the article design (#112)
+
+Articles authored in plain Markdown now render with the article page's
+visual design instead of unstyled HTML (issue #111).
+
+**Numbers it should move:** none yet — no article was live at this date —
+but it governs how every article renders once one is.
+
+## 2026-11-04 05:42 UTC — article reading page rebuilt to the design system (#110)
+
+`ArticleLayout` rebuilt (issue #107).
+
+**Numbers it should move:** none yet, for the same reason as above.
+
+## 2026-11-04 03:59 UTC — draft articles hidden; empty guides nav link hidden (#99)
+
+Draft articles excluded from production and from the sitemap; the "guides"
+nav link hidden while zero guides are published (issue #98).
+
+**Numbers it should move:** zero guide-related numbers expected before any
+guide actually publishes — this PR is why.
+
+## 2026-11-04 03:41 UTC — /articles section added (#97)
+
+The `/articles` section, its layout and author identity added to the site
+for the first time (issue #95). No article is published yet.
+
+**Numbers it should move:** none yet — the section exists structurally,
+with nothing in it.

@@ -480,6 +480,13 @@ Nothing on the page talks to anyone but this domain. The chain is
   Update it in the same change as any new campaign. The target research behind
   it — which groups, their link tolerance — deliberately stays off this public
   repo, on his Mac at `~/.claude/fb-group-posts/`.
+- **What on the site could explain it: `docs/analytics/site-changes.md`.**
+  Every PR that changes a page a visitor sees, a CTA, a label, or the
+  collector gets a dated line there, added in the same PR — a new guide
+  going live, a redirect, a CTA's destination or label, a collector schema
+  or event change. A usage review reads this file to split its comparison
+  windows at each such date instead of reading a step change in the
+  numbers as organic growth or decline.
 - The privacy page (`src/pages/privacy-sasha.astro`, section 13, both languages)
   describes exactly what is collected. **Keep it in sync** with any change here.
 
