@@ -1,17 +1,18 @@
 /**
  * All copy and content for /plumbing — the landing page for the two plumbing
- * services (work order: briefs/wo-landing-page-v1.md in ~/Projects/plumbing-videos,
- * Alex 2026-12-01). Every Hebrew string on the page lives here, nothing
+ * services (work order: briefs/wo-landing-page-v2-hebrew.md in
+ * ~/Projects/plumbing-videos, Alex 2026-12-02 — "fill hebrew text", replacing
+ * the v1 thin drafts). Every Hebrew string on the page lives here, nothing
  * inline in the .astro components, per the work order's Design section.
  *
  * Chapter order and content follow ~/Projects/plumbing-videos/docs/landing-page.md
  * exactly ("scenes, not features" — Alex, 2026-12-01). The two service names
- * below are the manager's ruling from briefs/rulings-2026-12-01.md: no
- * invented umbrella name, each service named by what it does.
+ * below, and the lines marked verbatim, are the exact strings fixed by
+ * briefs/rulings-2026-12-01.md — never reworded.
  *
- * EVERY HEBREW LINE HERE IS A DRAFT — none has been read by Alex yet. See
- * the work order's Report section: the builder lists every line, in page
- * order, marked DRAFT.
+ * EVERY HEBREW LINE HERE IS STILL A DRAFT — none has been read by Alex yet.
+ * See the work order's Report section: the builder pastes every line, by
+ * chapter, for his review.
  */
 import { waLink as buildWaLink } from "./site-contact";
 
@@ -26,7 +27,7 @@ export const waLink = buildWaLink(waMessage);
 export const meta = {
   title: "ניהול הזמנות ובקרת התקנות לעסק אינסטלציה | HandInHandAI",
   description:
-    "שתי מערכות אמיתיות, בשימוש יומיומי: אחת שעוקבת אחרי מה שהוזמן ומה שהגיע, אחת שבודקת את ההתקנה באתר ומפיקה את הדוח.",
+    "שתי מערכות בשימוש יומיומי בעסקי אינסטלציה ובנייה: אחת עוקבת אחרי מה שהוזמן ומה שהגיע, אחת בודקת את ההתקנה באתר ומפיקה את הדוח.",
   canonicalPath: "/plumbing",
   // No dedicated OG asset exists yet for this page — falls back to the site
   // default, same pattern /app-publishing uses while it has none of its own
@@ -39,7 +40,7 @@ export const meta = {
  * phone-framed films carry the page's visuals, nothing else. */
 export const hero = {
   sceneLines: [
-    "7:10 בבוקר. אתה בדרך לעבודה הראשונה, הטלפון על הברך.",
+    "07:10 בבוקר. אתה בדרך לעבודה הראשונה, הטלפון על הברך.",
     "שלוש עבודות היום — וזאת שתעלה לך כסף היא זאת שאף אחד לא כתב.",
   ],
   whatWeDo: "שתי מערכות: אחת עוקבת אחרי מה שהוזמן ומה שהגיע, אחת בודקת מה שנבנה באתר.",
@@ -49,8 +50,8 @@ export const hero = {
 /** Chapter 2 — the two days you already know. No product, no CTA, no photo
  * (manager ruling, same as hero above). */
 export const twoDays = {
-  sceneA: "הזמנת 40. ירדו מהמשאית 28. אף אחד לא ספר, הפתק נכנס למגירה, וגילית שלושה שבועות אחר כך שהחשבונית לא תואמת לעבודה.",
-  sceneB: "ההתקנה נגמרה. התמונה שמוכיחה את זה נמצאת בטלפון של מישהו. הרשימה של מה שעוד צריך לתקן נמצאת בראש שלך. הלקוח מבקש דוח עד יום חמישי.",
+  sceneA: "הזמנת 40 יחידות. מהמשאית ירדו 28. אף אחד לא עצר לספור, והפתק נשאר במגירה של הרכב. גילית את זה רק שלושה שבועות אחר כך, כשהחשבונית לא תאמה לעבודה.",
+  sceneB: "ההתקנה נגמרה. התמונה שמוכיחה את זה נמצאת בטלפון של מישהו מהצוות. הרשימה של מה שעוד צריך לתקן נמצאת בראש שלך, לא על הנייר. הלקוח מבקש דוח עד יום חמישי.",
 };
 
 export interface ServiceChapterData {
@@ -90,7 +91,7 @@ export const serviceB: ServiceChapterData = {
   sceneLines: [
     "האיש בדירה מסמן את הסעיף בטלפון ומצלם אותו.",
     "כל דבר שלא תקין הופך לליקוי, עם התמונה מצורפת.",
-    "הדוח יוצא כ-PDF שאפשר לשלוח ללקוח.",
+    "הדוח יוצא כ־PDF שאפשר לשלוח ללקוח.",
   ],
   video: {
     src: "/videos/operations.mp4",
@@ -105,9 +106,9 @@ export const serviceChapters: ServiceChapterData[] = [serviceA, serviceB];
 export const evidence = {
   numbers: [
     "בשימוש יומיומי על אתרים אמיתיים, מאוקטובר.",
-    "3,760 שורות צ'ק ליסט שסומנו מהטלפון, בשבועיים.",
+    "3,760 שורות צ׳ק ליסט שסומנו מהטלפון, בשבועיים.",
     "367 דוחות שהופקו.",
-    "115 ליקויים שנפתחו ונמעקבו.",
+    "115 ליקויים שנפתחו, עם מעקב עד שהם נסגרים.",
     "1,529 פריטים בקטלוג, משמונה מחירוני ספקים.",
   ],
   framing: "המספרים האלה הם שלנו, מהעסקים שמריצים את זה. לא הדגמה.",
@@ -116,15 +117,15 @@ export const evidence = {
 /** Chapter 6 — what it does not do. */
 export const notDoing = {
   text:
-    "בלי חשבוניות, בלי שכר, בלי סידור עבודה או שעון נוכחות, בלי מצב מלאי בזמן אמת, בלי צ'אט עם הספק. המערכת מזמינה חלקים, בודקת מה הגיע, בודקת את העבודה ומוציאה את הדוח.",
+    "בלי חשבוניות, בלי שכר, בלי סידור עבודה או שעון נוכחות, בלי מצב מלאי בזמן אמת, בלי צ׳אט עם הספק. המערכת מזמינה חלקים, בודקת מה הגיע, בודקת את העבודה ומוציאה את הדוח.",
 };
 
 /** Chapter 7 — what the first week looks like. */
 export const firstWeek = {
   steps: [
-    "שולחים לנו תעודת משלוח אחת ועבודה אחת שסיימתם השבוע שעבר.",
-    "אנחנו מכניסים את החלקים שלכם ואת צ'ק הליסט שלכם.",
-    "בבוקר שאחרי, העובד שלכם עובד מהטלפון, ואתם מקבלים את הדוח הראשון.",
+    "אתם שולחים לנו תעודת משלוח אחת, ועבודה אחת שסיימתם בשבוע האחרון.",
+    "אנחנו מכניסים את החלקים שלכם ואת צ׳ק הליסט שלכם למערכת.",
+    "למחרת בבוקר, העובד שלכם עובד מהטלפון, ואתם מקבלים את הדוח הראשון.",
   ],
 };
 
@@ -132,6 +133,7 @@ export const firstWeek = {
  * card (briefs/rulings-2026-12-01.md, ruling 12), adapted for this page's
  * own placement — still a draft here, new context. */
 export const closing = {
-  line: "שלחו לנו תמונה של תעודת משלוח אחת, ונחזיר לכם מה המערכת הייתה תופסת.",
-  ctaLabel: "רוצים שנראה לכם את זה על תעודת המשלוח שלכם? כתבו לנו.",
+  line: "שלחו לנו תמונה של תעודת משלוח אחת, ונחזיר לכם מה המערכת הייתה תופסת בה.",
+  // Verbatim — the orders film's own approved end card (rulings-2026-12-01.md, ruling 12).
+  ctaLabel: "רוצים שנראה לכם את זה על תעודות המשלוח שלכם? כתבו לנו.",
 };
