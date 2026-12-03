@@ -26,21 +26,26 @@ export const waMessage = "היי אלכס, הגעתי מהעמוד על ההזמ
 export const waLink = buildWaLink(waMessage);
 
 export const meta = {
-  title: "ניהול הזמנות ובדיקות התקנה לחברת אינסטלציה | HandInHandAI",
+  title:
+    "מערכת ניהול לחברת אינסטלציה — הזמנות ובדיקות התקנה | HandInHandAI",
   description:
-    "שמונה שלבים שבעל חברת אינסטלציה עושה היום ביד, ומה שהמערכת עושה במקומו.",
+    "מערכת ניהול לחברת אינסטלציה: שמונה שלבים שבעל החברה עושה היום ביד, ומה המערכת עושה במקומו — מההזמנה ועד הבדיקה באתר.",
   canonicalPath: "/plumbing",
   ogImagePath: "/og/default.jpg",
 };
 
-/** Hero — unchanged from v3, kept verbatim (not in this work order's scope). */
+/** Hero scene lines — unchanged from v3, kept verbatim (not in this work
+ * order's scope). `whatWeDo` is now the page's `<h1>` (findability pass,
+ * 2026-12-03, docs/seo/2026-12-03-findability-plumbing.md): reworded to
+ * carry the primary query "מערכת ניהול לחברת אינסטלציה" — same element,
+ * same class, zero pixel change. */
 export const hero = {
   sceneLines: [
     "07:10. אתה בדרך לאתר הראשון, הטלפון על הברך.",
     "אצלך רצים כמה אתרים במקביל. מה שיעלה לך כסף זה מה שאף אחד לא רשם.",
   ],
   whatWeDo:
-    "שני דברים: מה הזמנת ומה באמת הגיע, ומה הצוות שלך התקין ומה כבר נבדק.",
+    "מערכת ניהול לחברת אינסטלציה: מה הזמנת ומה באמת הגיע, מה הצוות שלך התקין ומה כבר נבדק.",
   ctaLabel: "נראה איך זה עובד אצלך",
 };
 
@@ -218,7 +223,13 @@ export const evidence = {
     "188 ליקויים נפתחו עם אחראי רשום.",
     "2,550 דוחות הופקו.",
   ],
-  framing: "",
+  /* Outbound link (findability pass, 2026-12-03): the one trusted internal
+   * link, to the article that already ranks on a neighbouring query. Raw
+   * HTML on purpose — Astro's `{var}` interpolation escapes a plain string,
+   * so Evidence.astro renders this with `set:html` instead of `{evidence.framing}`.
+   * This string is fully author-controlled (not user input). */
+  framing:
+    'השאלה אם לבנות מערכת כזאת בהתאמה אישית או להסתפק בכלי מדף מוכן, יש לה <a href="/articles/custom-vs-off-the-shelf-construction/">מדריך נפרד</a>.',
 };
 
 export const closing = {

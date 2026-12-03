@@ -17,7 +17,7 @@ import { evidence } from "@/data/plumbing";
     <ul class="pl-numbers">
       {evidence.numbers.map((line) => <li>{line}</li>)}
     </ul>
-    <p class="pl-framing">{evidence.framing}</p>
+    <p class="pl-framing" set:html={evidence.framing} />
   </div>
 </section>
 
