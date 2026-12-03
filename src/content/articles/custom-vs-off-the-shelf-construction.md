@@ -4,7 +4,10 @@ description: "התשובה הקצרה: ברוב המקרים נכון להתחי
 slug: "custom-vs-off-the-shelf-construction"
 publishedAt: 2026-11-05
 lastVerified: 2026-11-05
-pillar: "/#services"
+# One-article exception (findability pass, 2026-12-03, manager-approved):
+# /plumbing is a closer topical match for this article than the generic
+# services hub. Every other article's pillar stays "/#services".
+pillar: "/plumbing"
 cluster: "construction"
 relatedArticles: ["off-the-ai-builder", "app-or-website", "site-app-without-signal"]
 draft: false
