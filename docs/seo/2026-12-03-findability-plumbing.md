@@ -85,15 +85,16 @@ the evidence outbound link).
 **Council's refusal list holds:** no `llms.txt`, no `FAQPage`, no `HowTo`
 JSON-LD added to `/plumbing` in this pass.
 
-**GEO snapshot — three-assistant read.** NOT done by this pass (manual step,
-Brave business-account session, per the work order and skill §3). Open rows,
-dated today, to fill in when that session runs:
+**GEO snapshot — three-assistant read.** Done 2026-12-03, Alex's own Brave
+browser, query "מערכת ניהול לחברת אינסטלציה":
 
 | Surface | Date read | Is `/plumbing` named or quoted? | Who is cited instead |
 |---|---|---|---|
-| Google `תקציר מ-AI` (מערכת ניהול לחברת אינסטלציה) | **open — 2026-12-03** | — | — |
-| ChatGPT (same query, Hebrew) | **open — 2026-12-03** | — | — |
-| Perplexity (same query, Hebrew) | **open — 2026-12-03** | — | — |
+| Google `תקציר מ-AI` | 2026-12-03 | No — handinhandai.com absent | AI overview present, cites workit.co.il, shifton.com, mokedapp.co.il, zoye.io, haberez.co.il, Darimpo |
+| Perplexity (same query, Hebrew) | 2026-12-03 | No — handinhandai.com absent | 10 sources: eyeontask.com, rbmsolutions.co.il, rbmsolutions.co.il (second page), voops.co.il, conbox.co.il, getjobber.com, opusflow.io, installhub.com, instalr.com, reachoutsuite.com |
+| ChatGPT (same query, Hebrew) | 2026-12-03 | No — handinhandai.com absent | Answered without web search, no citations, nobody named |
+
+A snapshot is a snapshot: this is one read on one date, not a trend.
 
 Any apparent win on this table must be corroborated against Search
 Console's own Generative AI features report before being called real (the
@@ -124,13 +125,13 @@ changed.
 
 ## 5. Search Console — request indexing, then the window
 
-**Not done by this pass** (manual step, Search Console write, business
-account, Brave session — the only Search Console write this skill makes).
-Open rows:
+Done 2026-12-03 (manual step, Search Console write, business account, Brave
+session — the only Search Console write this skill makes). Remaining rows
+stay open:
 
 | Step | Status / date |
 |---|---|
-| URL Inspection → Request indexing on `https://handinhandai.com/plumbing/` | **open — to be done 2026-12-03 or after, in a Brave session** |
+| URL Inspection → Request indexing on `https://handinhandai.com/plumbing/` | **Done, 2026-12-03.** Verdict before the request: not indexed, "URL is unknown to Google" (no referring sitemap, no referring page). Indexing requested 2026-12-03 — Google's own confirmation: "Indexing requested — URL was added to a priority crawl queue. Submitting a page multiple times will not change its queue position or priority." |
 | +14 days: indexed? any impressions (Performance → Pages, Average position column on)? | **open — check ~2026-12-17** |
 | +28 days: which queries it actually appears for vs. the primary query (מערכת ניהול לחברת אינסטלציה), any 5-20 position rows, this page's Generative AI features row | **open — check ~2026-12-31** |
 
@@ -141,7 +142,10 @@ H1 (newly added) and Service JSON-LD now carry it. One inbound link added
 (from an article that already ranks for a neighbouring query), one outbound
 link added (to the same article). The answer-first GEO paragraph is
 deferred to a Claude Design specimen round. The GEO snapshot and the Search
-Console indexing request are manual steps left open above, not invented
-numbers. See `docs/analytics/site-changes.md` for the dated line recording
+Console indexing request are both recorded above: not indexed before the
+request, the request made 2026-12-03, Google's priority-crawl-queue
+confirmation, and the three-assistant snapshot with nobody citing
+handinhandai.com yet. The +14 and +28 day read-dates stay open. See
+`docs/analytics/site-changes.md` for the dated line recording
 that this pass changed what a visitor reads (title/H1) even though the page
 itself — layout, chapters, video content — did not change.
