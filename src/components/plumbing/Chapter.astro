@@ -47,6 +47,11 @@ const { data } = Astro.props;
     {data.picture?.kind === "film" && (
       <PhoneVideo src={data.picture.src} poster={data.picture.poster} caption={data.picture.caption} />
     )}
+    {data.extraPicture?.kind === "real" && (
+      <figure class="pl-shot pl-shot--extra" style={`--pl-shot-aspect:${data.extraPicture.aspect}`}>
+        <img src={data.extraPicture.src} alt={data.extraPicture.alt} loading="lazy" decoding="async" />
+      </figure>
+    )}
   </div>
 </article>
 
@@ -126,8 +131,9 @@ const { data } = Astro.props;
     font-variant-numeric: tabular-nums;
   }
   .pl-chapter-picture {
-    display: flex;
-    justify-content: center;
+    display: grid;
+    justify-items: center;
+    gap: 16px;
   }
   .pl-shot {
     margin: 0;

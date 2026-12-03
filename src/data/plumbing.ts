@@ -55,6 +55,9 @@ export interface ChapterData {
   recognition: string;
   inSystem: string;
   picture: ChapterPicture;
+  /** A second picture, used only by chapter (h) — story-plan.md's capture
+   * list gives it two real screens (the matrix and the report excerpt). */
+  extraPicture?: ChapterPicture;
   realDetail: string;
 }
 
@@ -131,7 +134,12 @@ export const chapters: ChapterData[] = [
     recognition: "אתם כבר שומרים את זה כתבנית איפשהו, וכבר מעתיקים אותה החוצה, יחידה אחרי יחידה, ביד.",
     inSystem:
       "ספריית הצ׳ק ליסטים נבנית פעם אחת; המבנה האמיתי של האתר החדש מוזן, וצ׳ק ליסטים משויכים עד לכל יחידה בכמה הקשות — הרצה יבשה מראה בדיוק כמה יחידות יקבלו אותו לפני שמאשרים, ומאותו רגע לכל דירה עותק עצמאי משלה.",
-    picture: null,
+    picture: {
+      kind: "real",
+      src: "/plumbing/site-templates.jpg",
+      alt: "ספריית תבניות צ׳ק ליסט, לפי שלב — ללא שם אתר אמיתי",
+      aspect: "1440 / 900",
+    },
     realDetail:
       "16 תבניות צ׳ק ליסט על פני 4 שלבים עומדות מאחורי 25,182 עותקי צ׳ק ליסט שהונפקו ליחידות אמיתיות.",
   },
@@ -162,7 +170,12 @@ export const chapters: ChapterData[] = [
     recognition: "אתם עדיין מודיעים לקבלן על ליקוי בעצמכם, בטלפון או בוואטסאפ, היום.",
     inSystem:
       "סימון שורה כלא תקין פותח ליקוי שממולא מראש בניסוח של שורת הצ׳ק ליסט עצמה; הליקוי מקבל חותמת של הקבלן שהמשרד קבע לאותו תחום באותה קומה — נקבע פעם אחת, וחל מאותו רגע בכל פעם.",
-    picture: null,
+    picture: {
+      kind: "real",
+      src: "/plumbing/defect-contractor.jpg",
+      alt: "כרטיס ליקוי עם קבלן ושלב ממולאים מראש",
+      aspect: "1440 / 900",
+    },
     realDetail: "188 מתוך כל הליקויים שנרשמו כבר נושאים קבלן בדרך הזאת, נקבע פעם אחת על ידי המשרד.",
   },
   {
@@ -179,6 +192,12 @@ export const chapters: ChapterData[] = [
       src: "/plumbing/progress-matrix.jpg",
       alt: "מבט מגדלים — מטריצת התקדמות לפי בניין וקומה, תוויות מגדל כלליות",
       aspect: "1194 / 900",
+    },
+    extraPicture: {
+      kind: "real",
+      src: "/plumbing/report-excerpt.jpg",
+      alt: "קטע מדוח PDF — סיכום עבודת קבלן",
+      aspect: "1440 / 900",
     },
     realDetail:
       "4,572 מתוך עותקי הצ׳ק ליסט שהונפקו נפתחו או סומנו לפחות פעם אחת; 2,550 דוחות הופקו עד היום, על ידי 15 אנשים שונים.",
