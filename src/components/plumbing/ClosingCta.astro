@@ -1,0 +1,58 @@
+---
+/* Chapter 8 — close (docs/landing-page.md): one action, lowest-cost ask,
+ * repeating chapter 1's same WhatsApp question. Follows the app-publishing
+ * ClosingCta.astro pattern (text + single WhatsApp button + WhoAnswersNote
+ * disclosure) without importing that page-specific component, since it's
+ * tightly coupled to app-publishing's own data file. */
+import WhatsAppIcon from "@/components/home/WhatsAppIcon.astro";
+import WhoAnswersNote from "@/components/home/WhoAnswersNote.astro";
+import { closing, waLink } from "@/data/plumbing";
+---
+
+<section class="pg-section pl-closing" dir="rtl" style="background:hsl(var(--background-deep));">
+  <div class="pg-wrap pl-closing-wrap">
+    <p class="pl-closing-text">{closing.line}</p>
+    <div class="pl-cta-row">
+      <a
+        href={waLink}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="ah-btn ah-btn-primary"
+        data-track="plumbing-closing-whatsapp"
+      >
+        <WhatsAppIcon class="h-[18px] w-[18px]" />
+        <span>{closing.ctaLabel}</span>
+      </a>
+      <WhoAnswersNote />
+    </div>
+  </div>
+</section>
+
+<style>
+  .pl-closing-wrap {
+    max-width: 760px;
+    display: grid;
+    gap: 32px;
+    justify-items: start;
+  }
+  .pl-closing-text {
+    margin: 0;
+    font-size: clamp(1.6rem, 3.4vw, 2.6rem);
+    font-weight: 900;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    text-wrap: pretty;
+    color: hsl(var(--foreground));
+  }
+  .pl-cta-row {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .pl-cta-row .ah-btn {
+    text-align: center;
+    white-space: normal;
+    max-width: 100%;
+  }
+</style>

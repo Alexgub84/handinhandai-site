@@ -1,0 +1,60 @@
+---
+/* /plumbing — landing page for the two plumbing services (work order:
+   ~/Projects/plumbing-videos/briefs/wo-landing-page-v1.md, Alex, 2026-12-01,
+   "take from other process design for landing page, the flow that should
+   include the videos... this should sit on handinhand ai site as landing
+   page"). No GitHub issue — Alex ordered it directly in that conversation.
+
+   Hebrew, RTL, chapters exactly as
+   ~/Projects/plumbing-videos/docs/landing-page.md orders them ("scenes, not
+   features"). Built like app-publishing.astro: renders in the homepage
+   design system via HomeDocumentShell, every string lives in
+   src/data/plumbing.ts, every section is its own component under
+   src/components/plumbing/. */
+import HomeDocumentShell from "@/components/home/HomeDocumentShell.astro";
+import PageHeader from "@/components/home/PageHeader.astro";
+import Hero from "@/components/plumbing/Hero.astro";
+import Chapter from "@/components/plumbing/Chapter.astro";
+import Evidence from "@/components/plumbing/Evidence.astro";
+import FirstWeek from "@/components/plumbing/FirstWeek.astro";
+import ClosingCta from "@/components/plumbing/ClosingCta.astro";
+import { meta, chapters, waMessage } from "@/data/plumbing";
+import { buildOrganizationSchema, resolveSite } from "@/data/organization-schema";
+
+const site = resolveSite(Astro.site);
+const organization = buildOrganizationSchema(site.toString());
+
+const serviceLd = {
+  "@context": "https://schema.org",
+  "@type": "Service",
+  name: "ניהול הזמנות ובקרת התקנות לעסקי אינסטלציה",
+  description: meta.description,
+  url: new URL(meta.canonicalPath, site).href,
+  provider: { "@id": organization["@id"] },
+  areaServed: { "@type": "Country", name: "Israel" },
+  availableLanguage: "he",
+};
+---
+
+<HomeDocumentShell
+  title={meta.title}
+  description={meta.description}
+  canonicalPath={meta.canonicalPath}
+  ogImagePath={meta.ogImagePath}
+  jsonLd={serviceLd}
+>
+  <PageHeader waMessage={waMessage} ctaLabel="בואו נדבר" />
+
+  <Hero />
+
+  <section class="pg-section pl-chapters" dir="rtl">
+    <div class="pg-wrap">
+      {chapters.map((chapter) => <Chapter data={chapter} />)}
+    </div>
+  </section>
+
+  <Evidence />
+  <FirstWeek />
+  <ClosingCta />
+</HomeDocumentShell>
+
