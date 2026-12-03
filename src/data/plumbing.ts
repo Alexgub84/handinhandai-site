@@ -12,10 +12,12 @@
  *
  * The hero (recognition hook) and first-week onboarding steps are unchanged
  * from v3 — the work order's Build section does not touch them. The old
- * "chapter 5/6/8" data (evidence / notDoing / closing) is repointed to carry
- * story-plan.md section 4's close (boundaries, scale counts, WhatsApp line)
+ * "chapter 5/6/8" data (evidence / closing) is repointed to carry
+ * story-plan.md section 4's close (scale counts, WhatsApp line)
  * instead of the retired two-service framing — same components
- * (Evidence.astro / WhatItDoesNot.astro / ClosingCta.astro), new content.
+ * (Evidence.astro / ClosingCta.astro), new content. The "what it does not
+ * do" paragraph (notDoing / WhatItDoesNot.astro) was removed per Alex's
+ * ruling, 2026-12-03: irrelevant on this page.
  */
 import { waLink as buildWaLink } from "./site-contact";
 
@@ -206,8 +208,8 @@ export const chapters: ChapterData[] = [
 ];
 
 /** The close (not a chapter) — story-plan.md section 4. Repoints the v3
- * "evidence / notDoing / closing" data onto the same three existing
- * components (Evidence.astro / WhatItDoesNot.astro / ClosingCta.astro). */
+ * "evidence / closing" data onto the same two existing
+ * components (Evidence.astro / ClosingCta.astro). */
 export const evidence = {
   numbers: [
     "733 הזמנות טופלו.",
@@ -217,11 +219,6 @@ export const evidence = {
     "2,550 דוחות הופקו.",
   ],
   framing: "כל מספר כאן כבר הופיע בפרק שלו למעלה. כאן הם רק מצטברים יחד.",
-};
-
-export const notDoing = {
-  text:
-    "אין כאן חשבוניות, שכר, סידור עבודה, שעוני נוכחות, ספירת מלאי בזמן אמת או צ׳אט מובנה עם ספק. גם מסד הנתונים לא משותף: אלה שתי מערכות נפרדות, לא פלטפורמה אחת משולבת.",
 };
 
 export const closing = {
