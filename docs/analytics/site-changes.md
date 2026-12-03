@@ -33,6 +33,19 @@ mergedAt`.
 
 ---
 
+## 2026-12-03 19:58 UTC — /plumbing becomes findable for its winnable query (#242)
+
+The page a visitor sees did not change — no layout, chapter, or video
+content moved. What search engines and assistants read did: `<title>`,
+the meta description, the Service JSON-LD `name`, and the hero's
+one-sentence thesis (now the page's first `<h1>` — the page previously had
+none) all changed wording to carry the primary query the page's keyword
+brief found winnable, מערכת ניהול לחברת אינסטלציה. The evidence section
+also gained one real outbound link (to
+`/articles/custom-vs-off-the-shelf-construction/`), and that article's
+`pillar` link now points at `/plumbing` instead of the generic `/#services`
+hub. See `docs/seo/2026-12-03-findability-plumbing.md`.
+
 ## 2026-11-30 02:50 UTC — WhatsApp goes to Alex's personal number (#236)
 
 Every WhatsApp button on the site now opens Alex's personal number,
