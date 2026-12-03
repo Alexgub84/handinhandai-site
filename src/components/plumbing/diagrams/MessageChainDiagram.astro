@@ -1,0 +1,65 @@
+---
+/* Chapter (c) picture — story-plan.md capture list, diagram 2: "message
+ * chain: sent to supplier → supplier replies → reminder if quiet → overdue
+ * alert. No phone numbers, no supplier name." Built HTML/CSS. */
+const steps = [
+  { label: "נשלח לספק", tone: "accent" },
+  { label: "הספק משיב", tone: "neutral" },
+  { label: "תזכורת אם שקט", tone: "neutral" },
+  { label: "התראה אם עבר התאריך", tone: "cyan" },
+];
+---
+
+<ol class="pl-diagram pl-diagram--message" dir="rtl"
+  aria-label="תרשים: הזמנה נשלחת לספק בוואטסאפ, הספק משיב, תזכורת אם שקט, התראה אם עבר התאריך">
+  {steps.map((step) => (
+    <li class={`pl-msg-step pl-msg-step--${step.tone}`}>
+      <span class="pl-msg-dot" aria-hidden="true"></span>
+      <span class="pl-msg-label">{step.label}</span>
+    </li>
+  ))}
+</ol>
+
+<style>
+  .pl-diagram--message {
+    display: grid;
+    gap: 0;
+    width: 100%;
+    max-width: 360px;
+    margin-inline: auto;
+    padding: 8px 20px;
+    list-style: none;
+  }
+  .pl-msg-step {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 0;
+    border-inline-start: 2px solid hsl(var(--border));
+    padding-inline-start: 18px;
+    position: relative;
+  }
+  .pl-msg-step:last-child {
+    border-inline-start-color: transparent;
+  }
+  .pl-msg-dot {
+    position: absolute;
+    inset-inline-start: -7px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: hsl(var(--border));
+    flex: none;
+  }
+  .pl-msg-step--accent .pl-msg-dot {
+    background: hsl(var(--accent));
+  }
+  .pl-msg-step--cyan .pl-msg-dot {
+    background: hsl(var(--cyan));
+  }
+  .pl-msg-label {
+    font-size: 1rem;
+    font-weight: 700;
+    color: hsl(var(--foreground));
+  }
+</style>

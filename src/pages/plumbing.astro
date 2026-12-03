@@ -14,13 +14,12 @@
 import HomeDocumentShell from "@/components/home/HomeDocumentShell.astro";
 import PageHeader from "@/components/home/PageHeader.astro";
 import Hero from "@/components/plumbing/Hero.astro";
-import TwoDays from "@/components/plumbing/TwoDays.astro";
-import ServiceChapter from "@/components/plumbing/ServiceChapter.astro";
+import Chapter from "@/components/plumbing/Chapter.astro";
 import Evidence from "@/components/plumbing/Evidence.astro";
 import WhatItDoesNot from "@/components/plumbing/WhatItDoesNot.astro";
 import FirstWeek from "@/components/plumbing/FirstWeek.astro";
 import ClosingCta from "@/components/plumbing/ClosingCta.astro";
-import { meta, serviceChapters, waMessage } from "@/data/plumbing";
+import { meta, chapters, waMessage } from "@/data/plumbing";
 import { buildOrganizationSchema, resolveSite } from "@/data/organization-schema";
 
 const site = resolveSite(Astro.site);
@@ -48,11 +47,10 @@ const serviceLd = {
   <PageHeader waMessage={waMessage} ctaLabel="בואו נדבר" />
 
   <Hero />
-  <TwoDays />
 
-  <section class="pg-section pl-services" dir="rtl">
-    <div class="pg-wrap pl-services-grid">
-      {serviceChapters.map((chapter) => <ServiceChapter data={chapter} />)}
+  <section class="pg-section pl-chapters" dir="rtl">
+    <div class="pg-wrap">
+      {chapters.map((chapter) => <Chapter data={chapter} />)}
     </div>
   </section>
 
@@ -62,17 +60,3 @@ const serviceLd = {
   <ClosingCta />
 </HomeDocumentShell>
 
-<style>
-  /* "On a desktop the two service chapters may sit side by side from
-     chapter 3 onwards, nothing else changes" (docs/landing-page.md,
-     "Mobile first") — Claude Design's v3 spec gets there with a fluid
-     auto-fit grid (same gap formula as chapter 2's two columns) instead of
-     a hard breakpoint, so it reflows at whatever width two 440px columns
-     stop fitting, not a fixed 900px. */
-  .pl-services-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr));
-    gap: clamp(64px, 8vh, 96px) clamp(28px, 4vw, 64px);
-    align-items: start;
-  }
-</style>

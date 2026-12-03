@@ -1,0 +1,155 @@
+---
+/* The eight-chapter process story (work order: wo-landing-page-v4-chapters.md,
+ * docs/story-plan.md v3). Each chapter renders "by hand today" first, then
+ * the recognition line, then "in the system", with the picture (a real
+ * cropped screen, a built HTML/CSS diagram, or the phone-framed film) beside
+ * it — phone/film first on narrow widths, side by side only at the 1440
+ * breakpoint, matching the existing two-service chapter layout this
+ * supersedes (ServiceChapter.astro / plumbing.astro's pl-services-grid). */
+import PhoneVideo from "@/components/plumbing/PhoneVideo.astro";
+import OrderChainDiagram from "@/components/plumbing/diagrams/OrderChainDiagram.astro";
+import MessageChainDiagram from "@/components/plumbing/diagrams/MessageChainDiagram.astro";
+import type { ChapterData } from "@/data/plumbing";
+
+interface Props {
+  data: ChapterData;
+}
+
+const { data } = Astro.props;
+---
+
+<article id={data.id} class="pl-chapter" dir="rtl">
+  <div class="pl-chapter-text">
+    <div class="pl-chapter-head">
+      <span class="pl-chapter-letter" aria-hidden="true">{data.letter}</span>
+      <h2 class="pg-h2">{data.title}</h2>
+    </div>
+
+    <p class="pl-by-hand">{data.byHandToday}</p>
+    <p class="pl-recognition">{data.recognition}</p>
+
+    <div class="pl-in-system">
+      <span class="pl-in-system-label">במערכת</span>
+      <p>{data.inSystem}</p>
+    </div>
+
+    <p class="pl-real-detail">{data.realDetail}</p>
+  </div>
+
+  <div class="pl-chapter-picture">
+    {data.picture?.kind === "real" && (
+      <figure class="pl-shot" style={`--pl-shot-aspect:${data.picture.aspect}`}>
+        <img src={data.picture.src} alt={data.picture.alt} loading="lazy" decoding="async" />
+      </figure>
+    )}
+    {data.picture?.kind === "diagram" && data.picture.diagram === "orderChain" && <OrderChainDiagram />}
+    {data.picture?.kind === "diagram" && data.picture.diagram === "messageChain" && <MessageChainDiagram />}
+    {data.picture?.kind === "film" && (
+      <PhoneVideo src={data.picture.src} poster={data.picture.poster} caption={data.picture.caption} />
+    )}
+  </div>
+</article>
+
+<style>
+  .pl-chapter {
+    display: grid;
+    gap: clamp(28px, 4vh, 40px);
+    padding-block: clamp(40px, 6vh, 64px);
+    border-block-start: 1px solid hsl(var(--border));
+  }
+  .pl-chapter:first-of-type {
+    border-block-start: none;
+  }
+  .pl-chapter-head {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    margin-block-end: 18px;
+  }
+  .pl-chapter-letter {
+    flex: none;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: hsl(var(--muted-foreground));
+    border: 1px solid hsl(var(--border));
+    border-radius: 999px;
+    width: 28px;
+    height: 28px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .pl-chapter .pg-h2 {
+    margin: 0;
+    font-size: clamp(1.5rem, 2.8vw, 2.1rem);
+  }
+  .pl-by-hand {
+    margin: 0 0 14px;
+    font-size: clamp(1.05rem, 1.6vw, 1.2rem);
+    line-height: 1.75;
+    color: hsl(var(--foreground));
+  }
+  .pl-recognition {
+    margin: 0 0 22px;
+    font-size: clamp(1rem, 1.4vw, 1.1rem);
+    font-style: italic;
+    line-height: 1.6;
+    color: hsl(var(--muted-foreground));
+  }
+  .pl-in-system {
+    display: grid;
+    gap: 8px;
+    padding: 18px 20px;
+    border-radius: 14px;
+    background: hsl(var(--background-deep));
+    margin-block-end: 18px;
+  }
+  .pl-in-system-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: hsl(var(--accent));
+  }
+  .pl-in-system p {
+    margin: 0;
+    font-size: clamp(1rem, 1.5vw, 1.15rem);
+    font-weight: 600;
+    line-height: 1.7;
+    color: hsl(var(--foreground));
+  }
+  .pl-real-detail {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: hsl(var(--muted-foreground));
+    font-variant-numeric: tabular-nums;
+  }
+  .pl-chapter-picture {
+    display: flex;
+    justify-content: center;
+  }
+  .pl-shot {
+    margin: 0;
+    width: 100%;
+    max-width: 420px;
+  }
+  .pl-shot img {
+    display: block;
+    width: 100%;
+    aspect-ratio: var(--pl-shot-aspect);
+    object-fit: cover;
+    border-radius: 16px;
+    border: 1px solid hsl(var(--border));
+    box-shadow: 0 30px 60px -30px hsl(var(--shadow) / var(--shadow-a));
+  }
+
+  /* Side by side only from the 1440 breakpoint, per the plan — same
+     two-column shape the old service chapters used. */
+  @media (min-width: 1280px) {
+    .pl-chapter {
+      grid-template-columns: 1.1fr 0.9fr;
+      align-items: center;
+    }
+  }
+</style>
