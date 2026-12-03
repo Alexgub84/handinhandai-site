@@ -17,23 +17,27 @@
 export const SKILLS_REPO = "Alexgub84/claude-skills";
 
 /**
- * The release currently live. `v1.4.0`'s three assets
+ * The release currently live. `v1.4.1`'s three assets
  * (`store-publishing.zip`, `meta-whatsapp-cloud-api.zip`,
  * `test-an-ai-built-app.zip`) were each confirmed returning HTTP 200 from
- * https://github.com/Alexgub84/claude-skills/releases/download/v1.4.0/ on
- * 2026-11-26 (Alex's direct order, same day — v1.4.0 adds the third
- * skill, `test-an-ai-built-app`: an eleven-step procedure that puts a
- * working test suite on an app built with AI that breaks whenever it is
- * touched, each step ending on a state the reader can see on their own
- * screen). The two older assets are republished unchanged under this tag,
- * so bumping the constant moves all three download links at once and
- * leaves no link pointing at `v1.3.0`.
+ * https://github.com/Alexgub84/claude-skills/releases/download/v1.4.1/ on
+ * 2026-12-03 (Alex's direct order, same day — "do it", after the review of
+ * the test skill — v1.4.1 fixes `test-an-ai-built-app`'s disposable-database
+ * step: it used to truncate every table gated only on `TEST_DATABASE_URL`
+ * being set, which could empty a reader's one hosted database; it now
+ * refuses unless the connection's host looks disposable, differs from
+ * `DATABASE_URL`, and the database name carries the suite's prefix). The
+ * other two assets are republished unchanged under this tag, so bumping
+ * the constant moves all three download links at once and leaves no link
+ * pointing at `v1.4.0`.
  *
- * Previous: `v1.3.0`, confirmed 2026-11-17 (issue #220 — the
- * store-publishing skill's readiness check and 4 blocking questions
- * before any console is touched).
+ * Previous: `v1.4.0`, confirmed 2026-11-26 (Alex's direct order, same
+ * day — v1.4.0 added the third skill, `test-an-ai-built-app`: an
+ * eleven-step procedure that puts a working test suite on an app built
+ * with AI that breaks whenever it is touched, each step ending on a state
+ * the reader can see on their own screen).
  */
-const VERSION = "1.4.0";
+const VERSION = "1.4.1";
 
 export interface SkillEntry {
   /** Display name — also the skill's folder name in the public repo. */
