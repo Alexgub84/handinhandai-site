@@ -33,10 +33,6 @@ export const meta = {
  * "מערכת ניהול לחברת אינסטלציה". `scrollToFilm` is the secondary button's
  * label; it scrolls to the first chapter's film (`#film-orders`). */
 export const hero = {
-  sceneLines: [
-    "07:10. אתה בדרך לאתר הראשון, הטלפון על הברך.",
-    "אצלך רצים כמה אתרים במקביל. מה שיעלה לך כסף זה מה שאף אחד לא רשם.",
-  ],
   whatWeDo:
     "מערכת ניהול לחברת אינסטלציה: מה הזמנת ומה באמת הגיע, מה הצוות שלך התקין ומה כבר נבדק.",
   ctaLabel: "נראה איך זה עובד אצלך",

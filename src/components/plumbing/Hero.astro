@@ -1,14 +1,9 @@
 ---
-/* Chapter 1 — his morning, not our product (docs/landing-page.md). He has to
- * recognise himself before any product or logo appears: a scene, one plain
- * line of what we do (no product nouns), one WhatsApp question. Manager
- * ruling (2026-12-01, after landing-390.png): no photo placeholder here —
- * the scene text and the two phone-framed films are the page's visuals.
- *
- * Work order wo-landing-page-v6-build.md (issue #250) adds the specimen's
- * secondary button — "רואים את זה בפעולה" scrolling to the first chapter's
- * film (#film-orders) — and the WhoAnswersNote disclosure next to the
- * primary WhatsApp CTA (missing before this change). */
+/* First screen — matches the Claude Design specimen exactly (issue #250,
+ * follow-up ruling: the specimen's first screen shows only the headline,
+ * the WhatsApp CTA with its who-answers note, and the secondary scroll
+ * button — no morning scene). The "07:10 בבוקר..." scene lines the v4 story
+ * used are gone; the headline is now the page's only opening content. */
 import WhatsAppIcon from "@/components/home/WhatsAppIcon.astro";
 import WhoAnswersNote from "@/components/home/WhoAnswersNote.astro";
 import { hero, waLink } from "@/data/plumbing";
@@ -16,9 +11,6 @@ import { hero, waLink } from "@/data/plumbing";
 
 <section class="pg-section pg-section--hero pl-hero" dir="rtl">
   <div class="pg-wrap pg-wrap--reading pl-hero-wrap">
-    <div class="pl-scene">
-      {hero.sceneLines.map((line, i) => <p class={i === 1 ? "pl-scene-muted" : ""}>{line}</p>)}
-    </div>
     <h1 class="pl-what-we-do">{hero.whatWeDo}</h1>
 
     <div class="pl-cta-stack">
@@ -53,31 +45,16 @@ import { hero, waLink } from "@/data/plumbing";
     padding-block-start: clamp(72px, 12vh, 150px);
     padding-block-end: clamp(56px, 8vh, 96px);
   }
-  .pl-scene {
-    display: grid;
-    gap: 14px;
-    margin-block-end: 28px;
-  }
-  .pl-scene p {
-    margin: 0;
-    font-size: clamp(1.75rem, 4.6vw, 3.4rem);
+  /* Specimen's h1: font-size clamp(1.75rem,4.4vw,3.25rem), weight 900,
+     line-height 1.18, letter-spacing -0.02em, text-wrap pretty. */
+  .pl-what-we-do {
+    margin: 0 0 28px;
+    font-size: clamp(1.75rem, 4.4vw, 3.25rem);
     font-weight: 900;
-    line-height: 1.15;
+    line-height: 1.18;
     letter-spacing: -0.02em;
     text-wrap: pretty;
     color: hsl(var(--foreground));
-  }
-  .pl-scene-muted {
-    color: hsl(var(--muted-foreground));
-  }
-  .pl-what-we-do {
-    margin: 0 0 28px;
-    max-width: 60ch;
-    font-size: clamp(1.05rem, 1.6vw, 1.25rem);
-    color: hsl(var(--foreground));
-    line-height: 1.7;
-    border-block-start: 1px solid hsl(var(--border));
-    padding-block-start: 22px;
   }
   .pl-cta-stack {
     display: grid;
