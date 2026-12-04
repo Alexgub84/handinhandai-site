@@ -46,6 +46,21 @@ issue, per his own rule on approving tickets.
 
 **Numbers it should move:** none expected on visitor-facing metrics — text
 added to an already-present footer line, no layout, CTA, or link changed.
+=======
+## 2026-12-04 — /plumbing rebuilt as two product chapters with real screenshots (#250)
+
+The page a visitor sees changed substantially: the eight-chapter "by hand
+today" story (chapter letters, the evidence-numbers band, the first-week
+steps) is gone. In its place, ported from an approved Claude Design
+specimen: a hero with a new secondary button that scrolls to the first
+chapter's film, two chapters (ordering/supply chain, construction-site
+checklist control) each showing three real product screenshots with a
+label and caption, then the chapter's existing phone-framed demo film, and
+a shorter closing block. The hero's WhatsApp prefill text and the closing
+CTA's text also changed to match the specimen. Expect any funnel comparison
+spanning this date to split here — `data-track` labels on the WhatsApp CTAs
+are unchanged (`plumbing-hero-whatsapp`, `plumbing-closing-whatsapp`), but
+the per-chapter content and the page's scroll depth shape are new.
 
 ## 2026-12-03 19:58 UTC — /plumbing becomes findable for its winnable query (#242)
 
