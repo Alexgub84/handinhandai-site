@@ -46,7 +46,7 @@ issue, per his own rule on approving tickets.
 
 **Numbers it should move:** none expected on visitor-facing metrics — text
 added to an already-present footer line, no layout, CTA, or link changed.
-=======
+
 ## 2026-12-04 — /plumbing rebuilt as two product chapters with real screenshots (#250)
 
 The page a visitor sees changed substantially: the eight-chapter "by hand
