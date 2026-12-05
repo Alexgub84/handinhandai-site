@@ -1,28 +1,29 @@
 ---
-/* /plumbing — landing page for the two plumbing services (work order:
-   ~/Projects/plumbing-videos/briefs/wo-landing-page-v1.md, Alex, 2026-12-01,
-   "take from other process design for landing page, the flow that should
-   include the videos... this should sit on handinhand ai site as landing
-   page"). No GitHub issue — Alex ordered it directly in that conversation.
+/* /plumbing — two product chapters with real screenshots (work order:
+   wo-landing-page-v6-build.md in ~/Projects/plumbing-videos, issue #250).
+   Ported from the approved Claude Design specimen at
+   docs/claude-design/plumbing-landing-2026-12-04.dc.html (Alex, 4 Dec 2026:
+   "three images for each site... practical, not story... then the video and
+   maybe a button scroll to video"). No GitHub issue was needed for the v1
+   page this replaces — #250 tracks this rebuild.
 
-   Hebrew, RTL, chapters exactly as
-   ~/Projects/plumbing-videos/docs/landing-page.md orders them ("scenes, not
-   features"). Built like app-publishing.astro: renders in the homepage
-   design system via HomeDocumentShell, every string lives in
-   src/data/plumbing.ts, every section is its own component under
-   src/components/plumbing/. */
+   Hebrew, RTL. Renders in the homepage design system via HomeDocumentShell,
+   every string lives in src/data/plumbing.ts, every section is its own
+   component under src/components/plumbing/. The v4 eight-chapter story
+   (story chapters, "by hand today" blocks, the evidence band, chapter
+   letters, the first-week steps) is gone — the specimen shows only the two
+   chapters below and the closing block. */
 import HomeDocumentShell from "@/components/home/HomeDocumentShell.astro";
 import PageHeader from "@/components/home/PageHeader.astro";
 import Hero from "@/components/plumbing/Hero.astro";
 import Chapter from "@/components/plumbing/Chapter.astro";
-import Evidence from "@/components/plumbing/Evidence.astro";
-import FirstWeek from "@/components/plumbing/FirstWeek.astro";
 import ClosingCta from "@/components/plumbing/ClosingCta.astro";
 import { meta, chapters, waMessage } from "@/data/plumbing";
 import { buildOrganizationSchema, resolveSite } from "@/data/organization-schema";
 
 const site = resolveSite(Astro.site);
 const organization = buildOrganizationSchema(site.toString());
+const [ordersChapter, operationsChapter] = chapters;
 
 const serviceLd = {
   "@context": "https://schema.org",
@@ -47,14 +48,9 @@ const serviceLd = {
 
   <Hero />
 
-  <section class="pg-section pl-chapters" dir="rtl">
-    <div class="pg-wrap">
-      {chapters.map((chapter) => <Chapter data={chapter} />)}
-    </div>
-  </section>
+  <Chapter data={ordersChapter} tinted={true} dot="accent" />
+  <Chapter data={operationsChapter} tinted={false} dot="cyan" />
 
-  <Evidence />
-  <FirstWeek />
   <ClosingCta />
 </HomeDocumentShell>
 
