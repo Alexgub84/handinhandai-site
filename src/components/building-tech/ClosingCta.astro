@@ -43,9 +43,10 @@ import { closing, waLink } from "@/data/building-tech";
     color: hsl(var(--foreground));
   }
   .bt-closing-text {
+    /* DESIGN.md "lead" token: clamp(1rem, 1.3vw, 1.15rem) / line-height 1.5. */
     margin: 0;
-    font-size: clamp(1rem, 1.4vw, 1.1rem);
-    line-height: 1.7;
+    font-size: clamp(1rem, 1.3vw, 1.15rem);
+    line-height: 1.5;
     color: hsl(var(--muted-foreground));
   }
   .bt-cta-row {
