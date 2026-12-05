@@ -15,12 +15,12 @@ const { variant = "line", class: className } = Astro.props;
 
 {variant === "panel" ? (
   <p class:list={["ai-note ai-note--panel", className]}>
-    <span class="ai-note__ic"><LucideIcon name="bot" class="ct-i" /></span>
+    <span class="ai-note__ic"><LucideIcon name="message-circle" class="ct-i" /></span>
     <span>דברו ישירות עם אלכס</span>
   </p>
 ) : (
   <span class:list={["ai-note", className]}>
-    <LucideIcon name="bot" class="ct-i" />
+    <LucideIcon name="message-circle" class="ct-i" />
     <span>דברו ישירות עם אלכס</span>
   </span>
 )}
