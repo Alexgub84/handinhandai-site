@@ -80,10 +80,11 @@ import { hero, filmSrc, filmPoster } from "@/data/building-tech";
     color: hsl(var(--foreground));
   }
   .bt-body {
+    /* DESIGN.md "lead" token: clamp(1rem, 1.3vw, 1.15rem) / line-height 1.5. */
     margin: 0 auto;
     max-width: 56ch;
-    font-size: clamp(1.05rem, 1.6vw, 1.25rem);
-    line-height: 1.7;
+    font-size: clamp(1rem, 1.3vw, 1.15rem);
+    line-height: 1.5;
     text-align: center;
     color: hsl(var(--muted-foreground));
   }
