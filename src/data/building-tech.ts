@@ -28,18 +28,16 @@ export const meta = {
 };
 
 /**
- * TODO(#245): the real 39-second film "אלכס מתכנת בניין" (source file:
- * `/Users/alexguberman/Downloads/אלכס גוברמן/1/אלכס מתכנת בניין.mp4`,
- * ~40 MB, 1080×1920) is not committed here — the repo's own precedent
- * (`public/videos/orders.mp4`, `public/videos/operations.mp4` on /plumbing)
- * is 2–3 MB each; this file is more than ten times that. Host it externally
- * (Cloudflare Stream, R2 + a public bucket URL, or similar) or trim/
- * re-encode it under a few MB and commit it the same way `/plumbing` does,
- * then replace this empty string with the resulting URL. Until then the
- * poster frame below renders with the play affordance but no playable
- * source.
+ * The 39-second film "אלכס מתכנת בניין", re-encoded to match the spec of
+ * /plumbing's own committed films (`public/videos/orders.mp4`,
+ * `public/videos/operations.mp4`: H.264, 1080×1920, yuv420p, 30fps, 2–3 MB)
+ * — same resolution, same codec, similar video bitrate, full 39s length, no
+ * cuts. Landed at 2.95 MB. Unlike plumbing's silent product-demo clips this
+ * one carries Alex's own narration, so AAC audio was kept (muted by default
+ * via the `muted` attribute, same as every other video on the site — DESIGN.md).
+ * Committed at `public/videos/building-tech-film.mp4`, alongside plumbing's.
  */
-export const filmSrc = "";
+export const filmSrc = "/videos/building-tech-film.mp4";
 export const filmPoster = "/building-tech/frame-05s.jpg";
 
 export const hero = {
