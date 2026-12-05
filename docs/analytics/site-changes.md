@@ -33,6 +33,22 @@ mergedAt`.
 
 ---
 
+## 2026-12-05 — WhatsApp CTA copy changed site-wide: one short line instead of the who-answers disclosure (#255)
+
+Every WhatsApp CTA's accompanying note (`WhoAnswersNote.astro`), the floating
+button tooltip, the contact-card badge, and the `/plumbing` closing heading
+changed. The longer "Alex answers personally, not an automatic helper" style
+disclosure is gone; CTAs now carry the single short line `דברו ישירות עם
+אלכס`, and the `/plumbing` closing heading changed from a "write to us"
+question to `רוצים לראות איך זה יכול לשפר את העבודה אצלכם בחברה?`. Alex,
+5 Dec 2026 (issue #255): "you don't need to write that I'm answering and not
+automatic something... something simple, talk to Alex."
+
+**Numbers it should move:** none expected in volume — same CTAs, same
+destinations, shorter copy next to them. If click-through on any WhatsApp CTA
+or the `/plumbing` closing button shifts after this date, this is the change
+to check against.
+
 ## 2026-12-05 — homepage footer states the registered business name and phone as text (no issue, ordered directly)
 
 The footer's bottom line now reads "... גוברמן אלכס (אלכס גוברמן), עוסק פטור

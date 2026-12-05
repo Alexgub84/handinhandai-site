@@ -128,9 +128,14 @@ that folder's README for the spec review). Rules:
   `overrides.css`: phone order is headline → portrait → buttons, desktop keeps the text
   column beside the portrait. The portrait shrinks with the viewport but never below
   250px; under 720px tall the floating chips are hidden so they don't cover it.
-- **WhatsApp is answered by Alex himself** — `WhoAnswersNote.astro` states this
-  next to every place someone is about to write (hero CTA, contact card, contact form,
-  floating button tooltip). Keep that disclosure if you touch the WhatsApp copy.
+- **One short line next to every WhatsApp CTA, never a disclosure sentence**
+  (Alex, 5 Dec 2026, issue #255: "you don't need to write that I'm answering
+  and not automatic something... something simple, talk to Alex" — this
+  reverses the earlier "WhatsApp is answered by Alex himself" rule).
+  `WhoAnswersNote.astro` renders exactly `דברו ישירות עם אלכס` next to every
+  place someone is about to write (hero CTA, contact card, contact form,
+  floating button tooltip). Never expand it back into a sentence about bots,
+  automation, being busy, or reply times if you touch the WhatsApp copy.
 - A case card whose product ships as a mobile app sets `stores` in the data file and
   gets App Store / Google Play badges (`StoreBadges.astro`, drawn inline — no store
   assets are downloaded). Card copy is **Hebrew first**: technical names live in the
