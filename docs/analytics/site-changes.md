@@ -33,6 +33,24 @@ mergedAt`.
 
 ---
 
+## 2026-12-05 — /building-tech built, not yet merged or deployed (#245)
+
+A new page, `/building-tech`, the building-companies service page (angle B:
+"we become your IT department, not your vendor"). Built on branch
+`feat/issue-245-building-tech` per the approved Claude Design artboards; no
+PR opened yet, and deploy needs Alex's own second yes (per his 5 Dec 2026
+work order for this page). Six sections: opening (the "אלכס מתכנת בניין"
+film's poster, not yet hosted — see the `filmSrc` TODO in
+`src/data/building-tech.ts`), the gap (three sourced facts), how it works,
+proof (the two anonymous construction cases reframed), objections, and a
+closing WhatsApp CTA.
+
+**Numbers it should move:** none yet — not merged to `main`, nothing live.
+Once deployed, expect this to be the first page a visitor can arrive at
+through the query `פיתוח תוכנה לחברות בנייה`.
+
+---
+
 ## 2026-12-05 — homepage footer states the registered business name and phone as text (no issue, ordered directly)
 
 The footer's bottom line now reads "... גוברמן אלכס (אלכס גוברמן), עוסק פטור

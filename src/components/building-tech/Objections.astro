@@ -1,0 +1,40 @@
+---
+/* Section 5 — Objections. Three real objections answered in prose (not an
+ * FAQ accordion, not FAQPage schema — matches the council's existing ruling
+ * against FAQPage schema on new pages), per copy-v1.md. */
+import { objections } from "@/data/building-tech";
+---
+
+<section id="objections" class="pg-section bt-objections" dir="rtl">
+  <div class="pg-wrap pg-wrap--reading">
+    <h2 class="pg-h2">{objections.headline}</h2>
+    <div class="bt-objection-list">
+      {objections.items.map((item) => (
+        <p class="bt-objection">
+          <strong>{item.quote}</strong> {item.body}
+        </p>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .bt-objection-list {
+    display: grid;
+  }
+  .bt-objection {
+    margin: 0;
+    padding: 20px 0;
+    border-block-start: 1px solid hsl(var(--border));
+    font-size: 15.5px;
+    line-height: 1.75;
+    color: hsl(var(--muted-foreground));
+  }
+  .bt-objection:last-child {
+    border-block-end: 1px solid hsl(var(--border));
+  }
+  .bt-objection strong {
+    color: hsl(var(--foreground));
+    font-weight: 700;
+  }
+</style>

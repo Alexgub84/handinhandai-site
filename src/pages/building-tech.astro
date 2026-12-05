@@ -1,0 +1,53 @@
+---
+/* /building-tech — the building-companies service page (issue #245, angle
+   B: "we become your IT department, not your vendor"). Alex, 5 Dec 2026:
+   "Build" on the approved Claude Design artboards
+   (local/design/building-tech/desktop-1280.jpg, phone-390.jpg).
+
+   Hebrew, RTL, six sections exactly as
+   local/research/building-tech/copy-v1.md and claude-design-brief-v1.md
+   order them. Built like /plumbing: renders in the homepage design system
+   via HomeDocumentShell, every string lives in src/data/building-tech.ts,
+   every section is its own component under src/components/building-tech/. */
+import HomeDocumentShell from "@/components/home/HomeDocumentShell.astro";
+import PageHeader from "@/components/home/PageHeader.astro";
+import Hero from "@/components/building-tech/Hero.astro";
+import Gap from "@/components/building-tech/Gap.astro";
+import HowItWorks from "@/components/building-tech/HowItWorks.astro";
+import Proof from "@/components/building-tech/Proof.astro";
+import Objections from "@/components/building-tech/Objections.astro";
+import ClosingCta from "@/components/building-tech/ClosingCta.astro";
+import { meta, waMessage } from "@/data/building-tech";
+import { buildOrganizationSchema, resolveSite } from "@/data/organization-schema";
+
+const site = resolveSite(Astro.site);
+const organization = buildOrganizationSchema(site.toString());
+
+const serviceLd = {
+  "@context": "https://schema.org",
+  "@type": "Service",
+  name: "פיתוח תוכנה לחברות בנייה — צוות הייטק מבפנים",
+  description: meta.description,
+  url: new URL(meta.canonicalPath, site).href,
+  provider: { "@id": organization["@id"] },
+  areaServed: { "@type": "Country", name: "Israel" },
+  availableLanguage: "he",
+};
+---
+
+<HomeDocumentShell
+  title={meta.title}
+  description={meta.description}
+  canonicalPath={meta.canonicalPath}
+  ogImagePath={meta.ogImagePath}
+  jsonLd={serviceLd}
+>
+  <PageHeader waMessage={waMessage} ctaLabel="בואו נדבר" />
+
+  <Hero />
+  <Gap />
+  <HowItWorks />
+  <Proof />
+  <Objections />
+  <ClosingCta />
+</HomeDocumentShell>

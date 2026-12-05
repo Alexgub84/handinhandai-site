@@ -1,0 +1,90 @@
+---
+/* Section 1 — Opening (hero). The film "אלכס מתכנת בניין" sits at the top:
+ * the 05s poster frame plus a decorative circular play affordance, per the
+ * approved Claude Design artboards (local/design/building-tech/). The real
+ * film file isn't hosted yet (see `filmSrc` in src/data/building-tech.ts) —
+ * when it is, a <video> element with the same muted/playsinline/loop/
+ * controls/preload="metadata" attributes `/plumbing` uses (PhoneVideo.astro)
+ * replaces this static poster.
+ *
+ * Headline is this page's one <h1> (matches /plumbing's own hero
+ * convention — the thesis sentence is the page's single H1). No button in
+ * this section: the CTA lives in PageHeader, per the copy brief.
+ */
+import { hero, filmSrc, filmPoster } from "@/data/building-tech";
+---
+
+<section id="opening" class="pg-section bt-hero" dir="rtl">
+  <div class="pg-wrap pg-wrap--reading">
+    <figure class="bt-film">
+      <img src={filmPoster} alt="אלכס באתר בנייה פעיל, מתוך הסרטון 'אלכס מתכנת בניין'" />
+      {!filmSrc && (
+        <span class="bt-film-play" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor">
+            <path d="M8 5v14l11-7z"></path>
+          </svg>
+        </span>
+      )}
+    </figure>
+
+    <h1 class="bt-headline">{hero.headline}</h1>
+    <p class="bt-body">{hero.body}</p>
+  </div>
+</section>
+
+<style>
+  .bt-hero {
+    padding-block-start: clamp(56px, 10vh, 120px);
+  }
+  .bt-film {
+    position: relative;
+    width: min(320px, 72vw);
+    margin: 0 auto 32px;
+    aspect-ratio: 1080 / 1920;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid hsl(var(--border));
+    box-shadow: 0 20px 40px -20px hsl(var(--shadow) / var(--shadow-a));
+    background: hsl(var(--background-deep));
+  }
+  .bt-film img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .bt-film-play {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 64px;
+    height: 64px;
+    border-radius: 9999px;
+    display: grid;
+    place-items: center;
+    background: hsl(var(--card) / 0.92);
+    color: hsl(var(--primary));
+    box-shadow: 0 14px 30px -14px hsl(var(--shadow) / var(--shadow-a));
+  }
+  .bt-film-play svg {
+    margin-inline-start: 3px;
+  }
+  .bt-headline {
+    margin: 0 0 20px;
+    font-size: clamp(1.9rem, 4.4vw, 3.1rem);
+    font-weight: 900;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    text-wrap: pretty;
+    text-align: center;
+    color: hsl(var(--foreground));
+  }
+  .bt-body {
+    margin: 0 auto;
+    max-width: 56ch;
+    font-size: clamp(1.05rem, 1.6vw, 1.25rem);
+    line-height: 1.7;
+    text-align: center;
+    color: hsl(var(--muted-foreground));
+  }
+</style>

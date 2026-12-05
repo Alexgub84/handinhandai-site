@@ -1,0 +1,62 @@
+---
+/* Section 6 — Close. Reuses the ClosingCta + WhoAnswersNote pattern already
+ * shipped on /plumbing (src/components/plumbing/ClosingCta.astro) and /:
+ * single WhatsApp CTA, Alex's own disclosure line kept verbatim. */
+import WhatsAppIcon from "@/components/home/WhatsAppIcon.astro";
+import WhoAnswersNote from "@/components/home/WhoAnswersNote.astro";
+import { closing, waLink } from "@/data/building-tech";
+---
+
+<section id="close" class="pg-section bt-closing" dir="rtl" style="background:hsl(var(--background-deep));">
+  <div class="pg-wrap pg-wrap--reading bt-closing-wrap">
+    <h2 class="bt-closing-headline">{closing.headline}</h2>
+    <p class="bt-closing-text">{closing.body}</p>
+    <div class="bt-cta-row">
+      <a
+        href={waLink}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="ah-btn ah-btn-primary"
+        data-track="building-tech-closing-whatsapp"
+      >
+        <WhatsAppIcon class="h-[18px] w-[18px]" />
+        <span>{closing.ctaLabel}</span>
+      </a>
+      <WhoAnswersNote />
+    </div>
+  </div>
+</section>
+
+<style>
+  .bt-closing-wrap {
+    display: grid;
+    gap: 20px;
+    justify-items: start;
+  }
+  .bt-closing-headline {
+    margin: 0;
+    font-size: clamp(1.6rem, 3.4vw, 2.6rem);
+    font-weight: 900;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    text-wrap: pretty;
+    color: hsl(var(--foreground));
+  }
+  .bt-closing-text {
+    margin: 0;
+    font-size: clamp(1rem, 1.4vw, 1.1rem);
+    line-height: 1.7;
+    color: hsl(var(--muted-foreground));
+  }
+  .bt-cta-row {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .bt-cta-row .ah-btn {
+    text-align: center;
+    white-space: normal;
+    max-width: 100%;
+  }
+</style>
