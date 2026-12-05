@@ -157,17 +157,19 @@ test.describe("homepage v3 (/)", () => {
     expect(headline!.y).toBeLessThan(portrait!.y + portrait!.height);
   });
 
-  test("tells people Alex himself answers WhatsApp, not a bot", async ({ page }) => {
-    await expect(page.locator("#top .ai-note")).toContainText("עונה אלכס בעצמו");
-    await expect(page.locator("#contact .ai-note--panel")).toContainText("בוואטסאפ אני עונה בעצמי");
-    await expect(page.locator("#contact .ct-ai-badge")).toContainText("עונה אלכס בעצמו");
+  test("shows one short line next to WhatsApp CTAs, never the who-answers disclosure", async ({ page }) => {
+    await expect(page.locator("#top .ai-note")).toContainText("דברו ישירות עם אלכס");
+    await expect(page.locator("#contact .ai-note--panel")).toContainText("דברו ישירות עם אלכס");
+    await expect(page.locator("#contact .ct-ai-badge")).toContainText("דברו ישירות עם אלכס");
     await expect(page.locator("[data-ct-form] .ai-note")).toBeVisible();
-    await expect(page.locator("[data-fw] .fw-tip")).toContainText("עונה אלכס בעצמו");
+    await expect(page.locator("[data-fw] .fw-tip")).toContainText("דברו ישירות עם אלכס");
 
     const body = await page.locator("body").innerText();
     expect(body).not.toContain("עוזר AI");
     expect(body).not.toContain("העוזר הדיגיטלי");
     expect(body).not.toContain("סשה");
+    expect(body).not.toContain("עונה אלכס בעצמו");
+    expect(body).not.toContain("עוזר אוטומטי");
   });
 
   test("seven WhatsApp CTAs carry computed data-track labels pointing at the site number", async ({ page }) => {

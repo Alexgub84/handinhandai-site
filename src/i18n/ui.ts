@@ -41,7 +41,7 @@ export const ui = {
       "עוזר AI שעובד בשבילכם 24/7, מסדר את כל השוטף, ומשחרר אתכם לדברים שבאמת חשובים — לצמוח, להנשים, ולהיות בבית",
     "home.hero.cta.primary": "בואו נדבר",
     "home.hero.cta.secondary": "שוחחו עם סשה",
-    "home.hero.cta.secondary.hint": "אלכס עונה בעצמו",
+    "home.hero.cta.secondary.hint": "דברו ישירות עם אלכס",
 
     "home.valueProps.custom.title": "התאמה אישית מלאה",
     "home.valueProps.custom.description":
@@ -87,7 +87,7 @@ export const ui = {
       "בואו נדבר. 20 דקות, בלי מצגת, בלי התחייבות. נבין ביחד מה לוחץ לכם ונראה אם AI יכול לעזור.",
     "home.cta.primary": "קבעו שיחה",
     "home.cta.secondary": "שוחחו עם סשה",
-    "home.cta.secondary.hint": "אלכס עונה בעצמו",
+    "home.cta.secondary.hint": "דברו ישירות עם אלכס",
   },
   en: {
     "site.title": "Hand in Hand AI",
@@ -123,7 +123,7 @@ export const ui = {
       "Custom AI team that works 24/7, handles operations, and frees you to focus on what matters — growth, vision, and family",
     "home.hero.cta.primary": "Book Discovery Call",
     "home.hero.cta.secondary": "Chat with Sasha",
-    "home.hero.cta.secondary.hint": "Alex answers himself",
+    "home.hero.cta.secondary.hint": "Talk directly with Alex",
 
     "home.valueProps.custom.title": "Full Customization",
     "home.valueProps.custom.description":
@@ -169,6 +169,6 @@ export const ui = {
       "Let's talk. 20-minute discovery call, no presentation, no commitment. We'll understand your business and see how AI can help",
     "home.cta.primary": "Book a Call",
     "home.cta.secondary": "Chat with Sasha",
-    "home.cta.secondary.hint": "Alex answers himself",
+    "home.cta.secondary.hint": "Talk directly with Alex",
   },
 } as const;

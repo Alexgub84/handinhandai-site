@@ -1,6 +1,8 @@
 ---
-/* Disclosure: who actually answers the WhatsApp line — Alex, not a bot.
-   Shown next to WhatsApp CTAs so people know what to expect before they write.
+/* One short line next to every WhatsApp CTA (Alex, 5 Dec 2026 — see
+   CLAUDE.md's "Homepage" section): "דברו ישירות עם אלכס", nothing about
+   bots, automation, being busy or reply times. This replaces the longer
+   who-answers disclosure the same component carried before that date.
    `variant="line"` = one muted sentence, `variant="panel"` = bordered block. */
 import LucideIcon from "./LucideIcon.astro";
 
@@ -14,14 +16,11 @@ const { variant = "line", class: className } = Astro.props;
 {variant === "panel" ? (
   <p class:list={["ai-note ai-note--panel", className]}>
     <span class="ai-note__ic"><LucideIcon name="bot" class="ct-i" /></span>
-    <span>
-      <b>בוואטסאפ אני עונה בעצמי.</b>
-      אין בוט ואין מוקד. אם אני באמצע עבודה, אני חוזר אליכם כשאני מתפנה.
-    </span>
+    <span>דברו ישירות עם אלכס</span>
   </p>
 ) : (
   <span class:list={["ai-note", className]}>
     <LucideIcon name="bot" class="ct-i" />
-    <span>בוואטסאפ עונה אלכס בעצמו, לא עוזר אוטומטי. אם אני באמצע עבודה, התשובה מגיעה כשאני מתפנה.</span>
+    <span>דברו ישירות עם אלכס</span>
   </span>
 )}

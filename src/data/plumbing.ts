@@ -129,8 +129,11 @@ export const chapters: ChapterData[] = [
   },
 ];
 
-/** Closing block — specimen section "4 Closing", verbatim. */
+/** Closing block — specimen section "4 Closing", deviates from the specimen
+ * since Alex's 5 Dec 2026 instruction (issue #255): the closing line is now
+ * a plain "want to see how this could help your business" question instead
+ * of the specimen's "write to us" ask. */
 export const closing = {
-  line: "רוצים שנראה לכם את זה על תעודות המשלוח שלכם? כתבו לנו.",
+  line: "רוצים לראות איך זה יכול לשפר את העבודה אצלכם בחברה?",
   ctaLabel: "נראה איך זה עובד אצלך",
 };
