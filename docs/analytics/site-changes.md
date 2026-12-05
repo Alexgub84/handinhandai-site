@@ -33,6 +33,20 @@ mergedAt`.
 
 ---
 
+## 2026-12-05 — homepage footer states the registered business name and phone as text (no issue, ordered directly)
+
+The footer's bottom line now reads "... גוברמן אלכס (אלכס גוברמן), עוסק פטור
+323227199 · טלפון 054-634-0926" instead of stopping at the osek number.
+Reason: Meta business verification was rejected because it could not match
+handinhandai.com to the registered business name "גוברמן אלכס" (surname
+first, matched as a literal string), and offered the phone route instead,
+which needs the number visible as plain text on the site. Ordered by Alex
+through another session on 2026-12-05 for that verification; no GitHub
+issue, per his own rule on approving tickets.
+
+**Numbers it should move:** none expected on visitor-facing metrics — text
+added to an already-present footer line, no layout, CTA, or link changed.
+
 ## 2026-12-03 19:58 UTC — /plumbing becomes findable for its winnable query (#242)
 
 The page a visitor sees did not change — no layout, chapter, or video

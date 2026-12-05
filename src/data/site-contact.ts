@@ -24,6 +24,11 @@ export const waLink = (text?: string): string =>
 export const legal = {
   brand: "handinhand (Hand In Hand AI)",
   legalName: { he: "אלכס גוברמן", en: "Alex Guberman" },
+  /** Surname-first order — Meta Business Verification's phone-route check
+   * matches the registered business name as this literal string
+   * ("גוברמן אלכס"), not the given-name-first form above. Added 2026-12-05
+   * for the homepage footer so the site states the exact registered name. */
+  legalNameReversed: { he: "גוברמן אלכס" },
   osekType: { he: "עוסק פטור", en: "Sole proprietor (Osek Patur)" },
   osekNumber: "323227199",
   city: { he: "רמת גן", en: "Ramat Gan" },
