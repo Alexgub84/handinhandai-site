@@ -57,7 +57,16 @@ export interface ChapterFilm {
   id: string;
   src: string;
   poster: string;
+  /** Heading rendered above the frame with the film icon (issue #257).
+   * Kept literal per chapter, not computed by concatenation, so it reads as
+   * exactly what the specimen wrote — do not re-derive this from `label`. */
+  heading: string;
+  /** Pill badge shown on the poster until played, e.g. "סרטון · 30 שנ׳"
+   * (issue #257). */
+  badge: string;
   caption: string;
+  /** Second, lighter caption line under `caption` (issue #257). */
+  note: string;
 }
 
 export interface ChapterData {
@@ -99,7 +108,10 @@ export const chapters: ChapterData[] = [
       id: "film-orders",
       src: "/videos/orders.mp4",
       poster: "/videos/orders-poster.jpg",
+      heading: "הסרטון: ניהול הזמנות ואימות אספקה",
+      badge: "סרטון · 30 שנ׳",
       caption: "הדגמה. כל מה שמוצג קיים במערכת.",
+      note: "בלי קול. אפשר להגדיל למסך מלא.",
     },
   },
   {
@@ -129,7 +141,10 @@ export const chapters: ChapterData[] = [
       id: "film-operations",
       src: "/videos/operations.mp4",
       poster: "/videos/operations-poster.jpg",
+      heading: "הסרטון: בקרת התקנות באתרי בנייה",
+      badge: "סרטון · 15 שנ׳",
       caption: "הדגמה. כל מה שמוצג קיים במערכת.",
+      note: "בלי קול. אפשר להגדיל למסך מלא.",
     },
   },
 ];
