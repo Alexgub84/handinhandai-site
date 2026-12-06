@@ -13,11 +13,15 @@
  * screenshots plus one film each, a closing block.
  *
  * writing-voice pass, 6 Dec 2026 (issue #259): every string here was run
- * against the writing-voice/hebrew-voice kill-lists. None failed the voice
- * rules, but `meta.description` was rewritten the same day (coordinator
- * follow-up on #259) because it still described the retired v4 eight-step
- * story ("שמונה שלבים") instead of today's two-chapter, two-film page —
- * a content-accuracy fix, not a kill-list failure. Before/after record:
+ * against the writing-voice/hebrew-voice kill-lists. `meta.description` was
+ * first rewritten the same day because it still described the retired v4
+ * eight-step story ("שמונה שלבים") instead of today's two-chapter, two-film
+ * page — a content-accuracy fix, not a kill-list failure. A second reader
+ * then caught a real tell the first pass missed: both `hero.whatWeDo` and
+ * `meta.description` used the same "label: explanation" colon skeleton —
+ * rewritten again, same day, as one flowing sentence each, no colon,
+ * keeping the search phrase "מערכת ניהול לחברת אינסטלציה" (issue #238) at
+ * the start of both. Before/after record:
  * ~/Projects/plumbing-videos/local/review/plumbing-copy-voice-2026-12-06.md
  */
 import { waLink as buildWaLink } from "./site-contact";
@@ -31,7 +35,7 @@ export const meta = {
   title:
     "מערכת ניהול לחברת אינסטלציה — הזמנות ובדיקות התקנה | HandInHandAI",
   description:
-    "מערכת ניהול לחברת אינסטלציה: צילומי מסך אמיתיים מניהול הזמנות ובקרת התקנות באתר, ושני סרטונים קצרים שמראים איך זה עובד.",
+    "מערכת ניהול לחברת אינסטלציה עם צילומי מסך אמיתיים מניהול הזמנות ובקרת התקנות באתר, ושני סרטונים קצרים שמדגימים איך זה עובד.",
   canonicalPath: "/plumbing",
   ogImagePath: "/og/default.jpg",
 };
@@ -42,7 +46,7 @@ export const meta = {
  * label; it scrolls to the first chapter's film (`#film-orders`). */
 export const hero = {
   whatWeDo:
-    "מערכת ניהול לחברת אינסטלציה: מה הזמנת ומה באמת הגיע, מה הצוות שלך התקין ומה כבר נבדק.",
+    "מערכת ניהול לחברת אינסטלציה שמראה מה הזמנת ומה באמת הגיע, מה הצוות התקין ומה כבר נבדק.",
   ctaLabel: "נראה איך זה עובד אצלך",
   scrollToFilm: "רואים את זה בפעולה",
 };
