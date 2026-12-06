@@ -57,7 +57,15 @@ const { data, tinted, dot } = Astro.props;
     </ul>
 
     <div id={data.film.id} class="pl-film-anchor">
-      <PhoneVideo src={data.film.src} poster={data.film.poster} caption={data.film.caption} />
+      <PhoneVideo
+        src={data.film.src}
+        poster={data.film.poster}
+        heading={data.film.heading}
+        badge={data.film.badge}
+        caption={data.film.caption}
+        note={data.film.note}
+        trackKey={data.film.id === "film-orders" ? "orders" : "operations"}
+      />
     </div>
   </div>
 </section>

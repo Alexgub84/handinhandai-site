@@ -33,6 +33,21 @@ mergedAt`.
 
 ---
 
+## 2026-12-06 — /plumbing film blocks read as videos: heading, play button, duration badge, bigger frame (#257)
+
+Both `/plumbing` film blocks (orders, operations) changed shape: a heading
+with a film icon now sits above each iPhone-style frame (`הסרטון: <chapter
+name>`), the frame itself is now as wide as the screenshots' content column
+on phone and ~420px on desktop (previously a small 240px mock), and until a
+visitor presses play the frame shows a centred play button plus a duration
+badge (`סרטון · 30 שנ׳` / `סרטון · 15 שנ׳`) with no native video controls —
+controls appear, and a subtle accent ring marks the frame, only once
+playback actually starts. Alex, 6 Dec 2026 (issue #257): "the video isn't;
+I think it could be more visible... the video should be more clear that
+this is the video." Play buttons carry
+`data-track="plumbing-film-play-orders"` / `-operations` so the dashboard
+can count plays.
+
 ## 2026-12-05 — WhatsApp CTA copy changed site-wide: one short line instead of the who-answers disclosure (#255)
 
 Every WhatsApp CTA's accompanying note (`WhoAnswersNote.astro`), the floating

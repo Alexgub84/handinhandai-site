@@ -1,75 +1,282 @@
 ---
 /* The phone-framed, muted video player for a service chapter's demo clip.
- * New component shape for this page (work order's Design section allows
- * exactly one new shape here plus the scene block). Bezel/shadow formula
- * matches the earlier product-page design reference's phone-frame specimen,
- * itself built from this site's own .cs-browser border/shadow formula in
- * app.css — no new colour or radius invented, only hsl(var(--token))
- * references.
+ * Issue #257 follow-up to #250: Alex, 6 Dec 2026 — "the video isn't; I
+ * think it could be more visible. We said like iPhone frame, and the video
+ * should be more clear that this is the video." Rebuilt from the Claude
+ * Design specimen's film block (plumbing-videos/docs/claude-design/
+ * plumbing-landing-2026-12-06-film-block.dc.html): a heading with a film
+ * icon sits above a wider iPhone-style frame; until played, a centred play
+ * button and a duration badge sit over the poster; once playing, native
+ * controls take over and a subtle accent ring appears around the frame.
  *
- * Markup matches the work order's Design section exactly: muted, playsinline,
- * loop, controls, preload="metadata", poster — nothing plays itself on page
- * load anywhere on this page.
+ * `trackKey` is a closed union (today's two chapters only, per the work
+ * order's "both film blocks identically") rather than a free string, so the
+ * `data-track` attribute below can stay a LITERAL static string per branch
+ * — the work order's acceptance check greps this very file for
+ * `data-track="plumbing-film-play-`, which only a literal (non-interpolated)
+ * attribute value satisfies.
+ *
+ * Still muted, playsinline, loop, preload="metadata", poster — `controls`
+ * is set by the client script only once the video actually starts, so the
+ * native control bar never shows (and never covers the badge) before a
+ * person has pressed play. Nothing autoplays.
  */
+import LucideIcon from "@/components/home/LucideIcon.astro";
+
 interface Props {
   src: string;
   poster: string;
+  /** First caption line under the frame, e.g. "הדגמה. כל מה שמוצג קיים במערכת." */
   caption: string;
+  /** Second, lighter caption line, e.g. "בלי קול. אפשר להגדיל למסך מלא." */
+  note: string;
+  /** Heading rendered above the frame with the film icon, e.g.
+   * "הסרטון: ניהול הזמנות ואימות אספקה" — literal text from `plumbing.ts`. */
+  heading: string;
+  /** Pill badge shown on the poster until played, e.g. "סרטון · 30 שנ׳". */
+  badge: string;
+  trackKey: "orders" | "operations";
 }
 
-const { src, poster, caption } = Astro.props;
+const { src, poster, caption, note, heading, badge, trackKey } = Astro.props;
 ---
 
-<figure class="pv-phone">
-  <div class="pv-notch"></div>
-  <div class="pv-screen">
-    <video muted playsinline loop controls preload="metadata" poster={poster}>
-      <source src={src} type="video/mp4" />
-    </video>
-  </div>
-  <figcaption class="pv-caption">{caption}</figcaption>
-</figure>
+<div class="pv-block">
+  <h3 class="pv-heading">
+    <LucideIcon name="film" size={20} class="pv-heading-icon" />
+    <span>{heading}</span>
+  </h3>
+
+  <figure class="pv-phone">
+    <div class="pv-notch"></div>
+    <div class="pv-screen">
+      <video muted playsinline loop preload="metadata" poster={poster}>
+        <source src={src} type="video/mp4" />
+      </video>
+
+      <div class="pv-idle">
+        {trackKey === "orders" ? (
+          <button
+            type="button"
+            class="pv-play"
+            aria-label="הפעלת הסרטון"
+            data-track="plumbing-film-play-orders"
+          >
+            <svg viewBox="0 0 24 24" width="32" height="32" fill="currentColor" aria-hidden="true">
+              <path d="M9 6v12l10-6z"></path>
+            </svg>
+          </button>
+        ) : (
+          <button
+            type="button"
+            class="pv-play"
+            aria-label="הפעלת הסרטון"
+            data-track="plumbing-film-play-operations"
+          >
+            <svg viewBox="0 0 24 24" width="32" height="32" fill="currentColor" aria-hidden="true">
+              <path d="M9 6v12l10-6z"></path>
+            </svg>
+          </button>
+        )}
+        <span class="pv-badge">{badge}</span>
+      </div>
+    </div>
+  </figure>
+
+  <figcaption class="pv-caption">
+    <span>{caption}</span>
+    <span class="pv-caption-note">{note}</span>
+  </figcaption>
+</div>
 
 <style>
+  .pv-block {
+    display: grid;
+    gap: 18px;
+    justify-items: center;
+    padding-block: clamp(20px, 4vh, 48px);
+  }
+  .pv-heading {
+    margin: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 18px;
+    font-weight: 800;
+    line-height: 1.3;
+    color: hsl(var(--foreground));
+  }
+  .pv-heading-icon {
+    flex: none;
+  }
+
+  /* Wide enough to read as a video, not a fourth screenshot: as wide as the
+     content column on phone (the work order's own 350px-at-390 specimen),
+     capped at ~420px on desktop. Taller aspect ratio than a plain phone
+     mock reads more like an iPhone frame. */
   .pv-phone {
-    width: min(240px, 60vw);
+    width: min(420px, 100%);
     margin: 0 auto;
-    aspect-ratio: 1080 / 1920;
-    border-radius: 34px;
-    padding: 9px;
+    aspect-ratio: 9 / 19.3;
+    border-radius: 54px;
+    padding: 14px;
     background: hsl(var(--foreground));
-    box-shadow: 0 30px 60px -30px hsl(var(--shadow) / var(--shadow-a));
+    box-shadow:
+      0 30px 60px -30px hsl(var(--shadow) / var(--shadow-a)),
+      inset 0 0 0 1px hsl(var(--border) / 0.25);
     position: relative;
+    transition: box-shadow 0.3s;
+  }
+  /* Accent ring while playing — DESIGN.md has no named "ring" token, but
+     --primary is the exact match for the specimen's ring colour. */
+  .pv-phone.pv-playing {
+    box-shadow:
+      0 0 0 4px hsl(var(--primary) / 0.65),
+      0 0 0 11px hsl(var(--primary) / 0.14),
+      0 30px 60px -30px hsl(var(--shadow) / var(--shadow-a)),
+      inset 0 0 0 1px hsl(var(--border) / 0.25);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pv-phone {
+      transition: none;
+    }
   }
   .pv-notch {
     position: absolute;
-    inset-block-start: 9px;
+    inset-block-start: 14px;
     inset-inline: 0;
     margin-inline: auto;
     width: 34%;
-    height: 14px;
+    height: 20px;
     border-radius: 999px;
     background: hsl(var(--foreground));
-    z-index: 2;
+    z-index: 3;
   }
   .pv-screen {
     position: relative;
     width: 100%;
     height: 100%;
-    border-radius: 24px;
+    border-radius: 42px;
     overflow: hidden;
     background: hsl(var(--background-deep));
   }
   .pv-screen video {
+    display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    display: block;
   }
-  .pv-caption {
-    margin-block-start: 10px;
-    text-align: center;
+
+  .pv-idle {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    /* No exact DESIGN.md token for this near-black navy wash — see the PR
+       token-gap note. Approximated with --shadow (hsl(231 30% 25%)). */
+    background: hsl(var(--shadow) / 0.14);
+  }
+  .pv-started .pv-idle {
+    display: none;
+  }
+  .pv-play {
+    width: 72px;
+    height: 72px;
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: hsl(var(--primary));
+    color: hsl(var(--primary-foreground));
+    cursor: pointer;
+    touch-action: manipulation;
+    /* First shadow layer: same near-black navy gap as .pv-idle above. */
+    box-shadow:
+      0 14px 34px -8px hsl(var(--shadow) / 0.6),
+      0 0 0 6px hsl(var(--card) / 0.22);
+  }
+  .pv-badge {
+    position: absolute;
+    inset-block-end: 18px;
+    inset-inline-start: 18px;
+    z-index: 2;
+    pointer-events: none;
+    border-radius: 999px;
+    padding-block: 6px;
+    padding-inline: 12px;
+    /* Same near-black navy gap as .pv-idle above. */
+    background: hsl(var(--shadow) / 0.82);
+    color: hsl(var(--primary-foreground));
     font-size: 13px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .pv-caption {
+    margin: 0;
+    display: grid;
+    gap: 4px;
+    text-align: center;
+  }
+  .pv-caption span {
+    font-size: 14px;
     color: hsl(var(--muted-foreground));
   }
+  .pv-caption-note {
+    font-size: 13px;
+    color: hsl(var(--muted-foreground) / 0.8);
+  }
 </style>
+
+<script>
+  // Issue #257: until pressed, the video shows only its poster, the play
+  // button and the duration badge — no native controls. Pressing play
+  // starts (muted) playback and reveals native controls; a subtle accent
+  // ring marks the frame as actively playing. Scrolling the frame out of
+  // view pauses it so a background video never keeps running unseen.
+  const roots = document.querySelectorAll<HTMLElement>(".pv-phone");
+
+  roots.forEach((root) => {
+    const video = root.querySelector<HTMLVideoElement>("video");
+    const playButton = root.querySelector<HTMLButtonElement>(".pv-play");
+    if (!video || !playButton) return;
+
+    playButton.addEventListener("click", () => {
+      video.muted = true;
+      const playPromise = video.play();
+      if (playPromise && typeof playPromise.catch === "function") {
+        playPromise.catch(() => {
+          // Autoplay/permission race — the native controls (once `play`
+          // actually fires) remain the fallback way to start the video.
+        });
+      }
+    });
+
+    video.addEventListener("play", () => {
+      root.classList.add("pv-started", "pv-playing");
+      video.controls = true;
+    });
+    video.addEventListener("pause", () => {
+      root.classList.remove("pv-playing");
+    });
+
+    if ("IntersectionObserver" in window) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting && !video.paused) {
+              video.pause();
+            }
+          }
+        },
+        { threshold: 0.25 },
+      );
+      observer.observe(root);
+    }
+  });
+</script>
