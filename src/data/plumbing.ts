@@ -11,6 +11,11 @@
  * video and maybe a button scroll to video." The "by hand today" / chapter
  * letter / evidence-band shape from v4 is gone — two chapters, three real
  * screenshots plus one film each, a closing block.
+ *
+ * writing-voice pass, 6 Dec 2026 (issue #259): every string here was run
+ * against the writing-voice/hebrew-voice kill-lists. None failed — this
+ * file is unchanged by that review. Before/after record:
+ * ~/Projects/plumbing-videos/local/review/plumbing-copy-voice-2026-12-06.md
  */
 import { waLink as buildWaLink } from "./site-contact";
 
