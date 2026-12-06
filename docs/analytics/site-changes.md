@@ -33,6 +33,21 @@ mergedAt`.
 
 ---
 
+## 2026-12-06 — /plumbing headline and meta description rewritten (#259)
+
+The `<h1>` (`hero.whatWeDo`) and `meta.description` both changed, in two
+steps. First, `meta.description` was rewritten off the retired v4
+eight-step story ("שמונה שלבים... ביד") to describe the current two-chapter
+page. Then a second reader caught a "label: explanation" colon skeleton
+repeated on both the h1 and the description — both rewritten again as
+single flowing sentences, no colon, still opening with the search phrase
+"מערכת ניהול לחברת אינסטלציה" (issue #238 — the page's findability depends
+on this phrase in both). Final h1: "מערכת ניהול לחברת אינסטלציה שמראה מה
+הזמנת ומה באמת הגיע, מה הצוות התקין ומה כבר נבדק." Final description:
+"מערכת ניהול לחברת אינסטלציה עם צילומי מסך אמיתיים מניהול הזמנות ובקרת
+התקנות באתר, ושני סרטונים קצרים שמדגימים איך זה עובד." No CTA, button, or
+section changed — text only.
+
 ## 2026-12-06 — /plumbing film blocks read as videos: heading, play button, duration badge, bigger frame (#257)
 
 Both `/plumbing` film blocks (orders, operations) changed shape: a heading
