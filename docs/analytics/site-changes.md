@@ -33,6 +33,28 @@ mergedAt`.
 
 ---
 
+## 2026-12-06 — new guide `what-makes-a-test-real`, second guide on the `test-an-ai-built-app` skill, skills VERSION to 2.0.0 (issue #261, issue #248)
+
+A sixth guide, `/articles/what-makes-a-test-real` ("what a test is and what
+it proves, how tests divide, what a scenario is, the sabotage check, run-time
+cost, when a mock lies"), ships **as `draft: true`** — no line here yet
+changes a visitor's view, since a draft renders nowhere in production; this
+line exists so the PR that later flips it live needs no further site-changes
+entry of its own, only a note that the flip happened. It shares the
+`test-an-ai-built-app` skill and release asset with the existing guide of
+that name, so `functions/stats.ts`'s per-guide "downloads from GitHub" line
+for both guides will read as shared once both are live, the same shape the
+two store-publishing guides already have. `src/data/skills.ts`'s `VERSION`
+moved to `2.0.0` for the skill's own v2 (thirteen steps, up from eleven) —
+**not yet confirmed live**: no `v2.0.0` release exists in `claude-skills` as
+of this change (see the code comment on `VERSION`), so the three download
+links point at a release that 404s until that tag is cut separately. The
+existing `test-an-ai-built-app` guide's body gained one sentence naming a
+real login/session as part of what a real end-to-end test includes, matching
+the v2 skill's new explicit login step.
+
+---
+
 ## 2026-12-06 — /plumbing headline and meta description rewritten (#259)
 
 The `<h1>` (`hero.whatWeDo`) and `meta.description` both changed, in two
