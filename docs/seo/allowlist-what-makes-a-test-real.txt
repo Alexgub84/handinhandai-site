@@ -1,0 +1,60 @@
+# ALLOWLIST for src/content/articles/what-makes-a-test-real.md
+#
+# Deny by default (article-with-skill §7, scrub.md): every Latin proper noun,
+# host, URL, number, path, email and money word in the article must appear
+# below, or `scrub-check.sh --hebrew` fails. Rebuilt 2026-12-07 against the
+# published text. Nothing below names a client, an account, a person we work
+# with, a machine or a private path. The one project described by example in
+# the body is described by shape only, "a control dashboard for running a gym,
+# built by someone who is not a developer", with no name, no domain and no
+# link, per Alex's instruction of 7 Dec 2026.
+#
+# NOTE on the limit of this check: in --hebrew mode Hebrew words are not
+# checked at all, because a Hebrew proper noun cannot be told from a Hebrew
+# common noun mechanically. The elimination-test subagent is the control for
+# the Hebrew half, and its result is recorded in the PR.
+
+# --- Outbound primary sources. Every stated rule in the body links to one.
+https://arxiv.org/abs/2611.38347
+https://kentcdodds.com/blog/write-tests
+https://martinfowler.com/articles/practical-test-pyramid.html
+https://minitap.ai/magazine/vibe-coding-testing-gap-ai-generated-code
+https://testing.googleblog.com/2010/12/test-sizes.html
+
+# --- Internal links: the two sibling guides, linked in both directions.
+/articles/does-my-app-have-holes
+/articles/test-an-ai-built-app
+
+# --- Latin names in the body: one book title cited by name, and a
+# --- sentence-start word whose lower-case form does not recur in the file.
+Patterns
+Test
+
+# --- Numbers. The measured evidence (30 bugs checked, 16 caught, 11 of 25
+# --- with the written-from cases removed, 4 of 14 misses, 3 of 5 paired
+# --- jobs), the suite measurements quoted from a real review (962 files in a
+# --- month, 50,104 cases, a 17-minute run, 13 instruction files, 393 hand
+# --- copies against 11 shared helpers, about 9,600 scanner cases, 123 of 143
+# --- specs on no trigger), the two incident figures (1,378 checks green,
+# --- 36 days), one HTTP status code in an example, and the years of the
+# --- cited sources. No price, no amount of money, no phone number, no
+# --- account number, no client's date.
+104
+11
+123
+13
+143
+16
+17
+201
+2010
+2026
+21
+25
+30
+36
+378
+393
+50
+600
+962

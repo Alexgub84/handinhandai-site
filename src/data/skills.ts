@@ -1,7 +1,7 @@
 /**
  * Single registry for the public Claude skills handed to readers of the
- * store-publishing, WhatsApp Cloud API and testing guides (issue #155,
- * second half).
+ * store-publishing, WhatsApp Cloud API and the two testing guides (issue
+ * #155, second half).
  * Everything derived from the release — the asset URL most of all — is
  * computed here, in one place, from `SKILLS_REPO` + `VERSION` + the skill
  * key. Nothing else on the site is allowed to encode that URL shape by
@@ -17,34 +17,37 @@
 export const SKILLS_REPO = "Alexgub84/claude-skills";
 
 /**
- * The release currently live. `v2.1.0` moves `meta-whatsapp-cloud-api.zip`
- * to the skill's own 2.1.0 (`metadata.version` in its `SKILL.md`,
- * `last-walked: 2026-12-07`, read via `git show` on
- * `origin/feat/meta-whatsapp-cloud-api-2.1.0` in `~/Projects/claude-skills`):
- * the skill now runs a preflight script against the business website
- * itself (checking the exact facts Meta's own crawler and the wizard will
- * ask about) before opening the verification wizard, instead of handing
- * the reader a checklist to go verify by hand — Alex's 7 Dec 2026 ruling.
- * `store-publishing.zip` and `test-an-ai-built-app.zip` are republished
- * unchanged under this tag, so bumping the constant moves all three
- * download links at once and leaves no link pointing at `v2.0.0`.
+ * The release currently live. `v2.2.0` adds a fourth skill,
+ * `test-strategy` — deciding which tests a change needs and at which layer
+ * before any is written, and reviewing a suite that already has far too
+ * many. It is the companion of the `what-makes-a-test-real` guide, which
+ * used to hand the reader `test-an-ai-built-app` (the guide beside it still
+ * does, and that is the right skill for that guide: it builds a project's
+ * first test, where this one decides which tests are worth building).
+ * Ordered by Alex directly on 7 Dec 2026 — "first, update this skill on the
+ * skill article and update the article; we have a skill for this as well" —
+ * with his same-day ruling that the skill is useful for writing tests as
+ * well as for reviewing them.
  *
- * NOT YET CONFIRMED LIVE. Same caveat as the prior bump's comment: this
- * was written before the tag exists in `claude-skills` — its PR is pushed
- * (`feat/meta-whatsapp-cloud-api-2.1.0`) but not yet merged, tagged, or
- * released. Bumping this constant now means the three download links on
- * the site (the hand-off card on every skill-carrying guide, and
- * `/install-skill`) point at a release that 404s until `v2.1.0` is tagged
- * in `claude-skills` and the three assets confirmed to return HTTP 200.
- * That tagging/release step is gated separately (PR review and merge,
- * not this change) and must happen before this deploys, or the links
- * break for every reader who clicks one in between.
+ * The other three skills are republished unchanged under this tag, so
+ * bumping the constant moves all four download links at once and leaves no
+ * link pointing at `v2.1.0`.
  *
- * Previous: `v2.0.0`, confirmed 2026-12-06 — `test-an-ai-built-app` v2:
- * thirteen steps instead of eleven, an explicit login/session step and an
- * explicit hand-back step (the scenario registry).
+ * CONFIRMED LIVE, 2026-12-07. Alexgub84/claude-skills#17 merged, `v2.2.0`
+ * tagged, the Release workflow published it, and all four assets were
+ * checked with `curl -sIL` and answer HTTP 200:
+ * `test-strategy.zip`, `test-an-ai-built-app.zip`, `store-publishing.zip`,
+ * `meta-whatsapp-cloud-api.zip`. The downloaded `test-strategy.zip` was
+ * opened and its `SKILL.md` carries `version: "1.0.0"` and
+ * `last-walked: "2026-12-07"`, so the ZIP a reader gets is the file this
+ * guide describes.
+ *
+ * Previous: `v2.1.0`, tagged and released 2026-12-07 with three assets
+ * (confirmed by the release itself) — `meta-whatsapp-cloud-api` 2.1.0, a
+ * preflight the skill runs against the business website before opening the
+ * verification wizard.
  */
-const VERSION = "2.1.0";
+const VERSION = "2.2.0";
 
 export interface SkillEntry {
   /** Display name — also the skill's folder name in the public repo. */
@@ -68,6 +71,11 @@ export const SKILLS = {
     name: "test-an-ai-built-app",
     description:
       "אותו תהליך שבמדריך הזה — מקריאת מצב הפרויקט ועד פקודה אחת שמריצה מסלול אמיתי ונכשלת כשהוא נשבר — ארוז כקובץ אחד ש־Claude מבצע שלב אחרי שלב.",
+  },
+  "test-strategy": {
+    name: "test-strategy",
+    description:
+      "אותו שיקול שבמדריך הזה — אילו בדיקות צריך, באיזו שכבה, ומה בסוויטה שיש כבר לא מוכיח כלום — ארוז כקובץ אחד ש־Claude מבצע שלב אחרי שלב, בלי לשנות שורה בקוד.",
   },
 } as const satisfies Record<string, SkillEntry>;
 

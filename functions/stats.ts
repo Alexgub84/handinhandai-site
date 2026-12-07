@@ -204,22 +204,29 @@ const GUIDES: readonly GuideEntry[] = [
   {
     path: '/articles/what-makes-a-test-real',
     title: 'What makes a test real',
-    // Issue #261. Shares `test-an-ai-built-app.zip` with the guide above —
-    // this one explains what a test is and how tests divide, that one runs
-    // the skill — so `sharedWith` resolves this guide and the one above as
-    // sharing the same asset, same as the two store-publishing guides.
-    asset: 'test-an-ai-built-app.zip',
-    clickLabels: [
-      'github.com/Alexgub84/claude-skills',
-      'skill-handoff-download-test-an-ai-built-app',
-    ],
+    // Alex's order of 2026-12-07 moved this guide off `test-an-ai-built-app`
+    // and onto its own skill, `test-strategy`: that one builds a project's
+    // first test, this one decides which tests are worth having and reviews
+    // a suite that already has far too many. So this is the ONLY guide
+    // carrying `test-strategy.zip` — `sharedWith` finds no partner for it
+    // and its downloads line reads as its own count, unlike the two
+    // store-publishing guides or this guide's former pairing above.
+    asset: 'test-strategy.zip',
+    clickLabels: ['github.com/Alexgub84/claude-skills', 'skill-handoff-download-test-strategy'],
+    // Rewritten in the same order so the guide teaches a non-developer
+    // rather than only defining terms. `how-tests-divide` is deliberately
+    // absent: it is now an H3 inside `what-a-test-is` and folds into that
+    // part's numbers, which is the documented behaviour for an undeclared
+    // heading. Keep this list identical to the article's own `parts`
+    // frontmatter, in the same order, or the funnel silently reports zero
+    // for a part that is being reached.
     parts: [
       'what-a-test-is',
-      'how-tests-divide',
-      'what-is-a-scenario',
       'the-sabotage-check',
-      'the-time-bill',
-      'when-a-mock-lies',
+      'four-holes',
+      'too-many-tests',
+      'outside-connections',
+      'what-the-rules-caught',
     ],
   },
 ];
