@@ -1,0 +1,162 @@
+---
+/* Section 1 — Opening (hero). Issue #245 expansion, Ruling 1: the hero
+ * photo Alex supplied 2026-12-07 is the lead visual, full width inside the
+ * hero frame, explicit width/height (no CLS), not lazy. The film "אלכס
+ * מתכנת בניין" stays directly below it as the "see it in motion" beat.
+ * Ported verbatim from the approved Claude Design specimen
+ * (`local/design/building-tech-v2/specimen.html`).
+ *
+ * The film markup/CSS below (.pv-phone/.pv-notch/.pv-screen/.pv-caption) is
+ * copied verbatim from the specimen rather than imported from
+ * `@/components/plumbing/PhoneVideo.astro`: that shared component's props
+ * and visual language changed under issue #257 (play-button overlay,
+ * duration badge, a closed "orders" | "operations" trackKey) after this
+ * branch's base commit, and PhoneVideo.astro is out of this work order's
+ * file map to edit. The specimen's own simpler inline shape — plain
+ * muted/playsinline/loop/controls video, single caption — is what was
+ * actually approved, so it is what ships. Proof.astro repeats this same
+ * small CSS block for its tier-1 film, same as the specimen itself does
+ * (one shared `<style>` block serving both blocks there).
+ *
+ * Headline is this page's one <h1> (matches /plumbing's own hero
+ * convention — the thesis sentence is the page's single H1). No button in
+ * this section: the CTA lives in PageHeader, per the copy brief.
+ */
+import { hero, heroPhoto, filmSrc, filmPoster } from "@/data/building-tech";
+---
+
+<section id="opening" class="pg-section bt-hero" dir="rtl">
+  <div class="pg-wrap pg-wrap--reading">
+    <img
+      class="bt-hero-photo"
+      src={heroPhoto.src}
+      width={heroPhoto.width}
+      height={heroPhoto.height}
+      alt={heroPhoto.alt}
+    />
+
+    <div class="bt-film-eyebrow">
+      <span>ראו את זה בתנועה</span>
+    </div>
+    <div class="bt-film">
+      <figure class="pv-phone">
+        <div class="pv-notch"></div>
+        <div class="pv-screen">
+          <video muted playsinline loop controls preload="metadata" poster={filmPoster}>
+            <source src={filmSrc} type="video/mp4" />
+          </video>
+        </div>
+        <figcaption class="pv-caption">אלכס מתכנת בניין</figcaption>
+      </figure>
+    </div>
+
+    <h1 class="bt-headline">{hero.headline}</h1>
+    <p class="bt-body">{hero.body}</p>
+  </div>
+</section>
+
+<style>
+  .bt-hero {
+    padding-block-start: clamp(56px, 10vh, 120px);
+  }
+
+  /* The supplied photo as the hero's lead visual (Ruling 1) — full width,
+     explicit width/height (no CLS), radius xl (DESIGN.md "xl" 16px) and
+     the card-lift shadow formula, both named tokens. */
+  .bt-hero-photo {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: 0 0 32px;
+    border-radius: 16px;
+    box-shadow: 0 20px 40px -20px hsl(var(--shadow) / var(--shadow-a));
+  }
+
+  /* "See it in motion" eyebrow above the film — same visual language as
+     .cs-eyebrow (app.css), reused rather than re-derived. */
+  .bt-film-eyebrow {
+    display: flex;
+    justify-content: center;
+    margin: 0 0 14px;
+  }
+  .bt-film-eyebrow span {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 13px;
+    color: hsl(var(--primary-text));
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid hsl(var(--primary) / 0.35);
+    background: hsl(var(--primary) / 0.08);
+  }
+
+  .bt-film {
+    margin: 0 auto 32px;
+  }
+
+  /* The specimen's own simpler phone-bezel chrome — see the top-of-file
+     comment for why this is inlined rather than imported. */
+  .pv-phone {
+    width: min(240px, 60vw);
+    margin: 0 auto;
+    aspect-ratio: 1080 / 1920;
+    border-radius: 34px;
+    padding: 9px;
+    background: hsl(var(--foreground));
+    box-shadow: 0 30px 60px -30px hsl(var(--shadow) / var(--shadow-a));
+    position: relative;
+  }
+  .pv-notch {
+    position: absolute;
+    inset-block-start: 9px;
+    inset-inline: 0;
+    margin-inline: auto;
+    width: 34%;
+    height: 14px;
+    border-radius: 999px;
+    background: hsl(var(--foreground));
+    z-index: 2;
+  }
+  .pv-screen {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 24px;
+    overflow: hidden;
+    background: hsl(var(--background-deep));
+  }
+  .pv-screen video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .pv-caption {
+    margin-block-start: 10px;
+    text-align: center;
+    font-size: 13px;
+    color: hsl(var(--muted-foreground));
+  }
+
+  .bt-headline {
+    margin: 0 0 20px;
+    font-size: clamp(1.9rem, 4.4vw, 3.1rem);
+    font-weight: 900;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    text-wrap: pretty;
+    text-align: center;
+    color: hsl(var(--foreground));
+  }
+  .bt-body {
+    /* DESIGN.md "lead" token: clamp(1rem, 1.3vw, 1.15rem) / line-height 1.5. */
+    margin: 0 auto;
+    max-width: 56ch;
+    font-size: clamp(1rem, 1.3vw, 1.15rem);
+    line-height: 1.5;
+    text-align: center;
+    color: hsl(var(--muted-foreground));
+  }
+</style>

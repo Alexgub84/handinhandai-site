@@ -33,6 +33,28 @@ mergedAt`.
 
 ---
 
+## 2026-12-07 — /building-tech expanded to the 7-beat skeleton and three proof tiers, not yet merged or deployed (#245)
+
+`/building-tech` (built 2026-12-05, not yet merged — see the entry below)
+gained two new sections (`TheThought`, `Examples`) and a restructured
+`Proof` section, carrying all seven beats of Alex's landing-page skeleton
+and the Dec-7 strategy's three labelled proof tiers (בנוי/בפיתוח/פרוטוטייפ).
+Tier 1 ("built") now embeds the plumbing ordering film already hosted for
+`/plumbing` alongside the two existing anonymous construction cases
+(unchanged, word for word); tiers 2/3 are new text-only cards. The hero
+also gained the photo Alex supplied 2026-12-07 as its lead visual, which
+doubles as the page's first dedicated OG crop (`/og/building-tech/og.jpg`,
+replacing the inherited `/og/default.jpg`). Ported verbatim from the
+approved Claude Design specimen (Ruling 8,
+`local/design/building-tech-v2/specimen.html`). Section order on the live
+page is now: opening, the-thought, gap, how-it-works, examples, proof,
+objections, close.
+
+**Numbers it should move:** none yet — still not merged to `main`, nothing
+live. Once deployed, this changes what the og:image crawlers/share
+previews pull for `/building-tech` and adds two new `data-track-section`
+reach points (`the-thought`, `examples`) to the per-section funnel.
+
 ## 2026-12-07 — meta-whatsapp-cloud-api guide: preflight step added, skills VERSION to 2.1.0 (no issue, ordered directly)
 
 `/articles/get-verified-for-whatsapp-cloud-api`'s process diagram and its
@@ -124,6 +146,24 @@ automatic something... something simple, talk to Alex."
 destinations, shorter copy next to them. If click-through on any WhatsApp CTA
 or the `/plumbing` closing button shifts after this date, this is the change
 to check against.
+
+## 2026-12-05 — /building-tech built, not yet merged or deployed (#245)
+
+A new page, `/building-tech`, the building-companies service page (angle B:
+"we become your IT department, not your vendor"). Built on branch
+`feat/issue-245-building-tech` per the approved Claude Design artboards; no
+PR opened yet, and deploy needs Alex's own second yes (per his 5 Dec 2026
+work order for this page). Six sections: opening (the "אלכס מתכנת בניין"
+film's poster, not yet hosted — see the `filmSrc` TODO in
+`src/data/building-tech.ts`), the gap (three sourced facts), how it works,
+proof (the two anonymous construction cases reframed), objections, and a
+closing WhatsApp CTA.
+
+**Numbers it should move:** none yet — not merged to `main`, nothing live.
+Once deployed, expect this to be the first page a visitor can arrive at
+through the query `פיתוח תוכנה לחברות בנייה`.
+
+---
 
 ## 2026-12-05 — homepage footer states the registered business name and phone as text (no issue, ordered directly)
 

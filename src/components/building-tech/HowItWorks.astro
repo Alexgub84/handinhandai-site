@@ -1,0 +1,42 @@
+---
+/* Section 3 — How it works. One explanatory paragraph (the three implicit
+ * steps — learn, find the opportunity, turn it into a project — written as
+ * one flowing paragraph in the approved copy, not a numbered list) plus a
+ * quoted objection pre-empted, per copy-v1.md. */
+import { howItWorks } from "@/data/building-tech";
+---
+
+<section id="how-it-works" class="pg-section bt-how" dir="rtl">
+  <div class="pg-wrap pg-wrap--reading">
+    <h2 class="pg-h2">{howItWorks.headline}</h2>
+    <p class="bt-how-body">{howItWorks.body}</p>
+    <blockquote class="bt-quote">
+      <p>{howItWorks.quote}</p>
+    </blockquote>
+  </div>
+</section>
+
+<style>
+  .bt-how-body {
+    /* DESIGN.md "body" token: 15.5px / line-height 1.6. */
+    margin: 0 0 24px;
+    font-size: 15.5px;
+    line-height: 1.6;
+    color: hsl(var(--foreground));
+  }
+  .bt-quote {
+    margin: 0;
+    padding: 20px 22px;
+    border-radius: 16px;
+    background: hsl(var(--card));
+    border: 1px solid hsl(var(--border));
+    border-inline-start: 3px solid hsl(var(--primary));
+  }
+  .bt-quote p {
+    margin: 0;
+    font-size: 15.5px;
+    line-height: 1.6;
+    font-style: italic;
+    color: hsl(var(--muted-foreground));
+  }
+</style>

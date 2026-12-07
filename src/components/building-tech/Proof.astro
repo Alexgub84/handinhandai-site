@@ -1,0 +1,199 @@
+---
+/* Section 6 — Proof, restructured into three labelled tiers (issue #245
+ * expansion, Rulings 2/3/8). Ported verbatim from the approved Claude
+ * Design specimen (`local/design/building-tech-v2/specimen.html`). Tier 1
+ * ("built") keeps the two existing hard-anonymous construction cases word
+ * for word (Ruling 3) and adds the plumbing ordering film already hosted
+ * for /plumbing, referencing its existing asset path (Ruling 2) — not a
+ * copy of the file — plus one link to /plumbing for the full story. Tiers
+ * 2 and 3 are text cards only, no film, labelled בפיתוח and פרוטוטייפ.
+ *
+ * The film markup/CSS (.pv-phone/.pv-notch/.pv-screen/.pv-caption) is
+ * copied verbatim from the specimen rather than imported from
+ * `@/components/plumbing/PhoneVideo.astro` — see Hero.astro's top-of-file
+ * comment for why (that shared component's props/visual language changed
+ * under issue #257, after this branch's base commit, and is out of this
+ * work order's file map to edit).
+ *
+ * Tier label reuses the homepage's own `.cs-chip` (app.css); `--tc` is
+ * only ever set inside a `.cs-card` in the live site, so it's supplied
+ * here — no new colour, `--tc` resolves to the existing `--primary` token.
+ * `--background-deep` band per the approved Claude Design artboard note
+ * (alternating bands on sections 2 and 4), carried over unchanged from the
+ * original Proof.astro. */
+import { proof } from "@/data/building-tech";
+---
+
+<section id="proof" class="pg-section bt2-proof" dir="rtl">
+  <div class="pg-wrap pg-wrap--reading">
+    <h2 class="pg-h2">{proof.headline}</h2>
+
+    <!-- Tier 1: built -->
+    <div class="bt2-tier">
+      <div class="bt2-tier-label">
+        <span class="cs-chip">{proof.tier1.label}</span>
+      </div>
+      <p class="bt2-tier1-intro">{proof.tier1.intro}</p>
+      <div class="bt-film">
+        <figure class="pv-phone">
+          <div class="pv-notch"></div>
+          <div class="pv-screen">
+            <video muted playsinline loop controls preload="metadata" poster={proof.tier1.filmPoster}>
+              <source src={proof.tier1.filmSrc} type="video/mp4" />
+            </video>
+          </div>
+          <figcaption class="pv-caption">{proof.tier1.filmCaption}</figcaption>
+        </figure>
+      </div>
+      <div class="bt2-tier1-link-row">
+        <a href={proof.tier1.linkHref} class="ah-btn ah-btn-ghost">
+          <span>{proof.tier1.linkLabel}</span>
+        </a>
+      </div>
+
+      <div class="bt2-cases">
+        {proof.tier1.cases.map((c) => (
+          <article class="bt-case">
+            <h3>{c.heading}</h3>
+            <p>{c.body}</p>
+            <div class="cs-stackchips">{c.stack.map((s) => <span>{s}</span>)}</div>
+          </article>
+        ))}
+      </div>
+    </div>
+
+    <!-- Tier 2: in development -->
+    <div class="bt2-tier">
+      <div class="bt2-tier-label">
+        <span class="cs-chip">{proof.tier2.label}</span>
+      </div>
+      <article class="bt-case">
+        <h3 class="bt2-tier-heading">{proof.tier2.heading}</h3>
+        <p>{proof.tier2.body}</p>
+      </article>
+    </div>
+
+    <!-- Tier 3: prototype -->
+    <div class="bt2-tier">
+      <div class="bt2-tier-label">
+        <span class="cs-chip">{proof.tier3.label}</span>
+      </div>
+      <article class="bt-case">
+        <h3 class="bt2-tier-heading">{proof.tier3.heading}</h3>
+        <p>{proof.tier3.body}</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<style>
+  .bt2-proof {
+    background: hsl(var(--background-deep));
+  }
+  .bt2-tier {
+    margin: 0 0 40px;
+  }
+  .bt2-tier:last-child {
+    margin-bottom: 0;
+  }
+  .bt2-tier-label {
+    --tc: var(--primary);
+    margin: 0 0 14px;
+  }
+  .bt2-tier-heading {
+    margin: 0 0 16px;
+    font-size: clamp(1.3rem, 2.4vw, 1.7rem);
+    font-weight: 800;
+    color: hsl(var(--foreground));
+  }
+
+  .bt-film {
+    margin: 0 auto 24px;
+  }
+  /* The specimen's own simpler phone-bezel chrome — see the top-of-file
+     comment for why this is inlined rather than imported. */
+  .pv-phone {
+    width: min(240px, 60vw);
+    margin: 0 auto;
+    aspect-ratio: 1080 / 1920;
+    border-radius: 34px;
+    padding: 9px;
+    background: hsl(var(--foreground));
+    box-shadow: 0 30px 60px -30px hsl(var(--shadow) / var(--shadow-a));
+    position: relative;
+  }
+  .pv-notch {
+    position: absolute;
+    inset-block-start: 9px;
+    inset-inline: 0;
+    margin-inline: auto;
+    width: 34%;
+    height: 14px;
+    border-radius: 999px;
+    background: hsl(var(--foreground));
+    z-index: 2;
+  }
+  .pv-screen {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 24px;
+    overflow: hidden;
+    background: hsl(var(--background-deep));
+  }
+  .pv-screen video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .pv-caption {
+    margin-block-start: 10px;
+    text-align: center;
+    font-size: 13px;
+    color: hsl(var(--muted-foreground));
+  }
+
+  .bt2-tier1-intro {
+    margin: 0 0 20px;
+    font-size: 15.5px;
+    line-height: 1.6;
+    color: hsl(var(--muted-foreground));
+  }
+  .bt2-tier1-link-row {
+    display: flex;
+    justify-content: center;
+    margin-block-start: 14px;
+  }
+  /* .ah-btn / .ah-btn-ghost reused verbatim from app.css; touch-action is
+     the one new addition here (phone-tap rule, root CLAUDE.md). */
+  .bt2-tier1-link-row .ah-btn {
+    touch-action: manipulation;
+  }
+
+  .bt2-cases {
+    display: grid;
+    gap: 24px;
+    margin-block-start: 24px;
+  }
+  /* Case card — unchanged from the original Proof.astro's .bt-case. */
+  .bt-case {
+    background: hsl(var(--card));
+    border: 1px solid hsl(var(--border));
+    border-radius: 16px;
+    padding: 24px;
+  }
+  .bt-case h3 {
+    margin: 0 0 12px;
+    font-size: clamp(18px, 2.2vw, 24px);
+    font-weight: 700;
+    color: hsl(var(--foreground));
+  }
+  .bt-case p {
+    /* DESIGN.md "body" token: 15.5px / line-height 1.6. */
+    margin: 0;
+    font-size: 15.5px;
+    line-height: 1.6;
+    color: hsl(var(--muted-foreground));
+  }
+</style>
