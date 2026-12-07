@@ -33,6 +33,30 @@ mergedAt`.
 
 ---
 
+## 2026-12-07 — meta-whatsapp-cloud-api guide: preflight step added, skills VERSION to 2.1.0 (no issue, ordered directly)
+
+`/articles/get-verified-for-whatsapp-cloud-api`'s process diagram and its
+"מה קורה מרגע שנכנסים ל-Security Center" numbered list both gained a new
+first step: the skill now checks the business website itself with a
+preflight script before the Meta wizard opens, instead of only guiding the
+reader through the wizard. `lastVerified` moved to 2026-12-07. `confirm
+domain verification needs no document` line added to the channel-choice
+step (step 5), matching the skill's corrected five-channel list.
+`src/data/skills.ts`'s `VERSION` moved to `2.1.0` for the skill's own v2.1.0
+(the preflight script, five confirmation channels, corrected 14-business-day
+timing) — **not yet confirmed live**: no `v2.1.0` release exists in
+`claude-skills` as of this change (see the code comment on `VERSION`), so
+the three download links point at a release that 404s until that tag is cut
+separately. Ordered by Alex directly, 7 Dec 2026 — "the skill is not
+specific about my issue and my site... Not allowed [to only] guide, [it
+must] do it by itself"; no GitHub issue, per his own rule on approving
+tickets.
+
+**Numbers it should move:** none expected beyond the per-part funnel for
+this guide's `procedure` part, which now wraps one additional sentence at
+the top — reach/dwell on that part should be unaffected since the section's
+`id` and heading did not change.
+
 ## 2026-12-06 — new guide `what-makes-a-test-real`, second guide on the `test-an-ai-built-app` skill, skills VERSION to 2.0.0 (issue #261, issue #248)
 
 A sixth guide, `/articles/what-makes-a-test-real` ("what a test is and what
