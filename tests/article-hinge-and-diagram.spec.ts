@@ -46,7 +46,7 @@ const GUIDES = [
       'about-alex',
       'related',
     ],
-    firstDiagramStepLabel: 'בחירת סוג האימות ומילוי Business info ב-Security Center',
+    firstDiagramStepLabel: 'בדיקה אוטומטית של האתר העסקי עצמו, לפני שנכנסים ל-Security Center בכלל',
     lastDiagramStepLabel: 'אימות העסק מאושר, או נדחה עם סיבה',
   },
 ];

@@ -17,40 +17,34 @@
 export const SKILLS_REPO = "Alexgub84/claude-skills";
 
 /**
- * The release currently live. `v2.0.0` moves `test-an-ai-built-app.zip` to
- * the skill's own 2.0.0 (`metadata.version` in its `SKILL.md`,
- * `last-walked: 2026-12-03`, read via `git show` on
- * `origin/feat/test-an-ai-built-app-v2` in `~/Projects/claude-skills`):
- * thirteen steps instead of eleven, the two new ones being an explicit
- * login/session step (Step 6 — a real seeded user and a real session,
- * never a mocked auth client) and an explicit hand-back step (Step 13 —
- * the scenario registry). `store-publishing.zip` and
- * `meta-whatsapp-cloud-api.zip` are republished unchanged under this tag,
- * so bumping the constant moves all three download links at once and
- * leaves no link pointing at `v1.4.1`.
+ * The release currently live. `v2.1.0` moves `meta-whatsapp-cloud-api.zip`
+ * to the skill's own 2.1.0 (`metadata.version` in its `SKILL.md`,
+ * `last-walked: 2026-12-07`, read via `git show` on
+ * `origin/feat/meta-whatsapp-cloud-api-2.1.0` in `~/Projects/claude-skills`):
+ * the skill now runs a preflight script against the business website
+ * itself (checking the exact facts Meta's own crawler and the wizard will
+ * ask about) before opening the verification wizard, instead of handing
+ * the reader a checklist to go verify by hand — Alex's 7 Dec 2026 ruling.
+ * `store-publishing.zip` and `test-an-ai-built-app.zip` are republished
+ * unchanged under this tag, so bumping the constant moves all three
+ * download links at once and leaves no link pointing at `v2.0.0`.
  *
- * NOT YET CONFIRMED LIVE. Unlike every prior bump's comment on this line,
- * this one was written before the tag exists: `gh release list -R
- * Alexgub84/claude-skills` on 2026-12-06 shows `v1.4.1` as the latest
- * release, no `v2.0.0`. Bumping this constant now means the three download
- * links on the site (the hand-off card on every skill-carrying guide, and
- * `/install-skill`) point at a release that 404s until someone cuts
- * `v2.0.0` in `claude-skills` and confirms the three assets return HTTP
- * 200 the way every earlier bump's comment records having done. That is
- * a separate, later action — out of this change's own scope (work order
- * for issue #248 bumps the constant; it does not publish a release) — and
- * must happen before this deploys, or the links break for every reader
- * who clicks one in between.
+ * NOT YET CONFIRMED LIVE. Same caveat as the prior bump's comment: this
+ * was written before the tag exists in `claude-skills` — its PR is pushed
+ * (`feat/meta-whatsapp-cloud-api-2.1.0`) but not yet merged, tagged, or
+ * released. Bumping this constant now means the three download links on
+ * the site (the hand-off card on every skill-carrying guide, and
+ * `/install-skill`) point at a release that 404s until `v2.1.0` is tagged
+ * in `claude-skills` and the three assets confirmed to return HTTP 200.
+ * That tagging/release step is gated separately (PR review and merge,
+ * not this change) and must happen before this deploys, or the links
+ * break for every reader who clicks one in between.
  *
- * Previous: `v1.4.1`, confirmed 2026-12-03 (Alex's direct order, same
- * day — "do it", after the review of the test skill — v1.4.1 fixes
- * `test-an-ai-built-app`'s disposable-database step: it used to truncate
- * every table gated only on `TEST_DATABASE_URL` being set, which could
- * empty a reader's one hosted database; it now refuses unless the
- * connection's host looks disposable, differs from `DATABASE_URL`, and the
- * database name carries the suite's prefix).
+ * Previous: `v2.0.0`, confirmed 2026-12-06 — `test-an-ai-built-app` v2:
+ * thirteen steps instead of eleven, an explicit login/session step and an
+ * explicit hand-back step (the scenario registry).
  */
-const VERSION = "2.0.0";
+const VERSION = "2.1.0";
 
 export interface SkillEntry {
   /** Display name — also the skill's folder name in the public repo. */
