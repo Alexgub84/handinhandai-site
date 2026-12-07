@@ -4,5 +4,5 @@
  */
 export const homeProfile = {
   firstName: "אלכס",
-  yearsInField: 10,
+  yearsInField: 7,
 } as const;
