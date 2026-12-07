@@ -144,3 +144,76 @@ command, in both directions.
 - Any number for how often each of the four queries is actually searched —
   no search-volume tool was used, per this programme's standing rule
   (Google itself, not a keyword tool's guess).
+
+---
+
+## Addendum, 2026-12-07 — the skill this guide hands over changed
+
+Alex, in conversation on 7 December 2026: *"first, update this skill on the
+skill article and update the article; we have a skill for this as well."* —
+and, the same day, his ruling on its scope: *the skill is useful for writing
+tests as well as for reviewing them; present both.*
+
+**`skill` moved from `test-an-ai-built-app` to `test-strategy`**, a new public
+skill released beside it (not a new version of it). The reason, in one line:
+this guide and that skill answer different questions. `test-an-ai-built-app`
+is a thirteen-step procedure for a project with **no tests at all** — it pins
+a runner, stands up a disposable database, opens a seam and ends with one
+command. This guide is about **which tests are worth having and whether the
+ones you have prove anything**, which is `test-strategy`'s whole subject:
+scenario derivation, the layer each scenario belongs at, the per-service
+decision about touching a real provider, the overlap check, and the
+read-only review of a suite that already has far too many tests. A reader of
+this guide who already has hundreds of AI-written tests has no use for steps
+1 to 13 of building the first one.
+
+The companion guide `test-an-ai-built-app` keeps `test-an-ai-built-app`, which
+is the right skill for it. The two guides still link to each other in both
+directions, and now hand over two different files.
+
+**`handoffAfter` moved** from `the-sabotage-check` to a new part,
+`what-the-rules-caught`, so the hand-off card arrives immediately after the
+reader has been shown the measured record of what these rules caught and
+missed — the strongest possible place to be offered the file that carries
+them.
+
+**The keyword brief itself is unchanged and was NOT re-read.** The subject,
+the primary query and the OPEN/CROWDED verdicts above all still hold; nothing
+about the search landscape changed because the attached skill changed. The
+live Google read of 2026-12-06 above stands as the brief for this slug.
+
+### What was added to the body
+
+One new part, `what-the-rules-caught` ("מה הכללים האלה תפסו באמת, ומה לא"),
+carrying the measured evidence, so a reader is told what the rules are worth
+before being handed the file:
+
+- 30 production bugs that reached real people, checked one by one against the
+  rules; 16 caught, and 11 of 25 once the five bugs the rules were written
+  from are removed. All 30 shipped while the suite was green, and 9 of them
+  had an existing test over that very area that passed anyway.
+- All 16 catches come from four rules; everything else in the file caught
+  nothing, because it is about cost and duplication rather than bugs.
+- The largest single class of miss, 4 of 14, is one fixture shape where
+  production holds several.
+- On a project built and maintained by professional developers the rules
+  changed nothing measurable, in five blind paired jobs — because that project
+  already enforces the same rules itself.
+- On a dashboard for running a gym built by someone who is not a developer, in
+  3 of 5 of the same paired jobs the side holding the rules named a hole the
+  other side never mentioned.
+
+That project is named in the body by shape only: "לוח בקרה לניהול מכון כושר
+שבנה מי שאינו מפתח". No name, no domain, no link, no screenshot — Alex's own
+instruction of 7 Dec 2026.
+
+Also added: a `diagramSteps` process picture (6 steps, drawn from this
+guide's own body text), a sixth `answersQuestions` entry for the reader whose
+AI already wrote hundreds of tests, and `lastVerified: 2026-12-07`.
+
+### Scrub
+
+`docs/seo/allowlist-what-makes-a-test-real.txt` is new — this article had no
+allowlist before, which meant §7's deny-by-default check could not run on it
+at full strength at all. `scrub-check.sh --hebrew` against that allowlist now
+exits 0.
