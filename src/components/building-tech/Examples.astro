@@ -1,0 +1,56 @@
+---
+/* Section — Examples (issue #245 expansion, Alex's skeleton beat 5:
+ * examples-only list). NEW section, ported verbatim from the approved
+ * Claude Design specimen (`local/design/building-tech-v2/specimen.html`).
+ * Distinct from Proof's real case narratives — explicit "examples only"
+ * framing in both the lead sentence and the closing line, never a fixed
+ * service menu. List row reuses Gap.astro's `.bt-facts` visual language
+ * (copied here as `.bt2-examples-list`, same per-component CSS
+ * duplication pattern the existing building-tech components already use).
+ */
+import { examples } from "@/data/building-tech";
+---
+
+<section id="examples" class="pg-section" dir="rtl">
+  <div class="pg-wrap pg-wrap--reading">
+    <h2 class="pg-h2">{examples.headline}</h2>
+    <p class="bt2-examples-lead">{examples.lead}</p>
+    <ul class="bt2-examples-list">
+      {examples.items.map((item) => <li>{item}</li>)}
+    </ul>
+    <p class="bt2-examples-ways">{examples.ways}</p>
+  </div>
+</section>
+
+<style>
+  .bt2-examples-lead {
+    margin: 0 0 20px;
+    font-size: 15.5px;
+    line-height: 1.6;
+    color: hsl(var(--muted-foreground));
+  }
+  /* List row — ported verbatim from Gap.astro's .bt-facts. */
+  .bt2-examples-list {
+    list-style: none;
+    margin: 0 0 24px;
+    padding: 0;
+    display: grid;
+    gap: 0;
+  }
+  .bt2-examples-list li {
+    padding: 20px 0;
+    border-block-start: 1px solid hsl(var(--border));
+    font-size: 15.5px;
+    line-height: 1.6;
+    color: hsl(var(--foreground));
+  }
+  .bt2-examples-list li:last-child {
+    border-block-end: 1px solid hsl(var(--border));
+  }
+  .bt2-examples-ways {
+    margin: 0;
+    font-size: 15.5px;
+    line-height: 1.6;
+    color: hsl(var(--muted-foreground));
+  }
+</style>

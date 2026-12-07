@@ -1,0 +1,59 @@
+---
+/* Section — "The thought" (issue #245 expansion, Alex's skeleton beat 1/2:
+ * "you already know it" / "a developer is not the answer"). NEW section,
+ * ported verbatim from the approved Claude Design specimen
+ * (`local/design/building-tech-v2/specimen.html`). Quote card reuses the
+ * exact visual language of HowItWorks.astro's `.bt-quote` (border-inline-
+ * start accent, italic muted text) — copied here rather than imported,
+ * same per-component CSS duplication pattern the existing building-tech
+ * components already use for shared DESIGN.md tokens. */
+import { theThought } from "@/data/building-tech";
+---
+
+<section id="the-thought" class="pg-section bt2-thought" dir="rtl">
+  <div class="pg-wrap pg-wrap--reading">
+    <h2 class="pg-h2">{theThought.headline}</h2>
+    <div class="bt2-thought-list">
+      {theThought.quotes.map((quote) => (
+        <blockquote class="bt2-thought-quote">
+          <p>{quote}</p>
+        </blockquote>
+      ))}
+    </div>
+    <p class="bt2-thought-turn">{theThought.turn}</p>
+  </div>
+</section>
+
+<style>
+  .bt2-thought {
+    background: hsl(var(--background-deep));
+  }
+  .bt2-thought-list {
+    display: grid;
+    gap: 16px;
+    margin: 0 0 28px;
+  }
+  /* Quote card — ported verbatim from HowItWorks.astro's .bt-quote. */
+  .bt2-thought-quote {
+    margin: 0;
+    padding: 20px 22px;
+    border-radius: 16px;
+    background: hsl(var(--card));
+    border: 1px solid hsl(var(--border));
+    border-inline-start: 3px solid hsl(var(--primary));
+  }
+  .bt2-thought-quote p {
+    margin: 0;
+    font-size: 15.5px;
+    line-height: 1.6;
+    font-style: italic;
+    color: hsl(var(--muted-foreground));
+  }
+  .bt2-thought-turn {
+    margin: 0;
+    font-size: 15.5px;
+    line-height: 1.6;
+    color: hsl(var(--foreground));
+    font-weight: 500;
+  }
+</style>
