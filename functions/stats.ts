@@ -182,10 +182,10 @@ const GUIDES: readonly GuideEntry[] = [
     path: '/articles/test-an-ai-built-app',
     title: 'Put tests on an app built with AI',
     // Group guide 5, Alex's direct order 2026-11-26. The first guide to
-    // carry the third public skill, so this `asset` is the only entry that
-    // is NOT shared with another guide — `sharedWith` therefore resolves
-    // empty for it and the per-guide downloads line reads as this guide's
-    // own count, which is the one case where that is actually true today.
+    // carry the third public skill. Issue #261 added a second guide below
+    // (`what-makes-a-test-real`) that declares the same `skill` and so the
+    // same `asset` — this entry's `sharedWith` now resolves to both guides,
+    // same shared-asset shape as the two store-publishing guides above.
     asset: 'test-an-ai-built-app.zip',
     clickLabels: [
       'github.com/Alexgub84/claude-skills',
@@ -199,6 +199,27 @@ const GUIDES: readonly GuideEntry[] = [
       'how-it-runs',
       'phone',
       'field-note',
+    ],
+  },
+  {
+    path: '/articles/what-makes-a-test-real',
+    title: 'What makes a test real',
+    // Issue #261. Shares `test-an-ai-built-app.zip` with the guide above —
+    // this one explains what a test is and how tests divide, that one runs
+    // the skill — so `sharedWith` resolves this guide and the one above as
+    // sharing the same asset, same as the two store-publishing guides.
+    asset: 'test-an-ai-built-app.zip',
+    clickLabels: [
+      'github.com/Alexgub84/claude-skills',
+      'skill-handoff-download-test-an-ai-built-app',
+    ],
+    parts: [
+      'what-a-test-is',
+      'how-tests-divide',
+      'what-is-a-scenario',
+      'the-sabotage-check',
+      'the-time-bill',
+      'when-a-mock-lies',
     ],
   },
 ];
