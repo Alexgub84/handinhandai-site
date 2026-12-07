@@ -33,6 +33,47 @@ mergedAt`.
 
 ---
 
+## 2026-12-07 — `what-makes-a-test-real` published, rewritten to teach, and moved onto its own skill `test-strategy`; skills VERSION to 2.2.0 (no issue, ordered directly)
+
+Alex ordered it directly: *"first, update this skill on the skill article and
+update the article; we have a skill for this as well."*, and then *"close the
+article and publish it, and update the text so it will teach a person."*
+
+Four visitor-facing changes in one PR:
+
+1. **The guide goes live.** `draft: true` to `draft: false` on
+   `what-makes-a-test-real` — it existed in the repo since 2026-12-06 but was
+   never served. This is the first day it is reachable or indexable at all.
+2. **The body was rewritten to teach rather than define.** Three new parts: the
+   four holes a screen never shows, why an AI agent writes a thousand
+   overlapping tests and how to stop it, and the one question to ask about every
+   outside connection. Two old parts folded in (`the-time-bill`,
+   `when-a-mock-lies`), one demoted to an H3 (`how-tests-divide`). The declared
+   `parts` list therefore changed completely, and so did the matching `parts`
+   array in `functions/stats.ts` — **every per-part number for this guide starts
+   from zero on this date**, and the old part ids (`what-is-a-scenario`,
+   `the-time-bill`, `when-a-mock-lies`) will never be reached again.
+3. **The hand-off card now offers a different skill.** `test-strategy` instead of
+   `test-an-ai-built-app`, so the download `data-track` label changed from
+   `skill-handoff-download-test-an-ai-built-app` to
+   `skill-handoff-download-test-strategy`, and the guide's GitHub asset in
+   `functions/stats.ts` changed from `test-an-ai-built-app.zip` to
+   `test-strategy.zip`. This guide no longer shares an asset with
+   `test-an-ai-built-app`, so from today its downloads line reads as its own
+   count instead of a shared one — and the shared count on the
+   `test-an-ai-built-app` guide stops being shared too.
+4. **Every skill download link on the site moved to `v2.2.0`**, the tag that
+   first carries four assets. All four were republished under it, so no link
+   anywhere still points at `v2.1.0`.
+
+**Numbers it should move:** a new path appears in the per-page table from this
+date (`/articles/what-makes-a-test-real`) with no history before it. The
+`test-strategy.zip` download count starts at zero on 2026-12-07 and is the
+cleanest single-guide download figure the site has, since no second guide
+shares it. Expect the `test-an-ai-built-app.zip` count to grow more slowly from
+today, because one of the two guides feeding it stopped feeding it. Do not read
+either as a trend before a full week has passed.
+
 ## 2026-12-07 — meta-whatsapp-cloud-api guide: preflight step added, skills VERSION to 2.1.0 (no issue, ordered directly)
 
 `/articles/get-verified-for-whatsapp-cloud-api`'s process diagram and its

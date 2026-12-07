@@ -33,15 +33,14 @@ export const SKILLS_REPO = "Alexgub84/claude-skills";
  * bumping the constant moves all four download links at once and leaves no
  * link pointing at `v2.1.0`.
  *
- * NOT YET CONFIRMED LIVE, same caveat as every prior bump: this is written
- * before the tag exists in `claude-skills`. Its PR is open
- * (Alexgub84/claude-skills#17, branch `feat/test-strategy-1.0.0`) and is
- * neither merged, tagged nor released. Until `v2.2.0` is tagged there and
- * all four assets confirmed to return HTTP 200, every download link on the
- * site points at a release that 404s. That is why the guide this change
- * belongs to stays `draft: true`: nothing a reader can reach today links to
- * a missing file. Tagging is gated separately on review and merge, not on
- * this change.
+ * CONFIRMED LIVE, 2026-12-07. Alexgub84/claude-skills#17 merged, `v2.2.0`
+ * tagged, the Release workflow published it, and all four assets were
+ * checked with `curl -sIL` and answer HTTP 200:
+ * `test-strategy.zip`, `test-an-ai-built-app.zip`, `store-publishing.zip`,
+ * `meta-whatsapp-cloud-api.zip`. The downloaded `test-strategy.zip` was
+ * opened and its `SKILL.md` carries `version: "1.0.0"` and
+ * `last-walked: "2026-12-07"`, so the ZIP a reader gets is the file this
+ * guide describes.
  *
  * Previous: `v2.1.0`, tagged and released 2026-12-07 with three assets
  * (confirmed by the release itself) — `meta-whatsapp-cloud-api` 2.1.0, a
