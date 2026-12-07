@@ -228,9 +228,9 @@ test.describe("/app-publishing landing page", () => {
     expect(portraitAlt?.trim()).not.toBe("");
   });
 
-  test("the years-in-field count reads ten, sourced from home-profile.ts", async ({ page }) => {
+  test("the years-in-field count reads seven, sourced from home-profile.ts", async ({ page }) => {
     const bodyText = await page.locator("main").innerText();
-    expect(bodyText).toContain("10 שנים בתחום");
+    expect(bodyText).toContain("7 שנים בתחום");
     expect(bodyText).not.toContain("5 שנים בתחום");
   });
 

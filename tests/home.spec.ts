@@ -219,10 +219,10 @@ test.describe("homepage v3 (/)", () => {
     expect(footerText).toContain(legal.osekNumber);
   });
 
-  test("the years counter reads ten everywhere it renders on the homepage", async ({ page }) => {
-    await expect(page.locator("#about [data-years]")).toHaveAttribute("data-years", "10");
+  test("the years counter reads seven everywhere it renders on the homepage", async ({ page }) => {
+    await expect(page.locator("#about [data-years]")).toHaveAttribute("data-years", "7");
     const bodyText = await page.locator("main").innerText();
-    expect(bodyText).toContain("עשר שנים");
+    expect(bodyText).toContain("שבע שנים");
     expect(bodyText).not.toContain("חמש שנים");
   });
 
