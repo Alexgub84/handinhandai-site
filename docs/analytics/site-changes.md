@@ -33,6 +33,20 @@ mergedAt`.
 
 ---
 
+## 2026-12-08 — `get-verified-for-whatsapp-cloud-api` gets a new part on the stuck-in-review route; skills VERSION to 2.3.0 (#269)
+
+Alex ordered it directly on the work order for this issue: *"Yes, of course,
+add this."* (8 Dec 2026). A visitor-facing section, "מה עושים כשהבדיקה נתקעת
+מעבר לזמן הסביר," added to the guide between the procedure and Cloud-API
+parts — the AI business assistant route versus the automated support form,
+one question per message, asking for a specialist transfer, and never
+resubmitting while a review is in progress. The guide's `parts` list grew by
+one (`stalled-review`), so a usage review reading its per-part funnel sees a
+new row start from zero on this date, same as every other part. The
+hand-off card's download link moved to `v2.3.0` (`meta-whatsapp-cloud-api`
+2.3.0 on the public skills repo, which now carries the same route) — no
+`data-track` label or asset filename changed, only the version in the URL.
+
 ## 2026-12-07 — `what-makes-a-test-real` published, rewritten to teach, and moved onto its own skill `test-strategy`; skills VERSION to 2.2.0 (no issue, ordered directly)
 
 Alex ordered it directly: *"first, update this skill on the skill article and

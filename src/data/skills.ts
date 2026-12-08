@@ -17,37 +17,29 @@
 export const SKILLS_REPO = "Alexgub84/claude-skills";
 
 /**
- * The release currently live. `v2.2.0` adds a fourth skill,
- * `test-strategy` — deciding which tests a change needs and at which layer
- * before any is written, and reviewing a suite that already has far too
- * many. It is the companion of the `what-makes-a-test-real` guide, which
- * used to hand the reader `test-an-ai-built-app` (the guide beside it still
- * does, and that is the right skill for that guide: it builds a project's
- * first test, where this one decides which tests are worth building).
- * Ordered by Alex directly on 7 Dec 2026 — "first, update this skill on the
- * skill article and update the article; we have a skill for this as well" —
- * with his same-day ruling that the skill is useful for writing tests as
- * well as for reviewing them.
+ * The release currently live. `v2.3.0` adds a "When the review stalls"
+ * section to `meta-whatsapp-cloud-api`: generalized from two private
+ * runbooks, it covers when a stuck verification counts as stalled, the AI
+ * business assistant route versus the automated case form, one question
+ * per message, requesting a specialist transfer, and checking a case
+ * number the assistant states before repeating it. Ordered by Alex
+ * directly on 8 Dec 2026 — "Yes, of course, add this." (issue #269).
  *
  * The other three skills are republished unchanged under this tag, so
  * bumping the constant moves all four download links at once and leaves no
- * link pointing at `v2.1.0`.
+ * link pointing at `v2.2.0`.
  *
- * CONFIRMED LIVE, 2026-12-07. Alexgub84/claude-skills#17 merged, `v2.2.0`
- * tagged, the Release workflow published it, and all four assets were
- * checked with `curl -sIL` and answer HTTP 200:
- * `test-strategy.zip`, `test-an-ai-built-app.zip`, `store-publishing.zip`,
- * `meta-whatsapp-cloud-api.zip`. The downloaded `test-strategy.zip` was
- * opened and its `SKILL.md` carries `version: "1.0.0"` and
- * `last-walked: "2026-12-07"`, so the ZIP a reader gets is the file this
- * guide describes.
+ * CONFIRMED LIVE, 2026-12-08. Alexgub84/claude-skills#19 merged, `v2.3.0`
+ * tagged, the Release workflow published it, and the release asset URL was
+ * checked with `curl -sI` and answers HTTP 302 (redirect to the asset,
+ * GitHub's normal release-download behaviour):
+ * `meta-whatsapp-cloud-api.zip`.
  *
- * Previous: `v2.1.0`, tagged and released 2026-12-07 with three assets
- * (confirmed by the release itself) — `meta-whatsapp-cloud-api` 2.1.0, a
- * preflight the skill runs against the business website before opening the
- * verification wizard.
+ * Previous: `v2.2.0`, tagged and released 2026-12-07 with four assets
+ * (confirmed by the release itself) — added `test-strategy`, deciding
+ * which tests a change needs and at which layer before any is written.
  */
-const VERSION = "2.2.0";
+const VERSION = "2.3.0";
 
 export interface SkillEntry {
   /** Display name — also the skill's folder name in the public repo. */

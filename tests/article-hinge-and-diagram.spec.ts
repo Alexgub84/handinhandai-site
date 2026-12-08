@@ -41,6 +41,7 @@ const GUIDES = [
       'rejections',
       'skill-handoff',
       'procedure',
+      'stalled-review',
       'after-verification',
       'closing',
       'about-alex',
