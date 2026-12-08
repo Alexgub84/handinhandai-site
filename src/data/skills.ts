@@ -17,29 +17,42 @@
 export const SKILLS_REPO = "Alexgub84/claude-skills";
 
 /**
- * The release currently live. `v2.3.0` adds a "When the review stalls"
- * section to `meta-whatsapp-cloud-api`: generalized from two private
- * runbooks, it covers when a stuck verification counts as stalled, the AI
- * business assistant route versus the automated case form, one question
- * per message, requesting a specialist transfer, and checking a case
- * number the assistant states before repeating it. Ordered by Alex
- * directly on 8 Dec 2026 — "Yes, of course, add this." (issue #269).
+ * The release currently live. `v2.4.0` carries `test-strategy` 1.1.0, the
+ * corrections a third codebase forced on it: a product with no screen gets
+ * the loop spelled for it (an inbound message is the gesture, the outbound
+ * message or the next stored state is the second read), the import matcher
+ * accepts both quote styles and `require()`, test helpers are dropped
+ * before a module counts as shared, the orphan check reads a repository's
+ * own folder-named convention, and the scenario sweep counts inbound
+ * handlers so a screenless product is not reported as having no behaviour.
+ * Every one of those previously produced a confident zero rather than an
+ * error. Ordered by Alex directly on 8 Dec 2026 — "update the skill to be
+ * complete and upload it to the site."
+ *
+ * **It is `v2.4.0` and not `v2.3.0` because `v2.3.0` was already taken.**
+ * That tag was cut earlier the same morning for the Meta skill's
+ * stuck-in-review section (issue #269), before this skill's own PR merged,
+ * so `test-strategy` 1.1.0 is not in it. A release is immutable by design
+ * and is never re-cut over an existing tag; the next number is the only
+ * correct answer, and this comment exists so the gap in the sequence does
+ * not read as a mistake later.
  *
  * The other three skills are republished unchanged under this tag, so
  * bumping the constant moves all four download links at once and leaves no
- * link pointing at `v2.2.0`.
+ * link pointing at `v2.3.0`.
  *
- * CONFIRMED LIVE, 2026-12-08. Alexgub84/claude-skills#19 merged, `v2.3.0`
- * tagged, the Release workflow published it, and the release asset URL was
- * checked with `curl -sI` and answers HTTP 302 (redirect to the asset,
- * GitHub's normal release-download behaviour):
- * `meta-whatsapp-cloud-api.zip`.
+ * CONFIRMED LIVE, 2026-12-08. Alexgub84/claude-skills#20 merged, `v2.4.0`
+ * tagged, the Release workflow published it with all four assets, and each
+ * of the four download URLs was checked with `curl -sIL` and answers HTTP
+ * 200. The downloaded `test-strategy.zip` was opened: its `SKILL.md`
+ * carries `version: "1.1.0"`, `last-walked: "2026-12-08"`, and the new
+ * message-driven, `require()`, folder-named and read-only-door text.
  *
- * Previous: `v2.2.0`, tagged and released 2026-12-07 with four assets
- * (confirmed by the release itself) — added `test-strategy`, deciding
- * which tests a change needs and at which layer before any is written.
+ * Previous: `v2.3.0`, tagged and released 2026-12-08 — the Meta skill's
+ * "When the review stalls" section (issue #269). Before that `v2.2.0`,
+ * 2026-12-07, which first added `test-strategy`.
  */
-const VERSION = "2.3.0";
+const VERSION = "2.4.0";
 
 export interface SkillEntry {
   /** Display name — also the skill's folder name in the public repo. */

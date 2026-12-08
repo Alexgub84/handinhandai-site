@@ -33,6 +33,32 @@ mergedAt`.
 
 ---
 
+## 2026-12-08 — every skill download link moves to `v2.4.0`, carrying `test-strategy` 1.1.0 (no issue, ordered directly)
+
+Alex: *"update the skill to be complete and upload it to the site."*
+
+`VERSION` in `src/data/skills.ts` goes 2.3.0 to 2.4.0, which moves the
+download button on all four skill-carrying guides and every row on
+`/install-skill` in one build. The skill itself gained the corrections a
+third codebase forced on it, all of which had been producing a confident
+zero rather than an error: a product with no screen now gets the loop
+spelled for it, the import matcher accepts both quote styles and
+`require()`, test helpers stop counting as product modules, the orphan check
+reads a repository's own folder-named convention, and the scenario sweep
+counts inbound handlers.
+
+The tag is `v2.4.0` rather than `v2.3.0` because `v2.3.0` was cut earlier
+the same morning for the Meta guide's stuck-in-review section and this work
+is not in it. Releases are immutable, so the next number is the only correct
+one.
+
+**Numbers it should move:** none on the page side — no copy, CTA, label or
+page structure changed, only the version inside the four download URLs. On
+the GitHub side every asset's download count restarts at zero under the new
+tag, which is why the dashboard sums `download_count` across all releases
+rather than reading the latest one. A drop in a per-guide download figure on
+this date is the tag moving, not readers losing interest.
+
 ## 2026-12-08 — `get-verified-for-whatsapp-cloud-api` gets a new part on the stuck-in-review route; skills VERSION to 2.3.0 (#269)
 
 Alex ordered it directly on the work order for this issue: *"Yes, of course,
