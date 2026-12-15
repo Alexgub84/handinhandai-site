@@ -59,12 +59,6 @@
 </div>
 <button onclick="drawPrivacy()">Regenerate Privacy</button>
 
-<h2>Sasha Page OG Image</h2>
-<div class="canvas-container">
-  <canvas id="sasha" width="1200" height="630"></canvas>
-</div>
-<button onclick="drawSasha()">Regenerate Sasha</button>
-
 <script>
 // Homepage OG
 function drawHomepage() {
@@ -180,51 +174,6 @@ function drawPrivacy() {
   ctx.fill();
 }
 
-// Sasha page OG (issue #81)
-function drawSasha() {
-  const canvas = document.getElementById('sasha');
-  const ctx = canvas.getContext('2d');
-
-  // Gradient background, same treatment as the homepage image
-  const gradient = ctx.createLinearGradient(0, 0, 1200, 630);
-  gradient.addColorStop(0, '#2563EB');
-  gradient.addColorStop(0.5, '#7C3AED');
-  gradient.addColorStop(1, '#10B981');
-  ctx.fillStyle = gradient;
-  ctx.fillRect(0, 0, 1200, 630);
-
-  ctx.fillStyle = 'rgba(0, 0, 0, 0.3)';
-  ctx.fillRect(0, 0, 1200, 630);
-
-  // White content box (safe zone)
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
-  const boxX = 120; // (1200 - 960) / 2
-  const boxY = 63;  // (630 - 504) / 2
-  ctx.fillRect(boxX, boxY, 960, 504);
-
-  // Brand name (RTL)
-  ctx.fillStyle = '#2563EB';
-  ctx.font = 'bold 72px Heebo, Arial';
-  ctx.textAlign = 'right';
-  ctx.fillText('Hand in Hand AI', 1080 - boxX, boxY + 110);
-
-  // Main headline (Hebrew, RTL)
-  ctx.fillStyle = '#1f2937';
-  ctx.font = 'bold 56px Heebo, Arial';
-  ctx.textAlign = 'right';
-  ctx.fillText('סשה, הסוכנת שעונה בוואטסאפ', 1080 - boxX, boxY + 230);
-
-  // Subtitle (Hebrew, RTL)
-  ctx.fillStyle = '#4b5563';
-  ctx.font = '400 32px Heebo, Arial';
-  ctx.textAlign = 'right';
-  wrapText(ctx, 'חיבור רשמי ל-WhatsApp Cloud API של Meta', 1080 - boxX, boxY + 320, 900, 45);
-
-  // Accent line
-  ctx.fillStyle = '#10B981';
-  ctx.fillRect(boxX + 40, boxY + 450, 200, 6);
-}
-
 function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
   const words = text.split(' ');
   let line = '';
@@ -249,7 +198,6 @@ function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
 drawHomepage();
 drawDefault();
 drawPrivacy();
-drawSasha();
 </script>
 
 </body>

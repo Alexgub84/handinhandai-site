@@ -28,20 +28,18 @@ async function generateOGImages() {
   const ogDir = path.join(__dirname, '..', 'public', 'og');
   const homeDir = path.join(ogDir, 'home');
   const privacyDir = path.join(ogDir, 'privacy');
-  const sashaDir = path.join(ogDir, 'sasha');
-
-  [homeDir, privacyDir, sashaDir].forEach(dir => {
+  
+  [homeDir, privacyDir].forEach(dir => {
     if (!fs.existsSync(dir)) {
       fs.mkdirSync(dir, { recursive: true });
     }
   });
-
+  
   // Screenshot each canvas
   const canvases = [
     { id: 'homepage', path: path.join(homeDir, 'og.jpg') },
     { id: 'default', path: path.join(ogDir, 'default.jpg') },
     { id: 'privacy', path: path.join(privacyDir, 'og.jpg') },
-    { id: 'sasha', path: path.join(sashaDir, 'og.jpg') },
   ];
   
   for (const { id, path: outputPath } of canvases) {
