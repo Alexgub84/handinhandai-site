@@ -353,11 +353,16 @@ test.describe("/sasha page", () => {
     await expect(page.locator("main h1")).toBeVisible();
     await expect(page.locator("body")).toContainText("Cloud API");
 
-    const button = page.locator('a[data-track="sasha-page-whatsapp"]');
-    const href = await button.getAttribute("href");
-    expect(href).toContain("wa.me/972545053620");
+    const sashaButton = page.locator('a[data-track="sasha-page-whatsapp"]');
+    const sashaHref = await sashaButton.getAttribute("href");
+    expect(sashaHref).toContain("wa.me/972545053620");
 
-    await expect(page.locator(".ai-note")).toContainText("דברו ישירות עם אלכס");
+    const alexButton = page.locator('a[data-track="sasha-page-alex-whatsapp"]');
+    const alexHref = await alexButton.getAttribute("href");
+    expect(alexHref).toContain("wa.me/972546340926");
+
+    await expect(page.locator("body")).toContainText("רוצים לנסות?");
+    await expect(page.locator("body")).toContainText("רוצים עוזרת כזו גם לעסק שלכם?");
   });
 });
 

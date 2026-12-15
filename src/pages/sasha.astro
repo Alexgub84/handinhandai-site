@@ -15,13 +15,12 @@ import HomeDocumentShell from "@/components/home/HomeDocumentShell.astro";
 import PageHeader from "@/components/home/PageHeader.astro";
 import WhatsAppIcon from "@/components/home/WhatsAppIcon.astro";
 import LucideIcon from "@/components/home/LucideIcon.astro";
-import WhoAnswersNote from "@/components/home/WhoAnswersNote.astro";
-import { sashaWaLink } from "@/data/site-contact";
+import { sashaWaLink, waLink } from "@/data/site-contact";
 import { buildOrganizationSchema, resolveSite } from "@/data/organization-schema";
 
-const title = "סשה — הסוכנת של Hand In Hand AI בוואטסאפ | HandInHandAI";
+const title = "סשה, הסוכנת שלי בוואטסאפ | HandInHandAI";
 const description =
-  "סשה עונה בוואטסאפ על שאלות לגבי התהליך והמחיר, מבררת מה צריך וקובעת פגישת היכרות — על ה-WhatsApp Cloud API הרשמי של מטא.";
+  "סשה עונה בוואטסאפ על שאלות לגבי התהליך והמחיר, מבררת מה צריך וקובעת פגישת היכרות, דרך חיבור רשמי ל-WhatsApp Cloud API של מטא.";
 const canonicalPath = "/sasha";
 const ogImagePath = "/og/default.jpg";
 const headerWaMessage = "היי, הגעתי מהעמוד על סשה.";
@@ -52,27 +51,28 @@ const serviceLd = {
   <section dir="rtl" class="pg-section">
     <div class="pg-wrap pg-wrap--reading">
       <div class="sasha-head">
-        <h1 class="pg-h2">סשה, הסוכנת שעונה בוואטסאפ</h1>
+        <h1 class="pg-h2">סשה, העוזרת האישית שלי בוואטסאפ</h1>
         <span class="sasha-badge">
           <span class="grid h-[18px] w-[18px] place-items-center rounded-full bg-primary text-primary-foreground">
             <LucideIcon name="check" class="h-3 w-3" strokeWidth={3} />
           </span>
           <span>
-            חיבור רשמי ל-<span style="direction:ltr;unicode-bidi:isolate;">WhatsApp Business API</span> של <span style="direction:ltr;unicode-bidi:isolate;">Meta</span>
+            חיבור רשמי ל-<span style="direction:ltr;unicode-bidi:isolate;">WhatsApp Cloud API</span> של מטא
           </span>
         </span>
       </div>
 
       <div class="sasha-body-lines">
-        <p>סשה עונה בוואטסאפ על שאלות לגבי התהליך, המחיר וזמני העבודה.</p>
+        <p>סשה עונה בוואטסאפ על שאלות לגבי התהליך והמחיר.</p>
         <p>היא מבררת מה בדיוק צריך ובאיזה שלב הפרויקט נמצא.</p>
         <p>כשיש עניין אמיתי, היא קובעת פגישת היכרות ביומן.</p>
         <p>בסוף השיחה היא מעבירה הכול לאלכס.</p>
       </div>
 
       <div class="sasha-dashboard">
-        <img src="/home/cases/sasha-dashboard.jpg" alt="צילום מסך — לוח הלידים שסשה מעדכנת" loading="lazy" />
-        <p>כל שיחה הופכת לליד בדשבורד, עם העסק, התקציר, הסטטוס ומי אחראי עליו.</p>
+        <h2 class="sasha-dashboard-heading">כל שיחה נוחתת בדשבורד אחד</h2>
+        <img src="/home/cases/sasha-dashboard.jpg" alt="צילום מסך של הדשבורד שסשה מעדכנת" loading="lazy" />
+        <p>כל שיחה הופכת לליד בדשבורד, עם העסק, תקציר השיחה, הסטטוס ומי אחראי עליו.</p>
         <p>אלכס לוקח ליד לטיפול שלו בשינוי אחד בשדה ״אחראי״.</p>
       </div>
 
@@ -83,7 +83,9 @@ const serviceLd = {
         <span>סשה פועלת על ה-<span style="direction:ltr;unicode-bidi:isolate;">WhatsApp Cloud API</span> הרשמי של מטא.</span>
       </p>
 
-      <div class="sasha-cta-col">
+      <div class="sasha-cta-block">
+        <h2 class="sasha-cta-heading">רוצים לנסות?</h2>
+        <p class="sasha-cta-line">אם תכתבו לה עכשיו, היא תענה לכם בדיוק כמו שהיא עונה ללקוחות שלי.</p>
         <a
           href={sashaWaLink()}
           target="_blank"
@@ -92,9 +94,23 @@ const serviceLd = {
           data-track="sasha-page-whatsapp"
         >
           <WhatsAppIcon class="h-[18px] w-[18px]" />
-          <span>לדבר עם סשה בוואטסאפ</span>
+          <span>לכתוב לסשה בוואטסאפ</span>
         </a>
-        <WhoAnswersNote />
+      </div>
+
+      <div class="sasha-cta-block">
+        <h2 class="sasha-cta-heading">רוצים עוזרת כזו גם לעסק שלכם?</h2>
+        <p class="sasha-cta-line">אני בונה אותן בעצמי, מהשיחה הראשונה בוואטסאפ ועד הדשבורד שמרכז את הלידים.</p>
+        <a
+          href={waLink(headerWaMessage)}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="ah-btn ah-btn-primary"
+          data-track="sasha-page-alex-whatsapp"
+        >
+          <WhatsAppIcon class="h-[18px] w-[18px]" />
+          <span>לדבר עם אלכס בוואטסאפ</span>
+        </a>
       </div>
     </div>
   </section>
@@ -137,6 +153,12 @@ const serviceLd = {
     gap: 14px;
     margin: 0 0 28px;
   }
+  .sasha-dashboard-heading {
+    margin: 0;
+    font-size: clamp(1.2rem, 2.2vw, 1.5rem);
+    font-weight: 800;
+    color: hsl(var(--foreground));
+  }
   .sasha-dashboard img {
     width: 100%;
     height: auto;
@@ -168,10 +190,27 @@ const serviceLd = {
     color: hsl(var(--primary-foreground));
     flex: none;
   }
-  .sasha-cta-col {
+  .sasha-cta-block {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 14px;
+    gap: 12px;
+    padding: 24px;
+    margin: 0 0 20px;
+    border-radius: 18px;
+    border: 1px solid hsl(var(--border));
+    background: hsl(var(--card) / 0.6);
+  }
+  .sasha-cta-heading {
+    margin: 0;
+    font-size: clamp(1.15rem, 2vw, 1.35rem);
+    font-weight: 800;
+    color: hsl(var(--foreground));
+  }
+  .sasha-cta-line {
+    margin: 0;
+    font-size: clamp(0.95rem, 1.5vw, 1.05rem);
+    line-height: 1.6;
+    color: hsl(var(--muted-foreground));
   }
 </style>
