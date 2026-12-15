@@ -51,6 +51,9 @@ export interface CaseStudy {
   quote?: CaseQuote;
   logo?: string;
   image?: string;
+  /** Hebrew alt text for `image`, describing what it actually shows. Falls back
+   * to the generic `צילום מסך — ${client}` (CaseStudies.astro) when omitted. */
+  alt?: string;
   /** Link to a full case-study page, if one exists. */
   href?: string;
   /**
@@ -121,6 +124,7 @@ export const caseStudies: CaseStudy[] = [
     stack: ["Meta WhatsApp Cloud API"],
     url: "handinhandai.com/sasha",
     href: "/sasha",
-    image: "/home/cases/sasha-dashboard.jpg",
+    image: "/home/cases/sasha-phones.jpg",
+    alt: "צילום מסך של שיחת וואטסאפ עם סשה",
   },
 ];

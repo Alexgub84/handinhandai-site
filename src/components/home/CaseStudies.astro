@@ -65,7 +65,7 @@ const initialValue = (v: string): string => {
               <div class="cs-vis">
                 <div class="cs-browser">
                   {c.image ? (
-                    <div class="cs-shot"><img src={c.image} alt={`צילום מסך — ${c.client}`} loading="lazy" /></div>
+                    <div class="cs-shot"><img src={c.image} alt={c.alt ?? `צילום מסך — ${c.client}`} loading="lazy" /></div>
                   ) : (
                     <>
                       <div class="cs-skel" aria-hidden="true">
