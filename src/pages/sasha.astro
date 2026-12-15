@@ -1,0 +1,208 @@
+---
+/* /sasha — public page for Sasha, Alex's own WhatsApp agent for Hand In
+   Hand AI: the fourth example card (src/data/case-studies.ts, track "02")
+   links here. Work order: .claude/work-orders/sasha-card-and-page.md,
+   issue #81. Shaped like the simpler plumbing.astro (PageHeader + body +
+   one closing CTA), not app-publishing.astro's data-driven `sections`
+   array — this page has no pricing table, FAQ or multi-chapter structure.
+   Ported from the approved Claude Design specimen at
+   local/design/sasha-page/index.html (gitignored — not the real code),
+   with the Meta-connection badge moved next to the headline and a Hebrew
+   wording pass under hebrew-voice/writing-voice (Alex, 15 Dec 2026 — see
+   docs/decisions/DECISIONS.md, "a page for Sasha, the agent, on the
+   site"). */
+import HomeDocumentShell from "@/components/home/HomeDocumentShell.astro";
+import PageHeader from "@/components/home/PageHeader.astro";
+import WhatsAppIcon from "@/components/home/WhatsAppIcon.astro";
+import LucideIcon from "@/components/home/LucideIcon.astro";
+import { sashaWaLink, waLink } from "@/data/site-contact";
+import { buildOrganizationSchema, resolveSite } from "@/data/organization-schema";
+
+const title = "סשה, הסוכנת שלי בוואטסאפ | HandInHandAI";
+const description =
+  "סשה עונה בוואטסאפ על שאלות לגבי התהליך והמחיר, מבררת מה צריך וקובעת פגישת היכרות, דרך חיבור רשמי ל-WhatsApp Cloud API של מטא.";
+const canonicalPath = "/sasha";
+const ogImagePath = "/og/default.jpg";
+const headerWaMessage = "היי, הגעתי מהעמוד על סשה.";
+
+const site = resolveSite(Astro.site);
+const organization = buildOrganizationSchema(site.toString());
+const serviceLd = {
+  "@context": "https://schema.org",
+  "@type": "Service",
+  name: "סשה — סוכנת AI בוואטסאפ",
+  description,
+  url: new URL(canonicalPath, site).href,
+  provider: { "@id": organization["@id"] },
+  areaServed: { "@type": "Country", name: "Israel" },
+  availableLanguage: "he",
+};
+---
+
+<HomeDocumentShell
+  title={title}
+  description={description}
+  canonicalPath={canonicalPath}
+  ogImagePath={ogImagePath}
+  jsonLd={serviceLd}
+>
+  <PageHeader waMessage={headerWaMessage} ctaLabel="בואו נדבר" />
+
+  <section dir="rtl" class="pg-section">
+    <div class="pg-wrap pg-wrap--reading">
+      <div class="sasha-head">
+        <h1 class="pg-h2">סשה, העוזרת האישית שלי בוואטסאפ</h1>
+        <span class="sasha-badge">
+          <span class="grid h-[18px] w-[18px] place-items-center rounded-full bg-primary text-primary-foreground">
+            <LucideIcon name="check" class="h-3 w-3" strokeWidth={3} />
+          </span>
+          <span>
+            חיבור רשמי ל-<span style="direction:ltr;unicode-bidi:isolate;">WhatsApp Cloud API</span> של מטא
+          </span>
+        </span>
+      </div>
+
+      <div class="sasha-body-lines">
+        <p>סשה עונה בוואטסאפ על שאלות לגבי התהליך והמחיר.</p>
+        <p>היא מבררת מה בדיוק צריך ובאיזה שלב הפרויקט נמצא.</p>
+        <p>כשיש עניין אמיתי, היא קובעת פגישת היכרות ביומן.</p>
+        <p>בסוף השיחה היא מעבירה הכול לאלכס.</p>
+      </div>
+
+      <div class="sasha-dashboard">
+        <h2 class="sasha-dashboard-heading">כל שיחה נוחתת בדשבורד אחד</h2>
+        <p>כל שיחה הופכת לליד בדשבורד, עם העסק, תקציר השיחה, הסטטוס ומי אחראי עליו.</p>
+        <p>אלכס לוקח ליד לטיפול שלו בשינוי אחד בשדה ״אחראי״.</p>
+      </div>
+
+      <p class="sasha-fact">
+        <span class="sasha-fact-badge">
+          <LucideIcon name="check" class="h-3 w-3" strokeWidth={3} />
+        </span>
+        <span>סשה פועלת על ה-<span style="direction:ltr;unicode-bidi:isolate;">WhatsApp Cloud API</span> הרשמי של מטא.</span>
+      </p>
+
+      <div class="sasha-cta-block">
+        <h2 class="sasha-cta-heading">רוצים לנסות?</h2>
+        <p class="sasha-cta-line">אם תכתבו לה עכשיו, היא תענה לכם בדיוק כמו שהיא עונה ללקוחות שלי.</p>
+        <a
+          href={sashaWaLink()}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="ah-btn ah-btn-primary"
+          data-track="sasha-page-whatsapp"
+        >
+          <WhatsAppIcon class="h-[18px] w-[18px]" />
+          <span>לכתוב לסשה בוואטסאפ</span>
+        </a>
+      </div>
+
+      <div class="sasha-cta-block">
+        <h2 class="sasha-cta-heading">רוצים עוזרת כזו גם לעסק שלכם?</h2>
+        <p class="sasha-cta-line">אני בונה אותן בעצמי, מהשיחה הראשונה בוואטסאפ ועד הדשבורד שמרכז את הלידים.</p>
+        <a
+          href={waLink(headerWaMessage)}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="ah-btn ah-btn-primary"
+          data-track="sasha-page-alex-whatsapp"
+        >
+          <WhatsAppIcon class="h-[18px] w-[18px]" />
+          <span>לדבר עם אלכס בוואטסאפ</span>
+        </a>
+      </div>
+    </div>
+  </section>
+</HomeDocumentShell>
+
+<style>
+  .sasha-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin: 0 0 20px;
+  }
+  .sasha-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid hsl(var(--primary) / 0.4);
+    background: hsl(var(--primary) / 0.08);
+    color: hsl(var(--primary-text));
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .sasha-body-lines {
+    display: grid;
+    gap: 14px;
+    margin: 0 0 28px;
+  }
+  .sasha-body-lines p {
+    margin: 0;
+    font-size: clamp(1rem, 1.6vw, 1.1rem);
+    line-height: 1.7;
+    color: hsl(var(--foreground));
+  }
+  .sasha-dashboard {
+    display: grid;
+    gap: 14px;
+    margin: 0 0 28px;
+  }
+  .sasha-dashboard-heading {
+    margin: 0;
+    font-size: clamp(1.2rem, 2.2vw, 1.5rem);
+    font-weight: 800;
+    color: hsl(var(--foreground));
+  }
+  .sasha-dashboard p {
+    margin: 0;
+    font-size: clamp(1rem, 1.6vw, 1.1rem);
+    line-height: 1.7;
+    color: hsl(var(--foreground));
+  }
+  .sasha-fact {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 32px;
+    font-size: 0.95rem;
+    color: hsl(var(--muted-foreground));
+  }
+  .sasha-fact-badge {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 999px;
+    background: hsl(var(--primary));
+    color: hsl(var(--primary-foreground));
+    flex: none;
+  }
+  .sasha-cta-block {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 24px;
+    margin: 0 0 20px;
+    border-radius: 18px;
+    border: 1px solid hsl(var(--border));
+    background: hsl(var(--card) / 0.6);
+  }
+  .sasha-cta-heading {
+    margin: 0;
+    font-size: clamp(1.15rem, 2vw, 1.35rem);
+    font-weight: 800;
+    color: hsl(var(--foreground));
+  }
+  .sasha-cta-line {
+    margin: 0;
+    font-size: clamp(0.95rem, 1.5vw, 1.05rem);
+    line-height: 1.6;
+    color: hsl(var(--muted-foreground));
+  }
+</style>

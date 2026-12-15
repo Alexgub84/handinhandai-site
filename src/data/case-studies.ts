@@ -51,6 +51,9 @@ export interface CaseStudy {
   quote?: CaseQuote;
   logo?: string;
   image?: string;
+  /** Hebrew alt text for `image`, describing what it actually shows. Falls back
+   * to the generic `צילום מסך — ${client}` (CaseStudies.astro) when omitted. */
+  alt?: string;
   /** Link to a full case-study page, if one exists. */
   href?: string;
   /**
@@ -108,5 +111,20 @@ export const caseStudies: CaseStudy[] = [
     url: "chillist-fe.pages.dev",
     stores: ["appstore", "googleplay"],
     image: "/home/cases/chillist-mobile.jpg",
+  },
+  {
+    track: "02",
+    client: "Sasha",
+    industry: "סוכנת AI בוואטסאפ",
+    title: "עונה על שאלות, קובעת פגישת היכרות ושומרת כל שיחה כליד בדשבורד",
+    challenge:
+      "מי שכותב בוואטסאפ עם שאלה על התהליך או המחיר מחכה עד שמישהו פנוי לענות, ואותן שאלות חוזרות על עצמן בכל שיחה.",
+    solution:
+      "סוכנת שיושבת בוואטסאפ, עונה על השאלות הנפוצות, מבררת מה האדם צריך וקובעת פגישת היכרות. בסוף השיחה היא מעבירה הכול לאלכס, ושומרת כל שיחה כליד בדשבורד שהוא עובד מולו.",
+    stack: ["Meta WhatsApp Cloud API"],
+    url: "handinhandai.com/sasha",
+    href: "/sasha",
+    image: "/home/cases/sasha-phones.jpg",
+    alt: "צילום מסך של שיחת וואטסאפ עם סשה",
   },
 ];
