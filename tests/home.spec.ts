@@ -173,20 +173,24 @@ test.describe("homepage v3 (/)", () => {
 
   // Issue #81: Sasha is now a named, public feature — the 29 Nov council
   // finding that kept the assistant persona off the homepage no longer
-  // applies (superseded, 15 Dec 2026). "סשה" is expected on the page now,
-  // pointing at her own /sasha page, alongside (never instead of) Alex's
-  // own WhatsApp CTA.
-  test("points to Sasha's page next to the homepage WhatsApp CTAs, Alex's own button staying first", async ({
+  // applies (superseded, 15 Dec 2026). A secondary button links straight to
+  // Sasha's own WhatsApp (manager ruling, 15 Dec 2026 — the earlier plain
+  // line to /sasha was "broken"), never instead of Alex's own WhatsApp CTA.
+  test("a secondary button links straight to Sasha's WhatsApp next to the homepage WhatsApp CTAs, Alex's own button staying first", async ({
     page,
   }) => {
     const heroGroup = page.locator("#top .ah-ai-note-group");
     await expect(heroGroup.locator(".ai-note")).toContainText("דברו ישירות עם אלכס");
-    await expect(heroGroup.locator(".sasha-note")).toHaveAttribute("href", "/sasha");
-    await expect(heroGroup.locator(".sasha-note")).toContainText("או דברו עם סשה");
+    const heroSashaHref = await heroGroup.locator(".sasha-note").getAttribute("href");
+    expect(heroSashaHref).toContain("wa.me/972545053620");
+    await expect(heroGroup.locator(".sasha-note")).toContainText("דברו עם העוזרת האישית שלי");
 
-    await expect(page.locator("#contact .ai-note--panel + .sasha-note")).toHaveAttribute("href", "/sasha");
-    await expect(page.locator("[data-ct-form] .ai-note + .sasha-note")).toHaveAttribute("href", "/sasha");
-    await expect(page.locator("[data-fw] .fw-tip")).toContainText("או דברו עם סשה");
+    const panelHref = await page.locator("#contact .ai-note--panel + .sasha-note").getAttribute("href");
+    expect(panelHref).toContain("wa.me/972545053620");
+    const formHref = await page.locator("[data-ct-form] .ai-note + .sasha-note").getAttribute("href");
+    expect(formHref).toContain("wa.me/972545053620");
+
+    await expect(page.locator("[data-fw] .fw-tip")).toContainText("העוזרת האישית שלי");
   });
 
   test("seven WhatsApp CTAs carry computed data-track labels pointing at the site number", async ({ page }) => {

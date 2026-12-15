@@ -87,6 +87,13 @@
   .ah-bench .ah-benefits { justify-content: center; gap: 6px; }
   .ah-bench .ah-benefits li { font-size: 12.5px; padding: 5px 11px 5px 9px; }
   .ah-bench .ah-benefit-ic { width: 15px; height: 15px; }
+  /* Issue #81: the Sasha secondary button (full ah-btn size) added enough
+     height on a short phone to push the benefit chips past the fold —
+     tightened here the same way the chips above are, not by shrinking the
+     button everywhere it's reused. */
+  .ah-ai-note-group { gap: 4px; }
+  .ah-ai-note-group .sasha-note { padding: 6px 14px; font-size: 13px; gap: 6px; }
+  .ah-ai-note-group .sasha-note svg { width: 15px; height: 15px; }
 }
 
 /* "an AI assistant answers first on WhatsApp" disclosure. */
@@ -141,36 +148,24 @@
 @media (min-width: 1024px) { .ah-ai-note { justify-content: flex-start; } }
 .ct-form-ai { margin-top: 10px; }
 
-/* Issue #81: SashaNote.astro, a second short line pointing at /sasha,
-   rendered right after WhoAnswersNote at every site that carries it — same
-   visual register as .ai-note (muted tone, primary-coloured, underlined
-   since it's a real link and not just disclosure text). */
-.sasha-note {
-  display: flex;
-  align-items: flex-start;
-  flex-wrap: wrap;
-  gap: 7px;
-  max-width: 100%;
-  text-wrap: pretty;
-  margin-top: 8px;
-  font-size: 13px;
-  font-weight: 700;
-  line-height: 1.45;
-  color: hsl(var(--primary-text));
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-.sasha-note > svg { width: 15px; height: 15px; flex: none; margin-top: 2px; color: hsl(var(--primary-text)); }
+/* Issue #81 (manager ruling, 15 Dec 2026): SashaNote.astro is now a
+   secondary button (.ah-btn.ah-btn-ghost, reused as-is) to Sasha's own
+   WhatsApp, rendered right after WhoAnswersNote at every site that carries
+   it. `.sasha-note` itself only adds the spacing a standalone render site
+   (Contact's panel/form) needs after WhoAnswersNote — the button look
+   comes entirely from the reused ah-btn classes. */
+.sasha-note { margin-top: 8px; }
 
-/* Hero (#top): WhoAnswersNote + SashaNote stacked as one group so both lines
-   share the same centred/start alignment instead of each carrying its own
-   margin. */
-.ah-ai-note-group { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
-.ah-ai-note-group .ai-note,
-.ah-ai-note-group .sasha-note { justify-content: center; text-align: center; margin-top: 0; }
+/* Hero (#top): WhoAnswersNote + SashaNote stacked as one group, centred on
+   mobile (an inline-flex button doesn't stretch to the column's width, so
+   centring is the group's own align-items, not the child's justify-content)
+   and start-aligned from desktop width, matching the hero's own buttons. */
+.ah-ai-note-group { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: 10px; }
+.ah-ai-note-group .ai-note { justify-content: center; text-align: center; margin-top: 0; }
+.ah-ai-note-group .sasha-note { margin-top: 0; }
 @media (min-width: 1024px) {
-  .ah-ai-note-group .ai-note,
-  .ah-ai-note-group .sasha-note { justify-content: flex-start; }
+  .ah-ai-note-group { align-items: flex-start; }
+  .ah-ai-note-group .ai-note { justify-content: flex-start; }
 }
 
 /* Small "AI answers" badge beside the WhatsApp heading in the contact card. */
