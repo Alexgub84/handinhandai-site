@@ -1,0 +1,22 @@
+---
+/* Second short line next to a WhatsApp CTA, pointing at Sasha's page
+   (work order sasha-card-and-page.md, issue #81, manager ruling 2):
+   "או דברו עם סשה", linked to /sasha. Renders immediately after
+   WhoAnswersNote.astro at every site that carries it — Alex's own
+   WhatsApp button always stays first; this line is additive only, never
+   a replacement for WhoAnswersNote. Mirrors that component's shape so
+   the wording lives in one place. */
+import LucideIcon from "./LucideIcon.astro";
+
+interface Props {
+  /** data-track label for this render site — every call site passes its own. */
+  track: string;
+  class?: string;
+}
+const { track, class: className } = Astro.props;
+---
+
+<a href="/sasha" class:list={["sasha-note", className]} data-track={track}>
+  <LucideIcon name="bot" class="ct-i" />
+  <span>או דברו עם סשה</span>
+</a>

@@ -33,6 +33,19 @@ mergedAt`.
 
 ---
 
+## 2026-12-15 — Sasha gets a fourth example card and her own /sasha page (#81)
+
+A fourth case-study card ("Sasha", track `02`) now renders in the homepage
+examples section, linking to a new public page, `/sasha`, that names what
+Sasha does and offers a WhatsApp button to her own number. Every existing
+talk-to-Alex WhatsApp CTA on the homepage (hero, contact card, contact
+form, floating button) carries one short added line pointing at `/sasha`
+("או דברו עם סשה") — Alex's own button stays first everywhere.
+
+**Numbers it should move:** a new landing page (`/sasha`) starts collecting
+from zero; the fourth homepage card and the four new pointer lines may move
+click-through on the existing WhatsApp CTAs and `#example` card engagement.
+
 ## 2026-12-08 — every skill download link moves to `v2.4.0`, carrying `test-strategy` 1.1.0 (no issue, ordered directly)
 
 Alex: *"update the skill to be complete and upload it to the site."*

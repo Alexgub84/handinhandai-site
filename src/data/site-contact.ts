@@ -20,6 +20,22 @@ export const waGreeting = "היי אלכס, הגעתי מהאתר";
 export const waLink = (text?: string): string =>
   `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent((text ?? "").trim() || waGreeting)}`;
 
+/**
+ * Sasha's WhatsApp number — the Meta-verified business line already on file
+ * for Meta Business Verification (same digits as `legal.businessPhoneTel`
+ * below). Supplied by Alex, 15 Dec 2026, issue #81, manager ruling 3 (read
+ * from the Meta API that day): "972545053620" (display +972 54-505-3620,
+ * verified name "Hand In Hand AI"). Swap here and nowhere else.
+ */
+export const SASHA_WHATSAPP_NUMBER = "972545053620";
+
+/** Default greeting prefilled when someone writes to Sasha from the site. */
+export const sashaWaGreeting = "היי סשה, הגעתי מהאתר של אלכס";
+
+/** Build a wa.me link to Sasha with optional custom prefilled text (falls back to the greeting). */
+export const sashaWaLink = (text?: string): string =>
+  `https://wa.me/${SASHA_WHATSAPP_NUMBER}?text=${encodeURIComponent((text ?? "").trim() || sashaWaGreeting)}`;
+
 /** Legal identity for Meta Business Verification — must match Business Manager + tax documents character-for-character. */
 export const legal = {
   brand: "handinhand (Hand In Hand AI)",

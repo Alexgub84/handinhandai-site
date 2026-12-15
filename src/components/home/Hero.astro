@@ -6,6 +6,7 @@ import { siteContact } from "@/data/site-contact";
 import { homeProfile } from "@/data/home-profile";
 import { hasPublishedArticles } from "@/data/articles";
 import WhoAnswersNote from "./WhoAnswersNote.astro";
+import SashaNote from "./SashaNote.astro";
 
 
 const wa = siteContact.whatsappCta;
@@ -128,7 +129,10 @@ const rotating = ["למציאות.", "למערכת.", "לפיצ'ר."];
         שיחת אבחון ראשונה — בלי התחייבות
       </div>
 
-      <WhoAnswersNote class="ah-ai-note" />
+      <div class="ah-ai-note-group">
+        <WhoAnswersNote class="ah-ai-note" />
+        <SashaNote track="hero-sasha-note" />
+      </div>
     </div>
 
     <div class="ah-visual relative aspect-[1/1.05] w-[min(100%,440px)] justify-self-center lg:w-[min(100%,560px)]">

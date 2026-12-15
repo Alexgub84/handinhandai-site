@@ -6,6 +6,7 @@ import WhatsAppIcon from "./WhatsAppIcon.astro";
 import type { IconName } from "./icons";
 import { siteContact } from "@/data/site-contact";
 import WhoAnswersNote from "./WhoAnswersNote.astro";
+import SashaNote from "./SashaNote.astro";
 
 const wa = siteContact.whatsappCta;
 const phone = siteContact.phoneDisplay;
@@ -37,6 +38,7 @@ const topics: { id: string; label: string; icon: IconName }[] = [
           <span class="ct-go" aria-hidden="true"><LucideIcon name="arrow-left" class="ct-i" /></span>
         </a>
         <WhoAnswersNote variant="panel" />
+        <SashaNote track="contact-sasha-note" />
         <div class="ct-method">
           <span class="ct-m-ic"><LucideIcon name="phone" /></span>
           <div><b><a class="ct-stretch" href={tel}>טלפון</a></b><span class="v">{phone}</span></div>
@@ -98,6 +100,7 @@ const topics: { id: string; label: string; icon: IconName }[] = [
               <button type="button" class="ct-alt" data-send-mail data-track="form-send-email">או שליחה במייל</button>
             </div>
             <WhoAnswersNote class="ct-form-ai" />
+            <SashaNote class="ct-form-ai" track="contact-form-sasha-note" />
             <span class="ct-fine">הפרטים נשלחים ישירות לאלכס ולא נשמרים באתר.</span>
           </div>
         </form>

@@ -109,4 +109,17 @@ export const caseStudies: CaseStudy[] = [
     stores: ["appstore", "googleplay"],
     image: "/home/cases/chillist-mobile.jpg",
   },
+  {
+    track: "02",
+    client: "Sasha",
+    industry: "סוכנת AI בוואטסאפ",
+    title: "סוכנת AI בוואטסאפ שעונה על שאלות, מבררת מה צריך וקובעת פגישה",
+    challenge:
+      "מי שכותב בוואטסאפ עם שאלה על התהליך או המחיר מחכה עד שמישהו פנוי לענות, ואותן שאלות בסיסיות חוזרות על עצמן בכל שיחה.",
+    solution:
+      "סוכנת שיושבת בוואטסאפ, עונה על השאלות הנפוצות, מבררת מה האדם צריך וקובעת פגישת היכרות. בסוף השיחה היא מעבירה הכול לאלכס.",
+    stack: ["Meta WhatsApp Cloud API"],
+    url: "handinhandai.com/sasha",
+    href: "/sasha",
+  },
 ];

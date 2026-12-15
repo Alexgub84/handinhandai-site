@@ -167,9 +167,26 @@ test.describe("homepage v3 (/)", () => {
     const body = await page.locator("body").innerText();
     expect(body).not.toContain("עוזר AI");
     expect(body).not.toContain("העוזר הדיגיטלי");
-    expect(body).not.toContain("סשה");
     expect(body).not.toContain("עונה אלכס בעצמו");
     expect(body).not.toContain("עוזר אוטומטי");
+  });
+
+  // Issue #81: Sasha is now a named, public feature — the 29 Nov council
+  // finding that kept the assistant persona off the homepage no longer
+  // applies (superseded, 15 Dec 2026). "סשה" is expected on the page now,
+  // pointing at her own /sasha page, alongside (never instead of) Alex's
+  // own WhatsApp CTA.
+  test("points to Sasha's page next to the homepage WhatsApp CTAs, Alex's own button staying first", async ({
+    page,
+  }) => {
+    const heroGroup = page.locator("#top .ah-ai-note-group");
+    await expect(heroGroup.locator(".ai-note")).toContainText("דברו ישירות עם אלכס");
+    await expect(heroGroup.locator(".sasha-note")).toHaveAttribute("href", "/sasha");
+    await expect(heroGroup.locator(".sasha-note")).toContainText("או דברו עם סשה");
+
+    await expect(page.locator("#contact .ai-note--panel + .sasha-note")).toHaveAttribute("href", "/sasha");
+    await expect(page.locator("[data-ct-form] .ai-note + .sasha-note")).toHaveAttribute("href", "/sasha");
+    await expect(page.locator("[data-fw] .fw-tip")).toContainText("או דברו עם סשה");
   });
 
   test("seven WhatsApp CTAs carry computed data-track labels pointing at the site number", async ({ page }) => {
@@ -311,5 +328,40 @@ test.describe("case studies on the homepage", () => {
   test("a card without results renders no metric row", async ({ page }) => {
     const withResults = caseStudies.filter((c) => c.results?.length).length;
     await expect(page.locator("#example .cs-results")).toHaveCount(withResults);
+  });
+
+  test("the fourth card is Sasha, track 02, linking to /sasha", async ({ page }) => {
+    const sasha = caseStudies.find((c) => c.client === "Sasha");
+    expect(sasha).toBeTruthy();
+    expect(sasha!.track).toBe("02");
+    expect(sasha!.href).toBe("/sasha");
+    expect(sasha!.results).toBeUndefined();
+    expect(sasha!.stores).toBeUndefined();
+
+    const card = page.locator("#example .cs-card", { hasText: "Sasha" });
+    await expect(card.locator(".cs-link")).toHaveAttribute("href", "/sasha");
+  });
+});
+
+test.describe("/sasha page", () => {
+  test("renders the Meta Cloud API fact and a WhatsApp link to Sasha's number", async ({ page }) => {
+    await page.goto("/sasha");
+    await expect(page.locator("main h1")).toBeVisible();
+    await expect(page.locator("body")).toContainText("Cloud API");
+
+    const button = page.locator('a[data-track="sasha-page-whatsapp"]');
+    const href = await button.getAttribute("href");
+    expect(href).toContain("wa.me/972545053620");
+
+    await expect(page.locator(".ai-note")).toContainText("דברו ישירות עם אלכס");
+  });
+});
+
+test.describe("Sasha's WhatsApp number", () => {
+  test("is set to the real number, not the placeholder", async () => {
+    const { SASHA_WHATSAPP_NUMBER } = await import("../src/data/site-contact");
+    expect(SASHA_WHATSAPP_NUMBER).not.toBe("REPLACE_WITH_SASHA_WHATSAPP_NUMBER");
+    expect(SASHA_WHATSAPP_NUMBER).toMatch(/^\d{10,15}$/);
+    expect(SASHA_WHATSAPP_NUMBER).toBe("972545053620");
   });
 });

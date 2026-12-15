@@ -141,6 +141,38 @@
 @media (min-width: 1024px) { .ah-ai-note { justify-content: flex-start; } }
 .ct-form-ai { margin-top: 10px; }
 
+/* Issue #81: SashaNote.astro, a second short line pointing at /sasha,
+   rendered right after WhoAnswersNote at every site that carries it — same
+   visual register as .ai-note (muted tone, primary-coloured, underlined
+   since it's a real link and not just disclosure text). */
+.sasha-note {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 7px;
+  max-width: 100%;
+  text-wrap: pretty;
+  margin-top: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: hsl(var(--primary-text));
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.sasha-note > svg { width: 15px; height: 15px; flex: none; margin-top: 2px; color: hsl(var(--primary-text)); }
+
+/* Hero (#top): WhoAnswersNote + SashaNote stacked as one group so both lines
+   share the same centred/start alignment instead of each carrying its own
+   margin. */
+.ah-ai-note-group { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.ah-ai-note-group .ai-note,
+.ah-ai-note-group .sasha-note { justify-content: center; text-align: center; margin-top: 0; }
+@media (min-width: 1024px) {
+  .ah-ai-note-group .ai-note,
+  .ah-ai-note-group .sasha-note { justify-content: flex-start; }
+}
+
 /* Small "AI answers" badge beside the WhatsApp heading in the contact card. */
 .ct-ai-badge {
   display: inline-flex;
