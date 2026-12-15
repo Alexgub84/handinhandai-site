@@ -70,6 +70,12 @@ const serviceLd = {
         <p>בסוף השיחה היא מעבירה הכול לאלכס.</p>
       </div>
 
+      <div class="sasha-dashboard">
+        <img src="/home/cases/sasha-dashboard.jpg" alt="צילום מסך — לוח הלידים שסשה מעדכנת" loading="lazy" />
+        <p>כל שיחה הופכת לליד בדשבורד, עם העסק, התקציר, הסטטוס ומי אחראי עליו.</p>
+        <p>אלכס לוקח ליד לטיפול שלו בשינוי אחד בשדה ״אחראי״.</p>
+      </div>
+
       <p class="sasha-fact">
         <span class="sasha-fact-badge">
           <LucideIcon name="check" class="h-3 w-3" strokeWidth={3} />
@@ -121,6 +127,24 @@ const serviceLd = {
     margin: 0 0 28px;
   }
   .sasha-body-lines p {
+    margin: 0;
+    font-size: clamp(1rem, 1.6vw, 1.1rem);
+    line-height: 1.7;
+    color: hsl(var(--foreground));
+  }
+  .sasha-dashboard {
+    display: grid;
+    gap: 14px;
+    margin: 0 0 28px;
+  }
+  .sasha-dashboard img {
+    width: 100%;
+    height: auto;
+    border-radius: 14px;
+    border: 1px solid hsl(var(--border));
+    box-shadow: 0 20px 45px -25px hsl(var(--shadow) / var(--shadow-a));
+  }
+  .sasha-dashboard p {
     margin: 0;
     font-size: clamp(1rem, 1.6vw, 1.1rem);
     line-height: 1.7;
