@@ -121,5 +121,6 @@ export const caseStudies: CaseStudy[] = [
     stack: ["Meta WhatsApp Cloud API"],
     url: "handinhandai.com/sasha",
     href: "/sasha",
+    image: "/home/cases/sasha-chat.jpg",
   },
 ];
