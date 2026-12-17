@@ -40,6 +40,26 @@ for the days after.
 
 ---
 
+## 2026-12-17 — the rented-GPU Hebrew model guide, in the replies on Alex's own post
+
+Article: `/articles/hebrew-model-on-rented-gpu`. Alex's own post on his personal
+profile (16 Dec, "every self-respecting company will have its own private AI";
+100,178 views, 80 likes, 69 comments the next day) carries no link. On
+2026-12-17 the three people who asked how he did it got a short Hebrew reply in
+his voice with the tagged link
+`?utm_source=facebook&utm_medium=comment&utm_campaign=hebrew-model-on-rented-gpu`.
+Twelve commenters he had already answered himself, fifteen were reactions, four
+argued cost or policy and were left to him. No group post yet.
+
+**To measure it:** sessions with `utm_campaign=hebrew-model-on-rented-gpu`, and
+sessions landing on `/articles/hebrew-model-on-rented-gpu` from 2026-12-17
+onward; then the hand-off card reach and the GitHub download count for the
+`self-hosted-llm-setup.zip` asset, both broken out per guide on `/stats`.
+
+Ledger: `~/.claude/fb-replies/hebrew-model-on-rented-gpu/`.
+
+---
+
 ## 2026-11-19 — the store-publishing skill
 
 Article: `/articles/publish-app-to-stores`. The post carries **no link**; it asks
