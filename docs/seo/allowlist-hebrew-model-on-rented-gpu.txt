@@ -1,0 +1,98 @@
+# ALLOWLIST for src/content/articles/hebrew-model-on-rented-gpu.md
+#
+# Deny by default (article-with-skill §7, scrub.md): every Latin proper
+# noun, host, URL, number, path, email and money word in the article must
+# appear below, or `scrub-check.sh --hebrew` fails. Nothing below names a
+# client, an account a client owns, a GPU rental provider, or a private
+# path. The GPU rental provider is deliberately never named anywhere in
+# this article, matching `local/onprem-guide/source-en.md`'s own framing
+# (per issue #275's order, a good sign for scrubbing).
+#
+# NOTE on the limit of this check: in --hebrew mode Hebrew words are not
+# checked at all, because a Hebrew proper noun cannot be told from a Hebrew
+# common noun mechanically. The elimination-test subagent is the control
+# for the Hebrew half, and its result is recorded in the PR.
+
+# --- Technical terms, model/tool/product names (Alex's own account of his
+# --- own infrastructure experiment — no client, no company other than the
+# --- named open-source model and tooling).
+DictaLM
+Thinking
+Apache
+FP8
+NVIDIA
+L40
+A100
+vLLM
+Docker
+MacBook
+Air
+swap
+Fixstars
+Ollama
+tokenizer
+hibernate
+stop
+SSH
+API
+Keychain
+cloud-init
+VPN
+mesh
+Tailscale
+reasoning-parser
+tool-call-parser
+curl
+HTTP
+proxy
+Whisper
+ivrit.ai
+
+# --- Money. $ triggers the money category; the hourly rates and total
+# --- spend are Alex's own numbers, explicitly kept per issue #275's order.
+$
+
+# --- Units/acronyms the scrub script treats as capitalised Latin names.
+GB
+GPU
+
+# --- Numbers. Model and card sizes, speeds, costs and test results, all
+# --- traced to local/onprem-guide/source-en.md. Each digit run of 2+ is
+# --- its own token (the script splits on punctuation, so "64,000" is "64"
+# --- and "000" separately, "$3.11" is "11" alone, etc).
+00
+10
+11
+12
+15
+16
+17
+18
+19
+21
+22
+24
+27
+28
+29
+30
+31
+33
+40
+44
+46
+47
+48
+53
+58
+60
+64
+73
+80
+93
+98
+000
+100
+120
+401
+2026

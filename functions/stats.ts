@@ -229,6 +229,18 @@ const GUIDES: readonly GuideEntry[] = [
       'what-the-rules-caught',
     ],
   },
+  {
+    path: '/articles/hebrew-model-on-rented-gpu',
+    title: 'Run a Hebrew model on a rented GPU',
+    // Issue #275. The fifth public skill, `self-hosted-llm-setup`, released
+    // in Alexgub84/claude-skills — the ZIP name this entry's `asset` must
+    // carry exactly, per `skillAssetUrl()` in src/data/skills.ts.
+    asset: 'self-hosted-llm-setup.zip',
+    clickLabels: ['github.com/Alexgub84/claude-skills', 'skill-handoff-download-self-hosted-llm-setup'],
+    // Keep identical to the article's own `parts` frontmatter, in the same
+    // order — see the comment on `what-makes-a-test-real` above for why.
+    parts: ['what-we-did', 'why-this-shape', 'the-steps', 'what-went-wrong', 'the-numbers'],
+  },
 ];
 
 // `SkillHandoff.astro` (155-2) carries `data-track-section="skill-handoff"`

@@ -51,8 +51,18 @@ export const SKILLS_REPO = "Alexgub84/claude-skills";
  * Previous: `v2.3.0`, tagged and released 2026-12-08 — the Meta skill's
  * "When the review stalls" section (issue #269). Before that `v2.2.0`,
  * 2026-12-07, which first added `test-strategy`.
+ *
+ * `v2.5.0` adds the fifth skill, `self-hosted-llm-setup` (issue #275),
+ * paired with the `hebrew-model-on-rented-gpu` guide. A new skill is a
+ * minor bump, ruled by the manager 2026-12-17. The other four skills
+ * republish unchanged under this tag, same as every prior bump.
+ *
+ * CONFIRMED LIVE, 2026-12-17. `Alexgub84/claude-skills` tagged `v2.5.0`
+ * and `self-hosted-llm-setup.zip` was checked with `curl -sIL` and answers
+ * HTTP 200. The `hebrew-model-on-rented-gpu` article ships `draft: false`
+ * in the same PR as this bump, per issue #275, Ruling 9.
  */
-const VERSION = "2.4.0";
+const VERSION = "2.5.0";
 
 export interface SkillEntry {
   /** Display name — also the skill's folder name in the public repo. */
@@ -81,6 +91,11 @@ export const SKILLS = {
     name: "test-strategy",
     description:
       "אותו שיקול שבמדריך הזה — אילו בדיקות צריך, באיזו שכבה, ומה בסוויטה שיש כבר לא מוכיח כלום — ארוז כקובץ אחד ש־Claude מבצע שלב אחרי שלב, בלי לשנות שורה בקוד.",
+  },
+  "self-hosted-llm-setup": {
+    name: "self-hosted-llm-setup",
+    description:
+      "אותו תהליך שבמדריך הזה — משכירת כרטיס GPU ועד בדיקת העשן, בדיקת האיכות וההרדמה בסוף — ארוז כקובץ אחד ש־Claude מבצע שלב אחרי שלב.",
   },
 } as const satisfies Record<string, SkillEntry>;
 
