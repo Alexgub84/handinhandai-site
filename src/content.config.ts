@@ -21,7 +21,7 @@ const articles = defineCollection({
     lastVerified: z.coerce.date().optional(),
     /** Internal URL of the service page this article points up to (e.g. `/#services`). */
     pillar: z.string(),
-    cluster: z.enum(['publishing', 'decision', 'whatsapp', 'construction']),
+    cluster: z.enum(['publishing', 'decision', 'whatsapp', 'construction', 'model-infra']),
     relatedArticles: z.array(z.string()),
     draft: z.boolean().default(false),
     /**

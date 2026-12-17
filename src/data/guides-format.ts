@@ -51,6 +51,7 @@ export const CLUSTER_HEADINGS: Record<string, string> = {
   publishing: 'פרסום אפליקציות',
   whatsapp: 'עוזרי AI בוואטסאפ',
   construction: 'פיקוח ובקרת איכות בבנייה',
+  'model-infra': 'תשתית AI פרטית',
 };
 
 /** Markdown noise stripped before the guides-list page's own "זמן עיון"

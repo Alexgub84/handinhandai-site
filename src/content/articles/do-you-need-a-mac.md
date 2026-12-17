@@ -6,7 +6,7 @@ publishedAt: 2026-11-25
 lastVerified: 2026-11-25
 pillar: "/#services"
 cluster: "publishing"
-relatedArticles: ["publish-app-to-stores", "web-app-to-store-shell"]
+relatedArticles: ["publish-app-to-stores", "web-app-to-store-shell", "hebrew-model-on-rented-gpu"]
 draft: false
 offerService: true
 skill: "store-publishing"

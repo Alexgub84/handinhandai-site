@@ -33,6 +33,29 @@ mergedAt`.
 
 ---
 
+## 2026-12-17 — new guide `/articles/hebrew-model-on-rented-gpu` goes live, carrying the fifth skill `self-hosted-llm-setup`; `VERSION` moves to `v2.5.0` (#275)
+
+Alex, 17 December 2026: "I need you to use this data and the skills we have
+to create an article that explains what we did ... just like we did for
+other articles." On the article's purpose: "it's not to advertise this ...
+it's just to describe what I did for people who are interested to learn
+how to set it up" — the page is a first-person account with no pitch.
+
+A new Hebrew guide publishes with `draft: false`: a first-hand account of
+running `DictaLM 3.0 24B` on a rented GPU with `vLLM`, in a new cluster,
+`model-infra`. `VERSION` in `src/data/skills.ts` goes 2.4.0 to 2.5.0, which
+moves the download button on all five skill-carrying guides and every row
+on `/install-skill` in one build — the same kind of change as the
+2026-12-08 entry below. `Alexgub84/claude-skills` tagged `v2.5.0` and
+`self-hosted-llm-setup.zip` was confirmed with `curl -sIL` returning HTTP
+200 before this PR flips the article live, per issue #275, Ruling 9.
+
+**Numbers it should move:** a new entry in `/stats`'s "Per guide" card for
+this path, with its own 5 declared parts; the GitHub download count for
+`self-hosted-llm-setup.zip` starts from zero on this guide and is shared
+with no other guide (the first skill with no sibling, same shape as
+`test-strategy`'s own entry).
+
 ## 2026-12-08 — every skill download link moves to `v2.4.0`, carrying `test-strategy` 1.1.0 (no issue, ordered directly)
 
 Alex: *"update the skill to be complete and upload it to the site."*

@@ -6,7 +6,7 @@ publishedAt: 2026-12-06
 lastVerified: 2026-12-07
 pillar: "/#services"
 cluster: "decision"
-relatedArticles: ["test-an-ai-built-app", "does-my-app-have-holes"]
+relatedArticles: ["test-an-ai-built-app", "does-my-app-have-holes", "hebrew-model-on-rented-gpu"]
 draft: false
 skill: "test-strategy"
 handoffAfter: "what-the-rules-caught"
