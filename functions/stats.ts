@@ -410,6 +410,7 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
 
   /** Escapes a static, hardcoded (never user-supplied) SQL string literal. */
   const sqlStr = (value: string): string => `'${value.replace(/'/g, "''")}'`;
+  const GUIDE_PATHS_SQL = GUIDES.map((guide) => sqlStr(guide.path)).join(', ');
 
   try {
     const [
@@ -544,39 +545,38 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
         previewParam,
       ),
       // Per-guide funnel (issue #149 / funnel half of #155). Each of the
-      // next three is one UNION ALL query across GUIDES, guaranteeing a row
-      // per guide (even a guide with zero matches) instead of GROUP BY
-      // silently omitting an absent path.
+      // next three is one grouped query over every guide path (GROUP BY
+      // path), not a UNION ALL term per guide: D1 rejects a compound SELECT
+      // past 5 terms (#282). A guide with no matches gets no row; the
+      // guarantee of a 0 comes from the JS default in guideCount below.
       rowsOf(
         db,
-        GUIDES.map(
-          (guide) => `SELECT ${sqlStr(guide.path)} AS path, COUNT(DISTINCT session) AS n
-             FROM events
-            WHERE type = 'view' AND path = ${sqlStr(guide.path)} AND day >= date('now', ?1) AND ${ENV_CLAUSE}`,
-        ).join(' UNION ALL '),
+        `SELECT path, COUNT(DISTINCT session) AS n
+           FROM events
+          WHERE type = 'view' AND path IN (${GUIDE_PATHS_SQL}) AND day >= date('now', ?1) AND ${ENV_CLAUSE}
+          GROUP BY path`,
         since,
         previewParam,
       ),
       rowsOf(
         db,
-        GUIDES.map(
-          (guide) => `SELECT ${sqlStr(guide.path)} AS path, COUNT(DISTINCT session) AS n
-             FROM events
-            WHERE type = 'section' AND section = ${sqlStr(HANDOFF_SECTION)} AND path = ${sqlStr(guide.path)}
-              AND day >= date('now', ?1) AND ${ENV_CLAUSE}`,
-        ).join(' UNION ALL '),
+        `SELECT path, COUNT(DISTINCT session) AS n
+           FROM events
+          WHERE type = 'section' AND section = ${sqlStr(HANDOFF_SECTION)} AND path IN (${GUIDE_PATHS_SQL})
+            AND day >= date('now', ?1) AND ${ENV_CLAUSE}
+          GROUP BY path`,
         since,
         previewParam,
       ),
       rowsOf(
         db,
-        GUIDES.map(
-          (guide) => `SELECT ${sqlStr(guide.path)} AS path, COUNT(DISTINCT session) AS n
-             FROM events
-            WHERE type = 'click' AND path = ${sqlStr(guide.path)}
-              AND label IN (${guide.clickLabels.map(sqlStr).join(', ')})
-              AND day >= date('now', ?1) AND ${ENV_CLAUSE}`,
-        ).join(' UNION ALL '),
+        `SELECT path, COUNT(DISTINCT session) AS n
+           FROM events
+          WHERE type = 'click' AND (${GUIDES.map(
+            (guide) => `(path = ${sqlStr(guide.path)} AND label IN (${guide.clickLabels.map(sqlStr).join(', ')}))`,
+          ).join(' OR ')})
+            AND day >= date('now', ?1) AND ${ENV_CLAUSE}
+          GROUP BY path`,
         since,
         previewParam,
       ),
@@ -589,7 +589,7 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
                 COUNT(DISTINCT session) AS sessions
            FROM events
           WHERE type = 'view' AND day >= date('now', ?1) AND ${ENV_CLAUSE}
-            AND path IN (${GUIDES.map((guide) => sqlStr(guide.path)).join(', ')})
+            AND path IN (${GUIDE_PATHS_SQL})
           GROUP BY path, source ORDER BY path, sessions DESC`,
         since,
         previewParam,
@@ -603,7 +603,7 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
       // (path, section), not a UNION ALL per (guide, part) pair — D1's
       // local emulator (and, per its docs, the hosted service) caps a
       // compound SELECT at a handful of terms, which the guide×part count
-      // here (12 today) already exceeds; this also naturally covers the
+      // here already exceeds; this also naturally covers the
       // fixed layout ids (answer, closing, related, skill-handoff) on the
       // same path, which the JS lookup below simply never reads for a
       // guide that didn't declare them as a body part. Median is computed
