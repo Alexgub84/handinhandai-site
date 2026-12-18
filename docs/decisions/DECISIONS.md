@@ -74,3 +74,12 @@ companion public skill are brought up to date from this repo's reports
 (every run through image run 3; test 4 added when it finishes), with result
 images; the page is shown to him on a preview before any merge or publish.
 Tracked in handinhandai-site issue #278.
+
+Then, minutes later, verbatim: "Change to my last request: I don't need to
+see the page first. We have a skill for updating this page, so use that
+skill to update it with the latest findings and images, review it once for
+spelling and structure, and then launch it."
+
+Reading: no preview to Alex before this update ships; the skill drafts the
+page, the hebrew-voice/writing-voice review pass runs once, then it is
+merged and live. Tracked in handinhandai-site issue #278.

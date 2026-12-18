@@ -61,8 +61,21 @@ export const SKILLS_REPO = "Alexgub84/claude-skills";
  * and `self-hosted-llm-setup.zip` was checked with `curl -sIL` and answers
  * HTTP 200. The `hebrew-model-on-rented-gpu` article ships `draft: false`
  * in the same PR as this bump, per issue #275, Ruling 9.
+ *
+ * `v2.6.0` republishes `self-hosted-llm-setup` at `1.1.0`: five lessons
+ * folded in from the 16-18 Dec onprem-ai runs (a context ceiling is a hard
+ * wall, hibernation not persisting a second workload's install, a bulk
+ * dependency install silently un-pinning a package, a mesh VPN node
+ * staying offline past a reasonable wait, and a tool-call parser returning
+ * null `content` on an ordinary question), paired with the same update to
+ * the `hebrew-model-on-rented-gpu` article (issue #278). The other four
+ * skills republish unchanged under this tag.
+ *
+ * CONFIRMED LIVE, 2026-12-18. `Alexgub84/claude-skills` tagged `v2.6.0`
+ * and `self-hosted-llm-setup.zip` was checked with `curl -sIL` and answers
+ * HTTP 200.
  */
-const VERSION = "2.5.0";
+const VERSION = "2.6.0";
 
 export interface SkillEntry {
   /** Display name — also the skill's folder name in the public repo. */
