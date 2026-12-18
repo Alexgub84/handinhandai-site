@@ -104,6 +104,12 @@ comparison (16 Dec, Mac, $0, no GPU) gets its own dated section rather than
 a mention inside another run's section — ten sections in all, in date
 order. The $6.70 figure the page carried before this PR was wrong.
 
+## 2026-12-18, fix /stats and review the GPU guide
+
+Alex: "Yes, fix this and review what people read on the GPU guide page and if they click skill download because maybe we need to improve this page."
+
+Issue #282: the /stats dashboard returned 500 because the per-guide funnel built one UNION ALL term per guide and D1 rejects a compound SELECT past 5 terms (10 guides). Ruled: three grouped `path IN (...)` queries, one per metric; a guide with no events shows 0 from the JS default in `guideCount`. The GPU guide review is a separate order.
+
 ## 2026-12-18
 
 Four more test sessions (office mailbox, questions about one company's
