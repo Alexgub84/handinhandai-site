@@ -109,3 +109,17 @@ order. The $6.70 figure the page carried before this PR was wrong.
 Alex: "Yes, fix this and review what people read on the GPU guide page and if they click skill download because maybe we need to improve this page."
 
 Issue #282: the /stats dashboard returned 500 because the per-guide funnel built one UNION ALL term per guide and D1 rejects a compound SELECT past 5 terms (10 guides). Ruled: three grouped `path IN (...)` queries, one per metric; a guide with no events shows 0 from the JS default in `guideCount`. The GPU guide review is a separate order.
+
+## 2026-12-18
+
+Four more test sessions (office mailbox, questions about one company's
+documents, email run 1, email run 2) are appended to the rented-GPU guide
+(issue #285).
+
+Alex, 18 Dec 2026, in the onprem-ai session, verbatim: "Tramsfer all data to
+hand in hand ai site process". In this session, pointing at the issue:
+"285 issue".
+
+Alex, 18 Dec 2026, asked whether to run a blind test on the GPU guide or
+rewrite it now: "One" (the blind test first; the winner rewrites the whole
+guide; issue #284).
