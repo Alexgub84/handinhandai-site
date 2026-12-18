@@ -40,6 +40,11 @@ fourteen run sections, appended in date order, with two new sample images
 (one wrong agreement, one correct). The top summary, the headline cost (about
 11 USD) and the description move with them. No CSS or component change.
 
+One existing section also changes: the PDF-test section (18 Dec) stated the
+cause of four failed answers as a server decoding setting, "not yet handled";
+it now states the corrected cause, the allowed answer length, with the four
+answers fixed once the limit was raised. Only that sentence changed.
+
 **Numbers it should move:** four new part ids, so per-part reach on this
 guide has four new rows from this date; reach on the last of them shows how
 far returning readers scroll.
