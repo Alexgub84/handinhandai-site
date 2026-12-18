@@ -134,3 +134,7 @@ legal identity block (`/about`, `/privacy-sasha`, the legal footer) keeps the
 old business number on purpose, for Meta Business Verification. The old
 business line keeps running, now with a note from Sasha pointing people to the
 new personal number.
+
+- 2026-12-10: Meta verification skill post (comment-or-DM, no link, picture) submitted to קלוד קוד ישראל - וייב קודינג (27.6k), pending admin approval. Campaign ledger ~/.claude/fb-group-posts/meta-skill-2026-12/.
+- 2026-12-10: same post live in פיתוח אפליקציות (7.3k), no approval needed. Alex overrode the one-group-a-day pacing after being told.
+- 2026-12-11: same post in מפרגנים כחול-לבן (11.6k, live), Claude Code IL (13.9k, pending admins), קלוד ישראל (29.8k, pending admins). בינה להשכיר allows promotion only in its Wednesday thread, not posted. Alex overrode pacing again ("post it in more groups").

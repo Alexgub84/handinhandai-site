@@ -56,30 +56,50 @@ the approval for the one issue that tracks it.
 Alex, 17 Dec 2026, on the purpose of the guide: "one of the goals of the article is to explain to people how I did it. It's not to advertise this. So this one, it's not so people will look for me to ask me to set it up for them. It's just to describe what I did for people who are interested to learn how to set it up." Ruling: the page is a first-person account that teaches; no pitch, no "we build this for businesses" closing (the last paragraph of his source text is dropped), the only invitation is the template's quiet standing line. The brief's search angle stays; the page's job is comprehension, not leads.
 Alex, 17 Dec 2026, on the Hebrew guide draft: "review this with other agent for hebrew and structure." Ruling: before the article PR is shown to him, an independent reviewer that has not seen the writing session reads the Hebrew against the hebrew-voice and writing-voice kill-lists and the structure against the hebrew-article template and the article-with-skill rules (teaching, no pitch, parts, hinge, diagram, related guides). Findings go back to the writer; Alex sees the page after that pass.
 Alex, 17 Dec 2026, on the contact buttons on the teaching guide: "publish". Ruling: the rented-GPU guide ships on the standard guide page with the site's contact buttons, like the other guides; a quieter teaching layout stays a separate Claude Design job for a later day, not opened without his word.
+Alex, 17 Dec 2026, with the link https://www.facebook.com/share/p/1ABEej5jmK/ : "Review this post, check comments for people who ask how I did it, write some you can read here, and publish it with the link." Reading: his Facebook post about the rented-GPU model; find the commenters who asked how he did it; draft replies in his voice that he can read in the terminal; post them as comments with the guide's link https://handinhandai.com/articles/hebrew-model-on-rented-gpu/.
+Alex, 17 Dec 2026, after three Hebrew reply drafts were pasted inside an English terminal message: "update rules: i can't read hebrew and english combination in one sentcance, you need to create it on page and do it rtl." Ruling, binding everywhere: any Hebrew text he is asked to read or approve (a reply draft, a post, copy, a message) goes on a local HTML page, right-to-left, in its own block, never inline inside an English sentence or message; the terminal message says what the page holds and ends with its link.
+Alex, 17 Dec 2026: "peope who asked how we need to publish an article". Reading: the replies go only to the commenters who asked how he did it, and each reply carries the guide's link.
+Alex, 17 Dec 2026, on the three Hebrew replies page: "good replay". Ruling: post the three replies as written (with any edit he saved on the page).
+Alex, 17 Dec 2026, after the three replies went up: "We need to continue to answer the post as we comment to answer different comments." Reading: the post stays open as a campaign; new comments are re-read on a schedule (the fb-post-replies 30-minute re-check, through the extension in Brave), new askers get a reply with the guide's link, and the other kinds of comments get drafts he reads on the RTL page before anything goes out.
+Alex, 17 Dec 2026, after a half-hourly re-read was scheduled: "No, I didn't ask you to set up a reread every half hour. I asked you to report a node cron job. I asked you to comment now for relevant questions about how I did this." Ruling: the schedule is cancelled; no recurring re-read without his word. The job is one pass, now: read the comments, answer the ones asking how he did it, with the guide's link. The earlier reading of "continue to answer the post" as a standing campaign is withdrawn.
 
-## 2026-12-18: update the site page and its skill with the latest findings
+## 2026-12-18: the rented-GPU guide becomes a living page of the local-model tests, with a skill that fixes its structure
 
-Alex, verbatim: "Please update the page on my site (handinhandai-site) that
-describes the open-source model experiment, and the skill that goes with it,
-with the latest findings, including images. The purpose of the page is to
-share an up-to-date status of what I tested, how I did it, and what I found.
-Review what information is relevant to show and how best to show it, and
-include the performance results (for example from the GPU test run: speed in
-Hebrew, concurrent users, cost per hour, accuracy against the cloud model)
-and the image generation tests. Show me the updated page before anything is
-published or pushed live."
-
-Reading: the article hebrew-model-on-rented-gpu on handinhandai.com and its
-companion public skill are brought up to date from this repo's reports
-(every run through image run 3; test 4 added when it finishes), with result
-images; the page is shown to him on a preview before any merge or publish.
-Tracked in handinhandai-site issue #278.
-
-Then, minutes later, verbatim: "Change to my last request: I don't need to
-see the page first. We have a skill for updating this page, so use that
-skill to update it with the latest findings and images, review it once for
-spelling and structure, and then launch it."
-
-Reading: no preview to Alex before this update ships; the skill drafts the
-page, the hebrew-voice/writing-voice review pass runs once, then it is
-merged and live. Tracked in handinhandai-site issue #278.
+Alex, 18 Dec 2026, said in the onprem-ai session and passed to this one on
+his word ("you need to pass to another process that working on my site, and
+not to waste your job, just to pass information"): "we have a skill how to
+write an article. Maybe we need to update to create another specific skill
+for writing article about local model tests with updates maybe, and update
+the skill. But we need to do this all the structure this way that it will be
+easy to read, and not only easy but informational for people. So then I do
+this, I publish it, and people can read like updates, new tests, maybe like
+it should be some description, skill, and then kind of specific sections
+that broke down sessions for each attempt. There is a UX solution here that
+we need to do, so people can follow up, and it will be the same page, and
+it's easy to follow up on the tests."
+Reading: /articles/hebrew-model-on-rented-gpu stays one page and becomes the
+running record of the local-model tests: a description of the experiment,
+the companion skill, then one self-contained section per test session in
+date order (what was tested, how, what came out, cost and time), with a way
+for a returning reader to find what is new on the same page. A specific
+skill fixes that structure so each new run is added the same way. His two
+criteria: easy to read, informative. His instruction is the approval for the
+one issue that tracks it.
+Ruling (manager): a new skill, `model-test-log-article`, carries the
+structure and the per-run section template; `hebrew-article` and
+`article-with-skill` get one pointer line each to it. Round 1 builds the
+structure with the article template's existing elements only (sections,
+parts, lastVerified, lists); any new visual element (a "latest" badge, a
+summary card) is a Claude Design specimen first, not CSS by hand. Rulings
+from 17 Dec still bind: no internal file paths or test ids on the page, no
+portrait edits, link-preview check on the live URL after deploy; the page
+description is cut to under 155 characters in the same work. Future runs
+arrive from the onprem-ai session as one filled section template per run.
+Amendment, same day, after the onprem-ai session corrected the facts: the
+headline total on the page is the billing-console figure (about $8: $7.95
+console plus about $0.33 of separately-billed cloud judge calls on the
+first run), not a sum of per-attempt estimates; each of the nine machine
+attempts keeps its own active-minutes estimate; the ivrit.ai Whisper
+comparison (16 Dec, Mac, $0, no GPU) gets its own dated section rather than
+a mention inside another run's section — ten sections in all, in date
+order. The $6.70 figure the page carried before this PR was wrong.

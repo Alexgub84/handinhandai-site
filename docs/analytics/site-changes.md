@@ -33,6 +33,24 @@ mergedAt`.
 
 ---
 
+## 2026-12-18 — the rented-GPU guide becomes a living test log: ten dated run sections, a summary at the top, the cost total corrected (#280)
+
+**What changed:** `/articles/hebrew-model-on-rented-gpu` is restructured as a
+page a reader can come back to: an always-current summary first (what was
+tested so far, the latest run, the total), the setup description and the
+skill hand-off as before, then one H2 per test session in date order, nine
+on the rented card and one Whisper comparison on the Mac. The headline cost
+moves from the page's earlier "about 6.70 USD" (a per-run estimate) to the
+billing console's figure, about 8 USD including hibernated hours, with each
+run's estimate kept beside it. The page description is shortened to 139
+bytes for link previews. No CSS or component change.
+
+**Numbers it should move:** per-part reach on this guide (new part ids, one
+per run, replace the earlier part set, so per-part rows restart at this
+date); dwell on the page should rise if returning readers use it as a log.
+
+---
+
 ## 2026-12-17 — new guide `/articles/hebrew-model-on-rented-gpu` goes live, carrying the fifth skill `self-hosted-llm-setup`; `VERSION` moves to `v2.5.0` (#275)
 
 Alex, 17 December 2026: "I need you to use this data and the skills we have
