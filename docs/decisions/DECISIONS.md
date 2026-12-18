@@ -103,3 +103,17 @@ attempts keeps its own active-minutes estimate; the ivrit.ai Whisper
 comparison (16 Dec, Mac, $0, no GPU) gets its own dated section rather than
 a mention inside another run's section — ten sections in all, in date
 order. The $6.70 figure the page carried before this PR was wrong.
+
+## 2026-12-18
+
+Four more test sessions (office mailbox, questions about one company's
+documents, email run 1, email run 2) are appended to the rented-GPU guide
+(issue #285).
+
+Alex, 18 Dec 2026, in the onprem-ai session, verbatim: "Tramsfer all data to
+hand in hand ai site process". In this session, pointing at the issue:
+"285 issue".
+
+Alex, 18 Dec 2026, asked whether to run a blind test on the GPU guide or
+rewrite it now: "One" (the blind test first; the winner rewrites the whole
+guide; issue #284).

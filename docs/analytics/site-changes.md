@@ -33,6 +33,19 @@ mergedAt`.
 
 ---
 
+## 2026-12-18 — the rented-GPU guide gains four dated test sections: office mailbox, company documents, and two email attempts (#285)
+
+**What changed:** `/articles/hebrew-model-on-rented-gpu` grows from ten to
+fourteen run sections, appended in date order, with two new sample images
+(one wrong agreement, one correct). The top summary, the headline cost (about
+11 USD) and the description move with them. No CSS or component change.
+
+**Numbers it should move:** four new part ids, so per-part reach on this
+guide has four new rows from this date; reach on the last of them shows how
+far returning readers scroll.
+
+---
+
 ## 2026-12-18 — the rented-GPU guide becomes a living test log: ten dated run sections, a summary at the top, the cost total corrected (#280)
 
 **What changed:** `/articles/hebrew-model-on-rented-gpu` is restructured as a
