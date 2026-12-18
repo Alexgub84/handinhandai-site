@@ -56,3 +56,21 @@ the approval for the one issue that tracks it.
 Alex, 17 Dec 2026, on the purpose of the guide: "one of the goals of the article is to explain to people how I did it. It's not to advertise this. So this one, it's not so people will look for me to ask me to set it up for them. It's just to describe what I did for people who are interested to learn how to set it up." Ruling: the page is a first-person account that teaches; no pitch, no "we build this for businesses" closing (the last paragraph of his source text is dropped), the only invitation is the template's quiet standing line. The brief's search angle stays; the page's job is comprehension, not leads.
 Alex, 17 Dec 2026, on the Hebrew guide draft: "review this with other agent for hebrew and structure." Ruling: before the article PR is shown to him, an independent reviewer that has not seen the writing session reads the Hebrew against the hebrew-voice and writing-voice kill-lists and the structure against the hebrew-article template and the article-with-skill rules (teaching, no pitch, parts, hinge, diagram, related guides). Findings go back to the writer; Alex sees the page after that pass.
 Alex, 17 Dec 2026, on the contact buttons on the teaching guide: "publish". Ruling: the rented-GPU guide ships on the standard guide page with the site's contact buttons, like the other guides; a quieter teaching layout stays a separate Claude Design job for a later day, not opened without his word.
+
+## 2026-12-18: update the site page and its skill with the latest findings
+
+Alex, verbatim: "Please update the page on my site (handinhandai-site) that
+describes the open-source model experiment, and the skill that goes with it,
+with the latest findings, including images. The purpose of the page is to
+share an up-to-date status of what I tested, how I did it, and what I found.
+Review what information is relevant to show and how best to show it, and
+include the performance results (for example from the GPU test run: speed in
+Hebrew, concurrent users, cost per hour, accuracy against the cloud model)
+and the image generation tests. Show me the updated page before anything is
+published or pushed live."
+
+Reading: the article hebrew-model-on-rented-gpu on handinhandai.com and its
+companion public skill are brought up to date from this repo's reports
+(every run through image run 3; test 4 added when it finishes), with result
+images; the page is shown to him on a preview before any merge or publish.
+Tracked in handinhandai-site issue #278.
