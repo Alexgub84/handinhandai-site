@@ -119,3 +119,44 @@ Storage of orders and course access needs a store (Cloudflare D1 or KV); not dec
 - Fee at live volumes: PayPlus and Cardcom prices are quotes and may be lower than PayMe's 1.2% + 1 NIS.
 - If Alex already keeps books in Morning or Sumit, their built-in payment plus document flow may beat a gateway plus separate invoice service.
 - International buyers matter more than expected: a MoR (Polar, Dodo, Paddle if it accepts courses) removes VAT abroad, at about 5% plus fee, but gives no Israeli tax invoice per sale.
+
+## Second pass, 21 Dec: Facebook groups
+
+Method: Alex's Brave, own tab, read-only (group search, open post, read comments; nothing posted, reacted or joined). 16 groups he is a member of were searched; about 70 threads opened with their comments. Queries used: סליקה, חברת סליקה, סליקה לקורס, דף תשלום, משולם, Grow, PayPlus / פיי פלוס, קארדקום, PayMe, פיימי / פיי מי, סאמיט, טרנזילה, Upay, החזר כספי, API סליקה, paid.co.il, הקפאת חשבון סליקה. Names are paraphrased, no people. Counts are statements (comments), not threads; bare list mentions ("try X") count as weak positives. Only 2025-2026 counted unless marked old. Facebook search shows only a few threads per query, so these are lower bounds, not a census.
+
+### Groups covered and yield
+- Developers: Vibe Coding - Israel (the rich one, about 35 threads), מפתחי WEB ישראל (2 old threads, 2019-2020, nothing usable), Claude Code IL (1 thread), קודרס קלאן / Claude Code (no payment threads), קלוד קוד הרשמית (none), Claude Anthropic AI (none), סביבת פיתוח (old, 2021-2022).
+- Small business / e-commerce: וורדפרס Woocommerce ווקומרס (about 20 threads, many 2025), עצמאים בישראל (nothing), הבית לעסקים קטנים (nothing), מורנינג של עצמאות (2 threads, 2020 and 2022 only), יזמים מתפרנסים ומספרים (nothing relevant), קהילת העצמאים (nothing), עשה זאת בעצמך בדיגיטלי (nothing).
+- Course creators / coaches: מאמנים אישיים, יועצים, מנחי סדנאות (4 threads, no provider named), AI Creators Israel (nothing on clearing). The first pass's "I am Shulman" group was not found by name in his group list, so it was not repeated.
+- Honest limit: there is no group in his list dedicated to course creators that discusses clearing. Course-specific evidence is thin: one Dec 2022 Morning-group thread (a first-time course seller; the best-supported answer was Meshulam/Grow, "least bad", old) and the Nov 2026 Vibe Coding thread already in the first pass.
+
+### Mentions per provider (2025-2026)
+| Provider | Positive | Negative | Main reasons |
+|---|---|---|---|
+| PayPlus | about 12 | 1 | Positive: works well for subscriptions and standing orders, invoices and API in one, help during integration, docs readable by Claude Code, "worth the monthly retainer", about 0.6% with the right acquirer, Isracard plus PayPlus judged best for e-commerce. Negative (Oct 2025): slow to answer. Retainer exists. |
+| Grow / Meshulam | about 7 (mostly WooCommerce owners) | about 8 (mostly developers) | Positive: no monthly fee ("no clearing, no payment"), service until 22:00, all-in-one. Negative: the API costs about 500 NIS plus VAT a month (said five separate times, Mar and Jun 2026; one person got it cut to about 100), called "the worst" and "very bad" (May 2026), checkout hanging, Bit conversion not tracked, plugin conflicts. |
+| Tranzila | 5 | 3 | Positive: easy to wire to Claude Code, good support, free API and test terminal (Jun 2026). Negative: asker explicitly excludes it, callback fields missing and orders stuck at "pending" (Jan 2025, two people), seen as older, weaker for international. |
+| Sumit (with Upay) | 5 | 3 | Positive: cheapest (about 1.1%), direct WooCommerce plugin, Upay clearing. Negative: more expensive long term, fee per sub-merchant, one ironic "few enjoy Sumit". |
+| Cardcom | 2 | 0 | Positive: best prices found, full API with iframe, phone support that answers, "easy" (Mar and May 2026). Old UI. Cannot do sub-merchants. |
+| Hyp (YaadPay) | 0 | 1 | "Really bad" (Oct 2026). |
+| PayMe / Paid | 1 (bare name in a list, Jun 2026) | 1 | Negative (May 2026, from a user of several years): "the least convenient and least accessible, especially for AI tools". No freeze, KYC, support-quality, payout or refund report in any group, in either direction. Older: a 2020 reply and a 2022 user note that Isracard-branded terminals are in fact run by PayMe, with no CVV exemption. |
+| iCount | 1 | 0 | 45-day free trial for development; two vendor posts ignored. |
+| Stripe / Lemon Squeezy | n/a | n/a | Stripe unavailable to an Israeli business (Atlas LLC workaround). One builder was approved on Lemon Squeezy in Mar 2026 (before the closure noted in the first pass). |
+
+Vendor staff posting in threads (Tranzila, PayPlus, Cardcom, iCount, Freemius, Lynxbe) were not counted.
+
+### What changes versus the first pass
+- The first pass called PayMe the best. The groups do not support that. PayMe is almost never named (2 mentions in two years across 16 groups), and the one real review is negative on ease of use. Absence is not evidence of a problem: no freeze or KYC horror story exists, but also no praise of its refunds or declines.
+- PayPlus is the clear community favourite among builders (about 12 to 1), with the specific reason that matches Alex's criterion: documentation an AI coding agent can read, plus integration help. Its one negative is response time.
+- Grow splits by audience: fine for shop owners, avoided by developers because of the API fee. Matches the first pass.
+- Tranzila: mixed; one source says a free test terminal exists, still needs checking (below).
+- Net: the recommendation does not stand as "PayMe is the best". Revised: PayPlus is the better-supported production choice; PayMe is the choice only if "can start building today with no human" outweighs the thin track record. The deciding fact is Alex's willingness to make one request to PayPlus for a staging account.
+
+### Task B: test environment without Alex (checked 21 Dec, no account created, no personal data entered)
+- PayMe: the public docs quickstart carries a demo seller key. `POST https://sandbox.payme.io/api/generate-sale` with that demo key returned HTTP 200 and a real sandbox `sale_url` and `payme_sale_id` today. So a developer can build against the sandbox right now with no signup (shared demo account, other people's sales may be visible, not for any real work). Own sandbox keys: docs say register at paid.co.il, then "Switch to test account" in the dashboard; registration step 1 asks only email, phone, country, business type, field and a supplier number, with terms. Whether later KYC steps (ID, business documents) come before the dashboard could not be seen without entering data. Docs also say a test account cannot be converted to live.
+- PayPlus: staging API host answers (`restapidev.payplus.co.il`, HTTP 422 "MISSING API_KEY" without keys). No public credentials; keys need a contact with PayPlus.
+- Cardcom: public terminal 1000 and API user `cardtest26` rejected again, HTTP 401, code 605 "user blocked". Needs support.
+- Tranzila: no public test credentials found in docs.tranzila.com; test terminal by request (WhatsApp). One Jun 2026 community comment says it gives an API and a test terminal free; not verified.
+- Sumit: Swagger published (HTTP 200); an API call without credentials answers "missing CompanyID/APIKey". Credentials need an account; none public.
+- Grow: sandbox host answers (HTTP 200 with error 701 "userId invalid"). userId and pageCode come from support.
+- Upay: no developer docs or test credentials found publicly; used through Sumit.
