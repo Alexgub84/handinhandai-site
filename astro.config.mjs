@@ -115,6 +115,8 @@ export default defineConfig({
     sitemap({
       filter: (page) =>
         !page.includes('/app-publishing') &&
+        // /workshops is unlisted and noindex until Alex approves the preview (#288).
+        !page.includes('/workshops') &&
         !isDraftArticlePage(page) &&
         !(articlesIndexNoindexed && isArticlesIndexPage(page)),
     }),

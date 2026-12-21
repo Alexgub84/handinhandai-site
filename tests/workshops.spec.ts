@@ -73,3 +73,69 @@ test.describe("workshops view model", () => {
     expect(c?.timeText).toBe("18:00 עד 21:00");
   });
 });
+
+test.describe("/workshops page", () => {
+  test("page is noindex", async ({ page }) => {
+    await page.goto("/workshops");
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+  });
+
+  test("no bracket character renders anywhere in main", async ({ page }) => {
+    await page.goto("/workshops");
+    const main = (await page.locator("main").first().innerText()) + (await page.locator(".ws-page").innerText());
+    expect(main).not.toMatch(/[\[\]]/);
+  });
+
+  test("advanced card has no button and says it is not open", async ({ page }) => {
+    await page.goto("/workshops");
+    const card = page.locator('[data-ws-card="advanced"]');
+    await expect(card).toContainText("עוד לא נפתח להרשמה");
+    await expect(card.locator("button, a")).toHaveCount(0);
+  });
+
+  test("viewport meta has no user-scalable or maximum-scale", async ({ page }) => {
+    await page.goto("/workshops");
+    const content = (await page.locator('meta[name="viewport"]').getAttribute("content")) ?? "";
+    expect(content).not.toMatch(/user-scalable|maximum-scale/);
+  });
+
+  test("inputs are at least 16px at 390px width", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/workshops");
+    await page.locator("[data-ws-pick]").first().click();
+    const sizes = await page.locator(".ws-page input, .ws-page select, .ws-page textarea").evaluateAll((els) =>
+      els.map((e) => parseFloat(getComputedStyle(e).fontSize)),
+    );
+    expect(sizes.length).toBeGreaterThan(0);
+    for (const s of sizes) expect(s).toBeGreaterThanOrEqual(16);
+  });
+
+  test("interactive elements have touch-action manipulation", async ({ page }) => {
+    await page.goto("/workshops");
+    const bad = await page
+      .locator(".ws-page a, .ws-page button, .ws-page input, .ws-page select, .ws-page summary")
+      .evaluateAll((els) => els.filter((e) => getComputedStyle(e).touchAction !== "manipulation").length);
+    expect(bad).toBe(0);
+  });
+
+  test("form validates, then submit opens wa.me with the workshop named", async ({ page }) => {
+    await page.goto("/workshops");
+    await page.locator('[data-ws-pick="beginners-morning"]').click();
+    await expect(page.locator("#ws-name")).toBeFocused();
+    await expect(page.locator("#ws-workshop")).toHaveValue("beginners-morning");
+    // failure side: empty submit shows both errors and opens nothing
+    let opened = false;
+    page.context().on("page", () => (opened = true));
+    await page.locator(".ct-submit").click();
+    await expect(page.locator('[data-err="name"]')).toBeVisible();
+    await expect(page.locator('[data-err="phone"]')).toBeVisible();
+    expect(opened).toBe(false);
+    await page.locator("#ws-name").fill("דנה כהן");
+    await page.locator("#ws-phone").fill("050-123-4567");
+    const [popup] = await Promise.all([page.waitForEvent("popup"), page.locator(".ct-submit").click()]);
+    expect(popup.url()).toMatch(/^https:\/\/wa\.me\/972546340926/);
+    const msg = decodeURIComponent(new URL(popup.url()).searchParams.get("text") ?? "");
+    expect(msg).toContain("מתחילים, בוקר");
+    expect(msg).toContain("דנה כהן");
+  });
+});
