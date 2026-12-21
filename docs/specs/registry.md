@@ -46,3 +46,11 @@ Mutable (describes current state, not history). Update in the same task that shi
 - **Dependencies:** `SHORTLINKS` registry in the function; per-slug OG JPEG at `public/og/wa/<slug>.jpg`.
 - **Status:** `active`.
 - **Last updated:** `2026-05-24`.
+
+### Claude course landing (`/claude-course`)
+
+- **Route:** `/claude-course` → `HomeDocumentShell` (`src/pages/claude-course.astro`).
+- **Purpose:** Placeholder landing page for Alex's upcoming Claude / Claude Code course: hero, who it is for, what you will learn, format and price, join CTA, FAQ. Placeholder copy only. Issue #287.
+- **Dependencies:** `checkoutHref` const plus `data-payment-hook="course-checkout"` on each join link; the payment order (part 2) replaces them.
+- **Status:** `placeholder, noindex` (robots meta, excluded from the sitemap in `astro.config.mjs`; no robots.txt Disallow, no nav or footer link). Launch = drop `noindex` and the sitemap filter line.
+- **Last updated:** `2026-12-21`.

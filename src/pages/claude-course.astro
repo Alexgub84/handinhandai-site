@@ -1,0 +1,108 @@
+---
+/* /claude-course — placeholder landing page for Alex's upcoming Claude course
+   (issue #287, part 1). Placeholder copy only; the real name, syllabus, price
+   and FAQ answers replace it at launch. noindex + sitemap exclusion
+   (astro.config.mjs) until then. Mirrors /app-publishing: HomeDocumentShell,
+   PageHeader and the shared pg-* / ah-* classes, no new CSS. Hebrew-only.
+
+   Payment hook: every buy/join link uses `checkoutHref` and carries
+   data-payment-hook="course-checkout". The payment order (part 2) replaces
+   that one const and the attribute. */
+import HomeDocumentShell from "@/components/home/HomeDocumentShell.astro";
+import PageHeader from "@/components/home/PageHeader.astro";
+import NumberedList from "@/components/home/NumberedList.astro";
+import FaqList from "@/components/home/FaqList.astro";
+import { resolveSite } from "@/data/organization-schema";
+
+const checkoutHref = "#join";
+
+const title = "קורס Claude: לעבוד עם Claude ו-Claude Code | HandInHandAI";
+const description =
+  "קורס מעשי בעברית לעבודה עם Claude ו-Claude Code: מההתקנה ועד תהליכי עבודה אמיתיים. פרטים בקרוב.";
+const canonicalPath = "/claude-course";
+const ogImagePath = "/og/default.jpg";
+
+const site = resolveSite(Astro.site);
+const webPage = {
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  name: title,
+  description,
+  url: new URL(canonicalPath, site).href,
+  inLanguage: "he",
+};
+
+const audience = [
+  "בעלי עסקים שרוצים להפסיק לבזבז זמן על משימות חוזרות",
+  "מפתחים ואנשי מוצר שרוצים לעבוד מהר יותר עם Claude Code",
+  "כל מי שניסה צ'אט עם AI ורוצה לעבוד איתו ברצינות",
+];
+const syllabus = [
+  { text: "היכרות עם Claude: מה הוא יודע לעשות ומה לא (תוכן זמני)" },
+  { text: "כתיבת הנחיות שנותנות תוצאות עקביות (תוכן זמני)" },
+  { text: "Claude Code: עבודה על פרויקט אמיתי (תוכן זמני)" },
+  { text: "אוטומציות ותהליכי עבודה שחוסכים שעות (תוכן זמני)" },
+];
+const faq = [
+  { question: "מתי הקורס מתחיל?", answer: "תשובה זמנית. התאריך יפורסם לפני ההשקה." },
+  { question: "האם צריך ידע קודם?", answer: "תשובה זמנית. הדרישות יפורסמו לפני ההשקה." },
+  { question: "מה אם הקורס לא מתאים לי?", answer: "תשובה זמנית. מדיניות הביטול תפורסם לפני ההשקה." },
+];
+---
+
+{/* TEMPORARY placeholder, hidden from search until launch. Launch = remove
+    `noindex` below and the '/claude-course' line in the sitemap filter. */}
+<HomeDocumentShell
+  title={title}
+  description={description}
+  canonicalPath={canonicalPath}
+  ogImagePath={ogImagePath}
+  jsonLd={webPage}
+  noindex
+>
+  <PageHeader waMessage="היי אלכס, אשמח לפרטים על קורס Claude" />
+
+  <section dir="rtl" class="pg-section">
+    <div class="pg-wrap pg-wrap--reading">
+      <h1 class="pg-h2">קורס Claude: לעבוד עם AI כמו שצריך (שם זמני)</h1>
+      <p class="pg-faq-a">קורס מעשי בעברית, מהצעד הראשון ועד תהליכי עבודה אמיתיים. טקסט זמני עד ההשקה.</p>
+      <a href={checkoutHref} data-payment-hook="course-checkout" class="ah-btn ah-btn-primary">הצטרפו לקורס</a>
+    </div>
+  </section>
+
+  <section dir="rtl" class="pg-section">
+    <div class="pg-wrap pg-wrap--reading">
+      <h2 class="pg-h2">למי הקורס מתאים</h2>
+      <NumberedList items={audience.map((text) => ({ text }))} />
+    </div>
+  </section>
+
+  <section dir="rtl" class="pg-section">
+    <div class="pg-wrap pg-wrap--reading">
+      <h2 class="pg-h2">מה תלמדו</h2>
+      <NumberedList items={syllabus} />
+    </div>
+  </section>
+
+  <section dir="rtl" class="pg-section">
+    <div class="pg-wrap pg-wrap--reading">
+      <h2 class="pg-h2">מבנה ומחיר</h2>
+      <p class="pg-faq-a">פורמט: שיעורים מוקלטים ומפגשי שאלות ותשובות (טקסט זמני).</p>
+      <p class="pg-faq-a">מחיר: יפורסם לפני ההשקה.</p>
+    </div>
+  </section>
+
+  <section id="join" dir="rtl" class="pg-section">
+    <div class="pg-wrap pg-wrap--reading">
+      <h2 class="pg-h2">מוכנים להתחיל?</h2>
+      <a href={checkoutHref} data-payment-hook="course-checkout" class="ah-btn ah-btn-primary">הצטרפו לקורס</a>
+    </div>
+  </section>
+
+  <section dir="rtl" class="pg-section">
+    <div class="pg-wrap pg-wrap--reading">
+      <h2 class="pg-h2">שאלות נפוצות</h2>
+      <FaqList entries={faq} />
+    </div>
+  </section>
+</HomeDocumentShell>
