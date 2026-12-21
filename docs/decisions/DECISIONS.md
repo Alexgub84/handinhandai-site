@@ -123,3 +123,9 @@ hand in hand ai site process". In this session, pointing at the issue:
 Alex, 18 Dec 2026, asked whether to run a blind test on the GPU guide or
 rewrite it now: "One" (the blind test first; the winner rewrites the whole
 guide; issue #284).
+
+## 2026-12-21
+
+Alex, 2026-12-21: "I need you to move inside Hand AI site, and I need you to draft like a placeholder for landing page for Claude course, and then I need you to do research for which kind of payment can we connect to this, because later I'm gonna publish a course. And payment, like there are different payments. There are payments that Israeli we need to find as well. You can go to Facebook groups and to search what people recommend. That's much easier to integrate and bulletproof, like because we need to manage like rejections and refunds and different stuff. Which one is easier to work with? So you need to do research and create some basic implementation. We for sure need some test environment that we need to create there. So check which service gives the best and more recommended, and try to implement this, even if it's only on testing."
+
+Part 1 (placeholder page at /claude-course, noindex, issue #287) is built from this instruction; payment is a separate order.

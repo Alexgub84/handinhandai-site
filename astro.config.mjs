@@ -115,6 +115,7 @@ export default defineConfig({
     sitemap({
       filter: (page) =>
         !page.includes('/app-publishing') &&
+        !page.includes('/claude-course') &&
         !isDraftArticlePage(page) &&
         !(articlesIndexNoindexed && isArticlesIndexPage(page)),
     }),

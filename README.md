@@ -102,6 +102,7 @@ Each page's sections in render order. Update this table whenever a page is creat
 | `/404` | `src/pages/404.astro` | Not-found page (Hebrew copy, `noindex`, link back to `/`). Astro builds this to `dist/404.html`, served by Cloudflare Pages for any unmatched route. |
 | `/plumbing` | `src/pages/plumbing.astro` → `HomeDocumentShell.astro` | Two-chapter product page for a plumbing company's management system (work order `wo-landing-page-v6-build.md`, issue #250), ported from an approved Claude Design specimen: PageHeader (logo + WhatsApp CTA) · Hero (H1 + primary WhatsApp CTA with who-answers disclosure + secondary button scrolling to the first chapter's film) · Chapter "ניהול הזמנות ואימות אספקה" (heading, three real screenshots each with a label + caption, phone-framed film) · Chapter "בקרת התקנות באתרי בנייה" (same shape) · ClosingCta (closing line + WhatsApp CTA + who-answers disclosure) · Footer · FloatingWhatsApp. Hebrew-only, RTL. |
 | `/app-publishing` | `src/pages/app-publishing.astro` | **On hold, `noindex, nofollow`, not in the sitemap or footer** (`.claude/work-orders/82-hold-page.md`) — PageHeader (logo + WhatsApp CTA, not the homepage nav) · Hero (H1 + byline + soft link down the page) · Google explainer (the 12-testers/14-days rule) · Apple explainer (why you open your own account) · Rejection (what a rejection looks like, and what we do) · WhatWeDo (the process, a diagram, and this page's first WhatsApp CTA) · WhoForNot (who it fits, who it doesn't) · Ownership (ownership/agreement terms) · About (about-Alex, reused homepage copy, background-free portrait cutout, the one dark band on the page) · Pricing (table ≥768px / cards <768px, add-ons, exclusions, a WhatsApp CTA) · Faq (accordion) · ClosingCta (the final WhatsApp CTA) · Footer · FloatingWhatsApp. Content-led ("advertorial") order settled in `docs/specs/app-publishing/landing-best-practices.md`; render order comes entirely from the `sections` array in `src/data/app-publishing.ts`, not from this file's import list. Hebrew-only, RTL. |
+| `/claude-course` | `src/pages/claude-course.astro` | **Placeholder, `noindex, nofollow`, not in the sitemap or footer** (#287) — PageHeader · Hero (H1 + join CTA) · Audience (numbered list) · Syllabus (numbered list) · Format and price · Join CTA · Faq (accordion). Placeholder Hebrew copy, RTL. |
 
 ---
 
@@ -151,6 +152,11 @@ Configure in **Cloudflare → Pages → Project → Settings → Environment var
 
 - `PUBLIC_WEBHOOK_URL` — Make.com custom webhook URL for the contact form
 - `GITHUB_TOKEN` — PAT with `read:packages` so the build can install `@alexgub84/*`
+- `PAYME_ENV` — must be `sandbox` (course checkout is sandbox-only; anything else is refused)
+- `PAYME_SELLER_ID` — PayMe sandbox seller id (secret, server-side only). Without it `/api/checkout` answers 503
+- `COURSE_PRICE_AGOROT` — course price in agorot, default 10000 (placeholder)
+
+Locally, copy `.dev.vars.example` to `.dev.vars`. Sandbox refund: `node --experimental-strip-types scripts/payme-refund.mjs <payme_sale_id> [amount_agorot]`. Payment tests: `node --experimental-strip-types --test functions/lib/payme.test.ts`.
 
 ---
 
