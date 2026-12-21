@@ -5,9 +5,9 @@
    (astro.config.mjs) until then. Mirrors /app-publishing: HomeDocumentShell,
    PageHeader and the shared pg-* / ah-* classes, no new CSS. Hebrew-only.
 
-   Payment hook: every buy/join link uses `checkoutHref` and carries
-   data-payment-hook="course-checkout". The payment order (part 2) replaces
-   that one const and the attribute. */
+   Payment: every buy/join link carries data-payment-hook="course-checkout";
+   the inline script at the bottom POSTs /api/checkout (PayMe sandbox, part 2)
+   and redirects to the returned hosted payment page. */
 import HomeDocumentShell from "@/components/home/HomeDocumentShell.astro";
 import PageHeader from "@/components/home/PageHeader.astro";
 import NumberedList from "@/components/home/NumberedList.astro";
@@ -106,3 +106,21 @@ const faq = [
     </div>
   </section>
 </HomeDocumentShell>
+
+<script>
+  document.querySelectorAll<HTMLAnchorElement>('[data-payment-hook="course-checkout"]').forEach((link) => {
+    link.addEventListener('click', async (event) => {
+      event.preventDefault();
+      const label = link.textContent;
+      try {
+        const res = await fetch('/api/checkout', { method: 'POST' });
+        const { url } = (await res.json()) as { url?: string };
+        if (!res.ok || !url) throw new Error('checkout failed');
+        window.location.href = url;
+      } catch {
+        link.textContent = 'התשלום עדיין לא נפתח';
+        setTimeout(() => { link.textContent = label; }, 3000);
+      }
+    });
+  });
+</script>

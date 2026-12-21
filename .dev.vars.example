@@ -1,0 +1,7 @@
+# Copy to .dev.vars for `wrangler pages dev`; never commit real values.
+# Sandbox only: any other PAYME_ENV is refused.
+PAYME_ENV=sandbox
+# Sandbox seller id: PayMe dashboard, Admin, API & Integration, on the test account.
+PAYME_SELLER_ID=
+# Course price in agorot (10000 = 100 NIS). Placeholder default when unset.
+COURSE_PRICE_AGOROT=10000

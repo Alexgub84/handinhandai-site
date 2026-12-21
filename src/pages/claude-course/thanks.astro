@@ -1,0 +1,42 @@
+---
+/* /claude-course/thanks — placeholder return page after the PayMe hosted
+   payment page (issue #287, part 2). PayMe redirects the buyer here whether
+   the payment worked or not; the order itself is updated only by the server
+   callback (functions/api/payme-callback.ts), never by this page. noindex and
+   already out of the sitemap by the '/claude-course' filter in
+   astro.config.mjs. Placeholder copy; reuses claude-course's classes. */
+import HomeDocumentShell from "@/components/home/HomeDocumentShell.astro";
+import PageHeader from "@/components/home/PageHeader.astro";
+import { resolveSite } from "@/data/organization-schema";
+
+const title = "תודה | קורס Claude | HandInHandAI";
+const description = "סטטוס התשלום לקורס Claude.";
+const site = resolveSite(Astro.site);
+const webPage = {
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  name: title,
+  description,
+  url: new URL("/claude-course/thanks", site).href,
+  inLanguage: "he",
+};
+---
+
+<HomeDocumentShell
+  title={title}
+  description={description}
+  canonicalPath="/claude-course/thanks"
+  ogImagePath="/og/default.jpg"
+  jsonLd={webPage}
+  noindex
+>
+  <PageHeader waMessage="היי אלכס, אשמח לפרטים על קורס Claude" />
+
+  <section dir="rtl" class="pg-section">
+    <div class="pg-wrap pg-wrap--reading">
+      <h1 class="pg-h2">תודה</h1>
+      <p class="pg-faq-a">התשלום התקבל, או שלא הושלם. אישור סופי יישלח אליכם במייל (טקסט זמני).</p>
+      <a href="/claude-course" class="ah-btn ah-btn-primary">חזרה לעמוד הקורס</a>
+    </div>
+  </section>
+</HomeDocumentShell>

@@ -152,6 +152,11 @@ Configure in **Cloudflare → Pages → Project → Settings → Environment var
 
 - `PUBLIC_WEBHOOK_URL` — Make.com custom webhook URL for the contact form
 - `GITHUB_TOKEN` — PAT with `read:packages` so the build can install `@alexgub84/*`
+- `PAYME_ENV` — must be `sandbox` (course checkout is sandbox-only; anything else is refused)
+- `PAYME_SELLER_ID` — PayMe sandbox seller id (secret, server-side only). Without it `/api/checkout` answers 503
+- `COURSE_PRICE_AGOROT` — course price in agorot, default 10000 (placeholder)
+
+Locally, copy `.dev.vars.example` to `.dev.vars`. Sandbox refund: `node --experimental-strip-types scripts/payme-refund.mjs <payme_sale_id> [amount_agorot]`. Payment tests: `node --experimental-strip-types --test functions/lib/payme.test.ts`.
 
 ---
 
