@@ -123,3 +123,32 @@ hand in hand ai site process". In this session, pointing at the issue:
 Alex, 18 Dec 2026, asked whether to run a blind test on the GPU guide or
 rewrite it now: "One" (the blind test first; the winner rewrites the whole
 guide; issue #284).
+
+## 2026-12-21, sign-up page for the Claude Code workshops (issue #288)
+
+Alex, 21 Dec 2026, verbatim:
+
+"Build the sign-up page for my Claude Code workshops on the Hand In Hand AI site.
+
+Decided on Dec 21:
+- Hebrew, face to face, about 3 hours, hands-on Claude Code for non-coders and vibe coders, Ramat Gan / Tel Aviv area. Sold before the script is written.
+- One page that offers several workshops so people can choose: dates set in advance, evening and morning editions, a beginners track and an advanced track. For now advanced shows only as a labelled option, not open for sign-up.
+- A WhatsApp group for participants, for help after the workshop, mentioned on the page.
+- Each workshop has a sign-up with payment.
+
+Not decided yet. Keep these as easy-to-change settings and do not invent them: exact dates (the plan's pick is Jan 6 and 7, no room is booked), venue, price (the plan's pick is 590 shekels a seat, may go higher), seats per workshop (the plan says 8 to 12 is realistic), payment provider.
+
+Reference material, open in the browser signed in to claude.ai:
+- Launch plan with a Hebrew page text draft, payment options, rooms and numbers: https://claude.ai/artifact/8XQgoC8cp2gT71kUo6ctKw
+- Ten Claude Code workshops: outline of each, common practices, video links: https://claude.ai/artifact/Vq8FkvRbFF21N3jBrvdBe2
+- Still being written elsewhere: a recommendation with 10 reference landing pages, the page structure to use, the 3-hour syllabus and the WhatsApp group plan. I will pass it when it is ready. Until then build the page structure with the plan's draft text and mark the syllabus section as a placeholder.
+
+Work: build it on a branch with a local preview, Hebrew right to left, phone first. Stop before deploying live, connecting real payment or spending money, and show me the preview. If a link will not open, say which one."
+
+Rulings (manager, same day):
+- The page lives at `/workshops`, built only from the existing design system; a needed element with no existing equivalent is a Claude Design specimen first, not CSS by hand.
+- Dates, times, venue, price, early price, seats and the payment link per workshop live in one settings file. A setting left empty hides its line on the page; nothing is shown that Alex has not set. The plan's picks (6 and 7 Jan 2027, 590 shekels) are entered as provisional values; which date is the evening and which the morning is the manager's placement, not Alex's.
+- No payment provider is connected. A workshop with no payment link opens a seat request to Alex on WhatsApp (the site's existing form pattern); a workshop with a payment link opens that link. The line about card and Bit payment shows only when a payment link is set. Provider research and test-mode integration stay in #287.
+- The advanced track is a labelled card with no sign-up.
+- The syllabus section is a visibly marked placeholder and must not go live as one.
+- Not live until Alex has seen the preview. No link to the page from any other page in this issue.
