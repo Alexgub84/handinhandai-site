@@ -167,3 +167,6 @@ Rulings (manager):
 - The design at https://claude.ai/artifact/Gu7GzZ7JcorZJS6N4DYHa4 is ported as drawn. It follows his morning call of 22 Dec: one in-person evening, business owners, each builds a CRM. This replaces the several-workshops chooser, the WhatsApp-assistant promise, 590 shekels and the January dates of 21 Dec.
 - Date and hours, place, seats, price and cancellation terms are undecided and show as marked placeholders until set in `src/data/workshops.ts`.
 - Not live, not linked, noindex, until Alex says so.
+
+Alex, 22 Dec 2026, verbatim, after the page was built: "Here is all the data gathered so far on the Claude Code workshop. Read it as background for the workshop work." He names as newer than the older Docs where they differ: one in-person evening, business owners, each builds a CRM and leaves with it (GitHub account, deploy, end-to-end tests, ready skills), home preparation, online setup session "recommended but not mandatory", a 1-hour review included in the price, price idea around 900 shekels. Still not settled: date, venue, seat count, final price, payment provider, cancellation terms.
+Reading (manager): background, not an order to change the page. The page matches these points; the older several-workshops page of 21 Dec is superseded by the one evening.
