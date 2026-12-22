@@ -158,3 +158,12 @@ Rulings (manager, same day):
 Alex, 21 Dec 2026, verbatim: "The workshop recommendation is ready: https://claude.ai/artifact/SrjadbiGzHN1qzc2a2ErFG. It holds 10 reference landing pages, a 12-part page order, a 3-hour syllabus, a seats recommendation and a WhatsApp group plan. First, validate or invalidate it. Read it critically and check its main claims against your own sources, not only against the Doc: one build for the whole evening (a personal assistant in a folder, one skill, a page); keeping the WhatsApp and Meta connection off the beginners' page, as a demo and the advanced workshop; a cap of 8 to 12 seats with one teacher, helpers needed for 20 to 30; one graduates' WhatsApp group with answers for 30 days; the 12-part page order taken from the reference pages. For each one say: holds, does not hold, or cannot tell, with the evidence. Separate what is proven from what is assumed, say "I don't know" where that is the truth, and do not rest a claim on one example. Push back where you disagree, with reasons. Then tell me the verdict in a short list before you change the page. Do not rebuild the page from the recommendation until I say which parts to use. The earlier limits still hold: no deploying live, no real payment, no spending."
 
 Ruling (manager): the page on the branch stays on the launch plan's draft text; nothing from the recommendation enters it until Alex names the parts. The checks use free reads of public pages only.
+
+## 2026-12-22: the workshop page is rebuilt from the new design (issue #288)
+
+Alex, 22 Dec 2026, verbatim, on the first version: "I didn't like this ... take example from different landing pages and take inspiration and build like this because it's very lame what you build here." Then, on the new design: "We need to summarize all your findings. I need to clear the context and then to summarize it again and to build the page." and "build the workshop page."
+
+Rulings (manager):
+- The design at https://claude.ai/artifact/Gu7GzZ7JcorZJS6N4DYHa4 is ported as drawn. It follows his morning call of 22 Dec: one in-person evening, business owners, each builds a CRM. This replaces the several-workshops chooser, the WhatsApp-assistant promise, 590 shekels and the January dates of 21 Dec.
+- Date and hours, place, seats, price and cancellation terms are undecided and show as marked placeholders until set in `src/data/workshops.ts`.
+- Not live, not linked, noindex, until Alex says so.
