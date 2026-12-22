@@ -170,3 +170,9 @@ Rulings (manager):
 
 Alex, 22 Dec 2026, verbatim, after the page was built: "Here is all the data gathered so far on the Claude Code workshop. Read it as background for the workshop work." He names as newer than the older Docs where they differ: one in-person evening, business owners, each builds a CRM and leaves with it (GitHub account, deploy, end-to-end tests, ready skills), home preparation, online setup session "recommended but not mandatory", a 1-hour review included in the price, price idea around 900 shekels. Still not settled: date, venue, seat count, final price, payment provider, cancellation terms.
 Reading (manager): background, not an order to change the page. The page matches these points; the older several-workshops page of 21 Dec is superseded by the one evening.
+
+## 2026-12-22, later: the built page is not approved, layout first (issue #288)
+
+Alex, verbatim: "Okay, first I need to make sure that we have Facebook response skill, and I'm not sure that you're using my way of writing. So in Hebrew. You should use this. We should write a online setup session that we do online setup session. We don't need to mention this. We need to update this page because I don't understand what you say there about WhatsApp. I think we can do, get out with work in CRM. And, but. I first need to build a page in the UI terms or UX terms that's similar to what other people do. But let's save all what you did and save this, close the session and begin a new one."
+
+Reading (manager): the page and the sharing picture are not approved. First job of the next session: a layout close to what other course pages do, drawn in Claude Design and shown to him before building. Page Hebrew in his voice (`alex-voice`). Say plainly there is an online setup session. Promise: leave with a working CRM. Remove or rewrite the WhatsApp wording. "We don't need to mention this" is ambiguous (the free-videos question, or the tool names); neither goes on the page.
