@@ -1,0 +1,190 @@
+/* /workshops (issue #288): the Claude Design board ported value for value.
+   Every rule is scoped under `.ws`. The board has no CSS reset, so box sizing
+   and line height go back to the browser's defaults here. */
+.ws {
+  font-family: Heebo, "Arial Hebrew", Arial, sans-serif;
+  line-height: normal;
+  background: #faf8f5;
+  color: #383d58;
+  overflow-x: clip;
+}
+.ws *,
+.ws *::before,
+.ws *::after { box-sizing: content-box; }
+/* shortcut: the shell always renders the site footer and floating button, so
+   they are hidden here; give HomeDocumentShell a switch if a second page needs it. */
+body:has(.ws) > footer.ft,
+body:has(.ws) > .fw { display: none; }
+
+.ws a,
+.ws button { touch-action: manipulation; }
+.ws a:focus-visible,
+.ws button:focus-visible { outline: 3px solid #12152a; outline-offset: 2px; }
+.ws .ws-head a:focus-visible,
+.ws .ws-hero a:focus-visible { outline-color: #fff; }
+@media (prefers-reduced-motion: reduce) {
+  html:has(.ws) { scroll-behavior: auto; }
+}
+
+.ws .ws-wrap {
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  box-sizing: border-box;
+  padding: 0 clamp(20px, 4vw, 40px);
+}
+.ws .ws-h2 {
+  margin: 0;
+  font-size: clamp(32px, 4.6vw, 56px);
+  line-height: 1.08;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  color: #12152a;
+}
+
+/* header */
+.ws .ws-head { background: #1d6b2f; color: #fff; }
+.ws .ws-head .ws-wrap { display: flex; justify-content: space-between; align-items: center; min-height: 72px; gap: 16px; }
+.ws .ws-brand { font-size: 20px; font-weight: 800; }
+.ws .ws-head-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 2px solid #fff;
+  border-radius: 12px;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* hero */
+.ws .ws-hero { background: #1d6b2f; color: #fff; }
+.ws .ws-hero .ws-wrap { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 36px 48px; padding-top: clamp(24px, 2.5vw, 36px); }
+.ws .ws-hero-copy { flex: 1 1 480px; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 22px; padding-bottom: clamp(8px, 10vw, 150px); }
+.ws .ws-hero h1 { margin: 0; font-size: clamp(42px, 5.1vw, 74px); line-height: 1.02; font-weight: 900; letter-spacing: -0.02em; }
+.ws .ws-hero h1 span { display: block; }
+.ws .ws-hero h1 .ws-balance { text-wrap: balance; }
+.ws .ws-hero p { margin: 0; max-width: 540px; font-size: clamp(18px, 1.7vw, 22px); line-height: 1.5; }
+.ws .ws-hero-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.ws .ws-hero-visual { flex: 1 1 420px; min-width: 0; position: relative; height: clamp(380px, 38vw, 540px); }
+.ws .ws-circle { position: absolute; bottom: -70px; left: 50%; transform: translateX(-50%); width: min(500px, 100%); aspect-ratio: 1; border-radius: 50%; background: #c9560d; }
+.ws .ws-portrait { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); height: 100%; width: auto; max-width: none; }
+
+.ws .ws-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 56px;
+  box-sizing: border-box;
+  padding: 14px 28px;
+  border-radius: 14px;
+  font-size: 18px;
+  font-weight: 800;
+  text-decoration: none;
+}
+.ws .ws-btn svg { flex: none; }
+.ws .ws-btn--light { background: #fff; color: #12152a; }
+.ws .ws-btn--green { background: #25823a; color: #fff; }
+
+/* The shared WhoAnswersNote, drawn as the board draws that line. */
+.ws .ai-note { display: block; font-size: 16px; line-height: normal; color: inherit; font-weight: 500; }
+.ws .ai-note > svg { display: none; }
+.ws .ws-signup .ai-note { text-align: center; font-weight: 400; }
+
+/* example CRM card */
+.ws .ws-example { display: flow-root; position: relative; }
+.ws .ws-card { position: relative; margin-top: -84px; display: flex; flex-wrap: wrap; border-radius: 18px; overflow: hidden; box-shadow: 0 34px 70px -34px rgba(18, 21, 42, 0.55); }
+.ws .ws-card-list { flex: 1 1 480px; min-width: 0; background: #fff; }
+.ws .ws-card-about { flex: 1 1 320px; min-width: 0; box-sizing: border-box; background: #12152a; color: #fff; padding: clamp(22px, 3vw, 36px); display: flex; flex-direction: column; justify-content: center; gap: 14px; }
+.ws .ws-card-about h2 { margin: 0; font-size: 30px; line-height: 1.15; font-weight: 800; }
+.ws .ws-card-about p { margin: 0; font-size: 18px; line-height: 1.6; color: #d5d8e4; }
+.ws .ws-crm { padding: 18px clamp(14px, 2vw, 24px) 20px; }
+.ws .ws-crm-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 16px; padding-bottom: 12px; }
+.ws .ws-crm-title { font-size: 22px; font-weight: 800; }
+.ws .ws-crm-note { font-size: 14px; color: #5f6480; }
+.ws .ws-client { display: flex; align-items: center; gap: 12px; padding: 13px 0; border-top: 1px solid #d9dbe4; }
+.ws .ws-client-who { flex: 1 1 0; min-width: 0; }
+.ws .ws-client-name { font-size: 17px; font-weight: 700; }
+.ws .ws-client-next { font-size: 14px; color: #5f6480; }
+.ws .ws-status { flex: none; padding: 5px 12px; border-radius: 999px; font-size: 14px; font-weight: 700; }
+.ws .ws-status--today { background: #fbdcc4; color: #7a3206; }
+.ws .ws-status--meeting { background: #dfe3f5; color: #2c3566; }
+.ws .ws-status--waiting { background: #f2eee8; color: #4c4a45; }
+.ws .ws-status--active { background: #d3ecd8; color: #17562a; }
+
+/* six steps */
+.ws .ws-steps-wrap { padding-top: clamp(72px, 9vw, 128px); padding-bottom: clamp(72px, 9vw, 128px); display: flex; flex-direction: column; gap: clamp(28px, 4vw, 52px); }
+.ws .ws-steps-head { max-width: 780px; display: flex; flex-direction: column; gap: 14px; }
+.ws .ws-steps-head p { margin: 0; max-width: 620px; font-size: 19px; line-height: 1.55; text-wrap: pretty; }
+.ws .ws-steps { display: flex; flex-wrap: wrap; gap: 28px 56px; align-items: flex-start; }
+/* One grid cell for all six screens: the box keeps the tallest one's height. */
+.ws .ws-stage { flex: 1 1 520px; min-width: 0; box-sizing: border-box; min-height: 480px; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; background: #cfe6d4; border-radius: 24px; padding: clamp(16px, 4vw, 52px); }
+.ws .ws-screen { grid-area: 1 / 1; align-self: center; visibility: hidden; border-radius: 18px; overflow: hidden; background: #fff; color: #383d58; box-shadow: 0 34px 70px -34px rgba(18, 21, 42, 0.55); }
+.ws .ws-screen[data-on] { visibility: visible; }
+.ws .ws-bar { display: flex; align-items: center; gap: 12px; padding: 12px 18px; background: #12152a; color: #f2f4f8; font-size: 14px; font-weight: 500; }
+.ws .ws-dot { width: 10px; height: 10px; border-radius: 50%; background: #e8792f; flex: none; }
+.ws .ws-chat { display: flex; flex-direction: column; gap: 12px; padding: 22px clamp(14px, 2vw, 24px) 26px; }
+.ws .ws-bubble { max-width: 82%; padding: 12px 16px; font-size: 17px; line-height: 1.45; }
+.ws .ws-bubble--ai { align-self: flex-end; border-radius: 16px 16px 16px 4px; background: #f2eee8; }
+.ws .ws-bubble--me { align-self: flex-start; border-radius: 16px 16px 4px 16px; background: #dff0e2; }
+.ws .ws-plan { padding: 22px clamp(14px, 2vw, 24px) 26px; display: flex; flex-direction: column; gap: 18px; }
+.ws .ws-plan-h { font-size: 20px; font-weight: 800; padding-bottom: 10px; }
+.ws .ws-plan-t { font-size: 17px; line-height: 1.7; }
+.ws .ws-plan-later { border-top: 1px solid #d9dbe4; padding-top: 16px; }
+.ws .ws-plan-later .ws-plan-t { color: #5f6480; }
+.ws .ws-lock { padding: 38px clamp(14px, 2vw, 24px) 44px; display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; }
+.ws .ws-lock-h { font-size: 24px; font-weight: 800; }
+.ws .ws-lock-t { font-size: 17px; line-height: 1.5; color: #5f6480; max-width: 320px; }
+.ws .ws-step-list { flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column; }
+.ws .ws-step { display: block; width: 100%; box-sizing: border-box; text-align: start; font-family: inherit; line-height: normal; cursor: pointer; border: 0; border-radius: 14px; padding: 15px 20px; background: transparent; color: #383d58; }
+.ws .ws-step[aria-pressed="true"] { background: #12152a; color: #fff; }
+.ws .ws-step-t { display: block; font-size: 22px; font-weight: 800; }
+.ws .ws-step-d { display: block; font-size: 16px; line-height: 1.45; padding-top: 3px; }
+
+/* before / evening / after */
+.ws .ws-phases { background: #12152a; color: #fff; }
+.ws .ws-phases .ws-wrap { padding-top: clamp(64px, 8vw, 112px); padding-bottom: clamp(64px, 8vw, 112px); display: flex; flex-direction: column; gap: 44px; }
+.ws .ws-phases .ws-h2 { color: inherit; max-width: 820px; }
+.ws .ws-phase-row { display: flex; flex-wrap: wrap; gap: 36px 40px; }
+.ws .ws-phase-row > div { flex: 1 1 270px; display: flex; flex-direction: column; gap: 12px; border-top: 3px solid #e8792f; padding-top: 20px; }
+.ws .ws-phase-row h3 { margin: 0; font-size: 26px; font-weight: 800; }
+.ws .ws-phase-row p { margin: 0; font-size: 18px; line-height: 1.6; color: #c9cdda; }
+
+/* fits / does not fit */
+.ws .ws-fit { padding-top: clamp(72px, 9vw, 120px); padding-bottom: clamp(72px, 9vw, 120px); display: flex; flex-wrap: wrap; gap: 48px 72px; }
+.ws .ws-fit > div { flex: 1 1 380px; min-width: 0; }
+.ws .ws-fit .ws-h2 { padding-bottom: 26px; }
+.ws .ws-checks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
+.ws .ws-checks--screen { padding: 22px clamp(14px, 2vw, 24px) 26px; gap: 14px; }
+.ws .ws-checks li { display: flex; gap: 12px; align-items: flex-start; font-size: 19px; line-height: 1.5; }
+.ws .ws-mark { flex: none; margin-top: 3px; }
+
+/* sign-up */
+.ws .ws-seat { background: #1d6b2f; color: #fff; }
+.ws .ws-seat .ws-wrap { padding-top: clamp(64px, 8vw, 112px); padding-bottom: clamp(64px, 8vw, 112px); display: flex; flex-wrap: wrap; gap: 40px 64px; align-items: center; }
+.ws .ws-seat-copy { flex: 1 1 400px; min-width: 0; display: flex; flex-direction: column; gap: 18px; }
+.ws .ws-seat-copy .ws-h2 { color: inherit; }
+.ws .ws-seat-copy p { margin: 0; font-size: 20px; line-height: 1.6; max-width: 500px; }
+.ws .ws-signup { flex: 1 1 460px; min-width: 0; box-sizing: border-box; background: #fff; color: #383d58; border-radius: 24px; padding: clamp(24px, 3.4vw, 44px); display: flex; flex-direction: column; gap: 26px; }
+.ws .ws-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 20px; }
+.ws .ws-fact { display: flex; flex-direction: column; gap: 6px; }
+.ws .ws-fact-label { font-size: 15px; color: #5f6480; }
+.ws .ws-fact-value { font-size: 18px; font-weight: 700; }
+.ws .ws-todo { display: inline-block; padding: 1px 10px; border: 1.5px dashed #8a5a00; border-radius: 8px; background: #ffedb8; color: #5c3c00; font-weight: 700; }
+.ws .ws-includes { border-top: 1px solid #d9dbe4; padding-top: 22px; font-size: 17px; line-height: 1.6; }
+
+/* questions */
+.ws .ws-faq { max-width: 900px; padding-top: clamp(72px, 9vw, 120px); padding-bottom: clamp(72px, 9vw, 120px); }
+.ws .ws-faq .ws-h2 { padding-bottom: 30px; }
+.ws .ws-q { padding: 22px 0; border-top: 1px solid #d9dbe4; }
+.ws .ws-q h3 { margin: 0 0 8px; font-size: 20px; font-weight: 800; color: #12152a; }
+.ws .ws-q p { margin: 0; font-size: 17px; line-height: 1.6; }
+
+/* footer */
+.ws .ws-footer { background: #12152a; color: #d5d8e4; }
+.ws .ws-footer .ws-wrap { padding-top: 32px; padding-bottom: 32px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: 16px; }
+.ws .ws-footer-brand { font-weight: 800; color: #fff; }

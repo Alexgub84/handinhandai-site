@@ -1,76 +1,56 @@
 import { test, expect } from "@playwright/test";
-import { workshopsSettings, type WorkshopsSettings } from "../src/data/workshops";
-import { buildWorkshopsView } from "../src/lib/workshops-view";
+import { workshop, type Workshop } from "../src/data/workshops";
+import { buildWorkshopView } from "../src/lib/workshops-view";
 
-const SET = workshopsSettings;
-const WITH_PAYMENT: WorkshopsSettings = {
-  ...SET,
-  workshops: SET.workshops.map((w) => (w.id === "beginners-evening" ? { ...w, paymentUrl: "https://pay.example/evening" } : w)),
+const WA = "https://wa.me/972546340926?text=x";
+const EMPTY: Workshop = {
+  date: null,
+  startTime: null,
+  endTime: null,
+  venue: null,
+  seats: null,
+  priceIls: null,
+  cancellation: null,
+  paymentUrl: null,
 };
-const FULL: WorkshopsSettings = { ...SET, price: 590, earlyPrice: 490, earlySeats: 10, seatsPerWorkshop: 20 };
-const text = (v: ReturnType<typeof buildWorkshopsView>): string =>
-  [v.venueLine, v.addressLine, v.seatsLine, ...v.priceLines].filter(Boolean).join("\n");
+const missing = { text: "טרם נקבע", placeholder: true };
 
-test.describe("workshops view model", () => {
-  test("null price hides the price lines", () => {
-    const v = buildWorkshopsView({ ...FULL, price: null });
-    expect(v.priceLines.join("\n")).not.toContain("למשתתף");
-    expect(buildWorkshopsView(FULL).priceLines.join("\n")).toContain("590");
+test.describe("workshop view model", () => {
+  test("nothing is set in the shipped data", () => {
+    expect(workshop).toEqual(EMPTY);
   });
 
-  test("null early price hides the early-price line", () => {
-    expect(buildWorkshopsView({ ...FULL, earlyPrice: null }).priceLines.join("\n")).not.toContain("490");
-    expect(buildWorkshopsView({ ...FULL, earlySeats: null }).priceLines.join("\n")).not.toContain("490");
-    expect(buildWorkshopsView(FULL).priceLines.join("\n")).toContain("490 ש״ח ל-10 הנרשמים הראשונים");
+  test("every null fact shows the marked placeholder", () => {
+    const v = buildWorkshopView(EMPTY, WA);
+    expect(v.dateTime).toEqual(missing);
+    expect(v.venue).toEqual(missing);
+    expect(v.seats).toEqual(missing);
+    expect(v.price).toEqual(missing);
+    expect(v.cancellation).toEqual({ text: "תנאי הביטול טרם נקבעו", placeholder: true });
+    expect(v.seatHref).toBe(WA);
   });
 
-  test("null seats hides the participants line", () => {
-    expect(buildWorkshopsView({ ...FULL, seatsPerWorkshop: null }).seatsLine).toBeNull();
-    expect(buildWorkshopsView(FULL).seatsLine).toBe("עד 20 משתתפים בכל סדנה.");
+  test("each filled fact shows its value and drops the placeholder", () => {
+    const set = (part: Partial<Workshop>) => buildWorkshopView({ ...EMPTY, ...part }, WA);
+    expect(set({ date: "2027-01-06", startTime: "18:00", endTime: "21:00" }).dateTime).toEqual({
+      text: "יום רביעי, 6 בינואר 2027, 18:00 עד 21:00",
+      placeholder: false,
+    });
+    expect(set({ date: "2027-01-06" }).dateTime).toEqual({ text: "יום רביעי, 6 בינואר 2027", placeholder: false });
+    expect(set({ startTime: "18:00", endTime: "21:00" }).dateTime).toEqual(missing);
+    expect(set({ venue: "תל אביב" }).venue).toEqual({ text: "תל אביב", placeholder: false });
+    expect(set({ seats: 10 }).seats).toEqual({ text: "10", placeholder: false });
+    expect(set({ priceIls: 700 }).price).toEqual({ text: "700 ש״ח", placeholder: false });
+    expect(set({ cancellation: "ביטול עד יומיים לפני" }).cancellation).toEqual({
+      text: "ביטול עד יומיים לפני",
+      placeholder: false,
+    });
   });
 
-  test("payment line shows only when an open workshop has paymentUrl", () => {
-    expect(buildWorkshopsView(SET).priceLines.join("\n")).not.toContain("ביט");
-    expect(buildWorkshopsView(WITH_PAYMENT).priceLines.join("\n")).toContain("ביט");
-    const closedOnly: WorkshopsSettings = {
-      ...SET,
-      workshops: SET.workshops.map((w) => ({ ...w, paymentUrl: "https://pay.example/x", open: false })),
-    };
-    expect(buildWorkshopsView(closedOnly).priceLines.join("\n")).not.toContain("ביט");
-  });
-
-  test("advanced card has no button", () => {
-    const adv = buildWorkshopsView(SET).cards.find((c) => c.id === "advanced");
-    expect(adv?.action).toEqual({ kind: "none" });
-    expect(adv?.priceSlot).toBeTruthy();
-  });
-
-  test("paymentUrl switches the button to a link to that URL", () => {
-    const cards = buildWorkshopsView(WITH_PAYMENT).cards;
-    expect(cards.find((c) => c.id === "beginners-evening")?.action).toEqual({ kind: "link", href: "https://pay.example/evening" });
-    expect(cards.find((c) => c.id === "beginners-morning")?.action).toEqual({ kind: "form" });
-  });
-
-  test("a null setting never leaves a bracket or empty line", () => {
-    const empty: WorkshopsSettings = {
-      ...SET,
-      venue: { area: null, address: null },
-      price: null,
-      earlyPrice: null,
-      earlySeats: null,
-      seatsPerWorkshop: null,
-    };
-    const v = buildWorkshopsView(empty);
-    expect(v.venueLine).toBeNull();
-    expect(v.addressLine).toBeNull();
-    expect(v.priceLines).toEqual([]);
-    expect(text(v)).not.toMatch(/[\[\]]/);
-  });
-
-  test("dates format to Hebrew from ISO", () => {
-    const c = buildWorkshopsView(SET).cards.find((x) => x.id === "beginners-evening");
-    expect(c?.dateText).toBe("יום רביעי, 6 בינואר 2027");
-    expect(c?.timeText).toBe("18:00 עד 21:00");
+  test("paymentUrl switches the seat button away from WhatsApp", () => {
+    expect(buildWorkshopView({ ...EMPTY, paymentUrl: "https://pay.example/seat" }, WA).seatHref).toBe(
+      "https://pay.example/seat",
+    );
   });
 });
 
@@ -80,17 +60,82 @@ test.describe("/workshops page", () => {
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
   });
 
-  test("no bracket character renders anywhere in main", async ({ page }) => {
+  test("six steps: tapping N shows only screen N, moves aria-pressed, keeps the height", async ({ page }) => {
     await page.goto("/workshops");
-    const main = (await page.locator("main").first().innerText()) + (await page.locator(".ws-page").innerText());
-    expect(main).not.toMatch(/[\[\]]/);
+    const buttons = page.locator("button[data-ws-step]");
+    const screens = page.locator("[data-ws-screen]");
+    await expect(buttons).toHaveCount(6);
+    await expect(screens).toHaveCount(6);
+    const stage = page.locator("[data-ws-stage]");
+    const height = (await stage.boundingBox())!.height;
+    for (const n of [2, 3, 4, 5, 6, 1]) {
+      await page.locator(`[data-ws-step="${n}"]`).click();
+      for (let i = 1; i <= 6; i++) {
+        await expect(page.locator(`[data-ws-screen="${i}"]`)).toBeVisible({ visible: i === n });
+        await expect(page.locator(`[data-ws-step="${i}"]`)).toHaveAttribute("aria-pressed", String(i === n));
+      }
+      expect((await stage.boundingBox())!.height).toBe(height);
+    }
   });
 
-  test("advanced card has no button and says it is not open", async ({ page }) => {
+  test("without JavaScript step 1 is the visible screen", async ({ browser, baseURL }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false, baseURL });
+    const page = await context.newPage();
     await page.goto("/workshops");
-    const card = page.locator('[data-ws-card="advanced"]');
-    await expect(card).toContainText("עוד לא נפתח להרשמה");
-    await expect(card.locator("button, a")).toHaveCount(0);
+    await expect(page.locator('[data-ws-screen="1"]')).toBeVisible();
+    await expect(page.locator('[data-ws-screen="2"]')).toBeHidden();
+    await context.close();
+  });
+
+  test("at 390px the screen precedes the list and there is no sideways scroll", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/workshops");
+    const stage = (await page.locator("[data-ws-stage]").boundingBox())!;
+    const first = (await page.locator('[data-ws-step="1"]').boundingBox())!;
+    expect(stage.y + stage.height).toBeLessThanOrEqual(first.y);
+    const inDocumentOrder = await page.evaluate(
+      () =>
+        !!(
+          document.querySelector("[data-ws-stage]")!.compareDocumentPosition(document.querySelector("[data-ws-step]")!) &
+          Node.DOCUMENT_POSITION_FOLLOWING
+        ),
+    );
+    expect(inDocumentOrder).toBe(true);
+    const widths = await page.evaluate(() => [
+      document.documentElement.scrollWidth,
+      document.documentElement.clientWidth,
+      // body clips overflow site-wide, so also look for any element past the edge
+      Math.max(...[...document.querySelectorAll(".ws h1, .ws h2, .ws p, .ws li, .ws button, .ws a")].map((e) => e.getBoundingClientRect().right)),
+      Math.min(...[...document.querySelectorAll(".ws h1, .ws h2, .ws p, .ws li, .ws button, .ws a")].map((e) => e.getBoundingClientRect().left)),
+    ]);
+    expect(widths[0]).toBe(widths[1]);
+    expect(widths[2]).toBeLessThanOrEqual(390);
+    expect(widths[3]).toBeGreaterThanOrEqual(0);
+  });
+
+  test("header goes to #seat, both seat buttons open WhatsApp naming the workshop", async ({ page }) => {
+    await page.goto("/workshops");
+    await expect(page.locator('[data-track="workshop-seat-header"]')).toHaveAttribute("href", "#seat");
+    for (const label of ["workshop-seat-hero", "workshop-seat-card"]) {
+      const href = (await page.locator(`[data-track="${label}"]`).getAttribute("href")) ?? "";
+      expect(href).toMatch(/^https:\/\/wa\.me\/972546340926\?text=/);
+      expect(new URL(href).searchParams.get("text")).toContain("סדנת Claude Code");
+    }
+    await expect(page.locator(".ws .ai-note")).toHaveCount(2);
+  });
+
+  test("the page has its own header and footer, and none of the old facts or an address", async ({ page }) => {
+    await page.goto("/workshops");
+    await expect(page.locator("footer.ft")).toBeHidden();
+    await expect(page.locator(".fw")).toBeHidden();
+    const text = await page.locator("body").innerText();
+    for (const gone of ["590", "רמת גן", "האשל"]) expect(text).not.toContain(gone);
+  });
+
+  test("every section is tracked", async ({ page }) => {
+    await page.goto("/workshops");
+    await expect(page.locator(".ws section")).toHaveCount(7);
+    await expect(page.locator(".ws section:not([data-track-section])")).toHaveCount(0);
   });
 
   test("viewport meta has no user-scalable or maximum-scale", async ({ page }) => {
@@ -99,43 +144,16 @@ test.describe("/workshops page", () => {
     expect(content).not.toMatch(/user-scalable|maximum-scale/);
   });
 
-  test("inputs are at least 16px at 390px width", async ({ page }) => {
+  test("interactive elements have touch-action manipulation and are at least 44px", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/workshops");
-    await page.locator("[data-ws-pick]").first().click();
-    const sizes = await page.locator(".ws-page input, .ws-page select, .ws-page textarea").evaluateAll((els) =>
-      els.map((e) => parseFloat(getComputedStyle(e).fontSize)),
+    const found = await page.locator(".ws a, .ws button").evaluateAll((els) =>
+      els.map((e) => ({ touch: getComputedStyle(e).touchAction, height: e.getBoundingClientRect().height })),
     );
-    expect(sizes.length).toBeGreaterThan(0);
-    for (const s of sizes) expect(s).toBeGreaterThanOrEqual(16);
-  });
-
-  test("interactive elements have touch-action manipulation", async ({ page }) => {
-    await page.goto("/workshops");
-    const bad = await page
-      .locator(".ws-page a, .ws-page button, .ws-page input, .ws-page select, .ws-page summary")
-      .evaluateAll((els) => els.filter((e) => getComputedStyle(e).touchAction !== "manipulation").length);
-    expect(bad).toBe(0);
-  });
-
-  test("form validates, then submit opens wa.me with the workshop named", async ({ page }) => {
-    await page.goto("/workshops");
-    await page.locator('[data-ws-pick="beginners-morning"]').click();
-    await expect(page.locator("#ws-name")).toBeFocused();
-    await expect(page.locator("#ws-workshop")).toHaveValue("beginners-morning");
-    // failure side: empty submit shows both errors and opens nothing
-    let opened = false;
-    page.context().on("page", () => (opened = true));
-    await page.locator(".ct-submit").click();
-    await expect(page.locator('[data-err="name"]')).toBeVisible();
-    await expect(page.locator('[data-err="phone"]')).toBeVisible();
-    expect(opened).toBe(false);
-    await page.locator("#ws-name").fill("דנה כהן");
-    await page.locator("#ws-phone").fill("050-123-4567");
-    const [popup] = await Promise.all([page.waitForEvent("popup"), page.locator(".ct-submit").click()]);
-    expect(popup.url()).toMatch(/^https:\/\/wa\.me\/972546340926/);
-    const msg = decodeURIComponent(new URL(popup.url()).searchParams.get("text") ?? "");
-    expect(msg).toContain("מתחילים, בוקר");
-    expect(msg).toContain("דנה כהן");
+    expect(found.length).toBe(9);
+    for (const f of found) {
+      expect(f.touch).toBe("manipulation");
+      expect(f.height).toBeGreaterThanOrEqual(44);
+    }
   });
 });

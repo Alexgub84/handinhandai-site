@@ -33,6 +33,15 @@ mergedAt`.
 
 ---
 
+## 2026-12-22 09:47 UTC — /workshops rebuilt: one evening, build a CRM (#288)
+
+Still unlisted and noindex, not deployed by this change. One in-person evening
+replaces the several-workshops chooser and its form. Two WhatsApp seat buttons.
+New click labels: `workshop-seat-header`, `workshop-seat-hero`,
+`workshop-seat-card`, `workshop-step-1` to `workshop-step-6`.
+
+**Numbers it should move:** none until the address is shared.
+
 ## 2026-12-18 — the rented-GPU guide gains four dated test sections: office mailbox, company documents, and two email attempts (#285)
 
 **What changed:** `/articles/hebrew-model-on-rented-gpu` grows from ten to

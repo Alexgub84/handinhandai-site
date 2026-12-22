@@ -1,198 +1,155 @@
 ---
-/* /workshops: sign-up page for the Claude Code workshops (issue #288).
-   Unlisted: noindex, not in the sitemap (astro.config.mjs), linked from
-   nowhere. Not live until Alex has seen the preview. Dates, price, seats,
-   venue and payment links come from src/data/workshops.ts; a null setting
-   hides its line (src/lib/workshops-view.ts). Business details in the footer
-   line come from `legal` and `siteContact`. Built only from existing
-   design-system elements. Hebrew-only, RTL. */
-import "@styles/home/app-publishing.css";
+/* /workshops: the Claude Code evening for business owners (issue #288), ported
+   from the Claude Design board (local/design/workshop-page-v1). It has its own
+   header and footer. Unlisted: noindex, not in the sitemap, linked from
+   nowhere. The undecided facts live in src/data/workshops.ts and show as
+   marked placeholders (src/lib/workshops-view.ts). Hebrew-only, RTL. */
+import "@styles/home/workshops.css";
 import HomeDocumentShell from "@/components/home/HomeDocumentShell.astro";
-import PageHeader from "@/components/home/PageHeader.astro";
-import FaqList from "@/components/home/FaqList.astro";
-import Hero from "@/components/app-publishing/Hero.astro";
-import ArticleSection from "@/components/app-publishing/ArticleSection.astro";
-import Chooser from "@/components/workshops/Chooser.astro";
-import type { ArticleSectionData, HeroSectionData } from "@/data/app-publishing";
-import { workshopsSettings } from "@/data/workshops";
-import { buildWorkshopsView } from "../lib/workshops-view";
+import WhoAnswersNote from "@/components/home/WhoAnswersNote.astro";
+import Steps from "@/components/workshops/Steps.astro";
+import { exampleClients, workshop } from "@/data/workshops";
+import { buildWorkshopView } from "../lib/workshops-view";
+import { homeProfile } from "@/data/home-profile";
 import { buildOrganizationSchema, resolveSite } from "@/data/organization-schema";
-import { legal, siteContact } from "@/data/site-contact";
+import { waLink } from "@/data/site-contact";
 
-const view = buildWorkshopsView(workshopsSettings);
-
-const title = "סדנת Claude Code: בונים סוכן AI אישי בערב אחד | HandInHandAI";
-const description =
-  "סדנה פרונטלית של 3 שעות, בלי צורך לדעת לתכנת: מתקינים Claude Code ובונים סוכן AI אישי שעובד אצלכם ועונה בוואטסאפ.";
-const canonicalPath = "/workshops";
-// Temporary: the sharing image comes through Claude Design later.
-const ogImagePath = "/og/default.jpg";
-const organization = buildOrganizationSchema(resolveSite(Astro.site).toString());
-
-const hero: HeroSectionData = {
-  kind: "hero",
-  id: "workshops-hero",
-  eyebrow: "סדנת Claude Code פרונטלית",
-  h1: "בונים סוכן AI אישי בערב אחד. עם Claude Code, בלי לדעת לתכנת.",
-  sub: "סדנה פרונטלית של 3 שעות ברמת גן. מגיעים עם לפטופ, יוצאים עם סוכן שעובד אצלכם על המחשב ועונה לכם בוואטסאפ.",
-  byline: { src: "/home/alex-byline-240.webp", alt: "אלכס, מפתח ויזם", width: 240, height: 240 },
-  cta: { kind: "none" },
-};
-
-const article = (
-  id: string,
-  heading: string,
-  rest: Pick<ArticleSectionData, "bullets" | "paragraphs" | "image">,
-): ArticleSectionData => ({ kind: "article", id, heading, cta: { kind: "none" }, readingWidth: true, ...rest });
-
-const priceSection = view.priceLines.length > 0 ? article("workshops-price", "מחיר", { bullets: view.priceLines }) : null;
-
-const faq = [
-  { question: "אין לי רקע טכני. אצליח?", answer: "כן. מתקדמים יחד, שלב אחרי שלב, ואני לידכם כשמשהו נתקע." },
-  {
-    question: "מה אם לא אוכל להגיע?",
-    answer: "אפשר לבטל עד יומיים לפני הסדנה ולקבל החזר, בניכוי דמי ביטול לפי החוק. אפשר גם להעביר את המקום למישהו אחר.",
-  },
-  {
-    question: "מה אם הסדנה לא תתקיים?",
-    answer: "אם לא ייפתח מחזור, תקבלו החזר מלא או מקום במועד הבא, לפי בחירתכם.",
-  },
-  { question: "יהיה כיבוד?", answer: "קפה, מים ומשהו קטן לאכול." },
+const view = buildWorkshopView(workshop, waLink("היי אלכס, אשמח לשמור מקום בסדנת Claude Code לבעלי עסקים"));
+const facts = [
+  { label: "תאריך ושעות", value: view.dateTime },
+  { label: "מקום", value: view.venue },
+  { label: "מספר מקומות", value: view.seats },
+  { label: "מחיר", value: view.price },
 ];
-
-const footerFields = [
-  `${legal.osekType.he} ${legal.osekNumber}`,
-  legal.businessPhoneDisplay,
-  siteContact.email,
-].filter(Boolean);
+const organization = buildOrganizationSchema(resolveSite(Astro.site).toString());
 ---
 
 <HomeDocumentShell
-  title={title}
-  description={description}
-  canonicalPath={canonicalPath}
-  ogImagePath={ogImagePath}
+  title="סדנת Claude Code לבעלי עסקים: בונים CRM בערב אחד | HandInHandAI"
+  description="ערב עבודה אחד לבעלי עסקים: מגיעים עם לפטופ ובונים עם Claude Code מערכת שמראה למי חוזרים היום. לא צריך לדעת לתכנת."
+  canonicalPath="/workshops"
+  ogImagePath="/og/default.jpg"
   jsonLd={{ ...organization }}
   noindex
 >
-  <div class="ws-page">
-    <PageHeader waMessage="היי אלכס, אני מתעניין בסדנת Claude Code" />
-    <Hero data={hero} />
-    <div class="pg-wrap ws-hero-btn">
-      <a href="#workshops-list" class="ah-btn ah-btn-primary">אני רוצה מקום</a>
-    </div>
+  <div class="ws">
+    <header class="ws-head">
+      <div class="ws-wrap">
+        <span dir="ltr" class="ws-brand">HandInHandAI</span>
+        <a href="#seat" class="ws-head-btn" data-track="workshop-seat-header">שמירת מקום</a>
+      </div>
+    </header>
 
-    <ArticleSection
-      data={article("workshops-build", "מה בונים בסדנה", {
-        bullets: [
-          "מתקינים ומגדירים את Claude Code על המחשב שלכם, צעד אחרי צעד.",
-          "בונים סוכן אישי שמכיר אתכם ואת העסק שלכם: מה אתם עושים, איך אתם כותבים ומה חשוב לכם.",
-          "מחברים אותו לוואטסאפ, כך שאפשר לכתוב לו מהטלפון ולקבל תשובה.",
-          "לומדים איך ממשיכים לבד: איך נותנים לו משימות חדשות ואיך בודקים את מה שהוא עשה.",
-        ],
-      })}
-    />
-    <ArticleSection
-      data={article("workshops-for", "למי זה מתאים", {
-        bullets: [
-          "בעלי עסקים, עצמאים ומנהלים שרוצים שה-AI יעשה עבודה ולא רק יענה על שאלות.",
-          "מי שעובד עם ChatGPT או Claude בצ׳אט ומרגיש שאפשר לקבל מזה הרבה יותר.",
-          "לא צריך רקע טכני ולא צריך לדעת קוד.",
-        ],
-      })}
-    />
-    <ArticleSection
-      data={article("workshops-not-for", "למי זה לא מתאים", {
-        paragraphs: ["מפתחים שכבר עובדים עם Claude Code כל יום. הסדנה מתחילה מההתחלה."],
-      })}
-    />
-    {workshopsSettings.syllabusPlaceholder && (
-      <ArticleSection
-        data={article("workshops-syllabus", "מה עושים בשלוש השעות", {
-          image: {
-            kind: "placeholder",
-            alt: "מקום שמור לתוכנית הסדנה",
-            caption: "מקום שמור: תוכנית הסדנה תתווסף כאן. התוכן עוד לא נכתב.",
-            aspect: "4/1.6",
-          },
-        })}
-      />
-    )}
-
-    <section id="workshops-list" dir="rtl" class="pg-section">
-      <div class="pg-wrap">
-        <h2 class="pg-h2">מתי ואיפה</h2>
-        <p class="ws-intro">בוחרים מועד ומבקשים מקום. מסלול מתקדמים עוד לא נפתח להרשמה.</p>
-        <Chooser view={view} />
+    <section class="ws-hero" data-track-section="workshop-hero">
+      <div class="ws-wrap">
+        <div class="ws-hero-copy">
+          <h1><span>נכנסים עם לפטופ.</span><span class="ws-balance">יוצאים עם CRM משלכם.</span></h1>
+          <p>ערב עבודה אחד לבעלי עסקים. Claude Code כותב את הקוד, אתם מחליטים מה המערכת עושה. לא צריך לדעת לתכנת.</p>
+          <div class="ws-hero-cta">
+            <a href={view.seatHref} class="ws-btn ws-btn--light" target="_blank" rel="noopener noreferrer" data-track="workshop-seat-hero"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 21l2.1-5.4A8.5 8.5 0 1 1 21 11.5z"></path></svg>אני רוצה מקום</a>
+            <WhoAnswersNote />
+          </div>
+        </div>
+        <div class="ws-hero-visual">
+          <div aria-hidden="true" class="ws-circle"></div>
+          <img src="/home/alex-cutout.webp" alt="אלכס, מעביר הסדנה" class="ws-portrait" />
+        </div>
       </div>
     </section>
 
-    <ArticleSection
-      data={article("workshops-teacher", "מי מעביר", {
-        paragraphs: [
-          "אני אלכס, מפתח ויזם. שבע שנים אני בונה מערכות, אפליקציות וסוכני AI לעסקים, ואני עובד עם Claude Code כל יום. בסדנה אני לא מרצה מול מצגת. אני עובר ביניכם עד שלכל אחד יש סוכן שעובד.",
-        ],
-      })}
-    />
-    {priceSection && <ArticleSection data={priceSection} />}
-    <ArticleSection
-      data={article("workshops-bring", "מה להביא", {
-        bullets: [
-          "מחשב נייד, Mac או Windows, ומטען.",
-          "מנוי Claude בתשלום, מסלול Pro, בערך 20 דולר לחודש. בלי מנוי אי אפשר לעבוד עם Claude Code. מדריך הכנה קצר נשלח אליכם לפני הסדנה.",
-          "טלפון עם וואטסאפ.",
-        ],
-      })}
-    />
-    <ArticleSection
-      data={article("workshops-group", "קבוצת וואטסאפ למשתתפים", {
-        paragraphs: ["אחרי הסדנה כולם מצטרפים לקבוצת וואטסאפ של המשתתפים. אם משהו נתקע בדרך, שואלים שם."],
-      })}
-    />
-
-    <section id="workshops-faq" dir="rtl" class="pg-section">
-      <div class="pg-wrap pg-wrap--reading">
-        <h2 class="pg-h2">שאלות נפוצות</h2>
-        <FaqList entries={faq} />
+    <section class="ws-example" data-track-section="workshop-example">
+      <div class="ws-wrap">
+        <div class="ws-card">
+          <div class="ws-card-list">
+            <div class="ws-crm">
+              <div class="ws-crm-head"><span class="ws-crm-title">הלקוחות שלי</span><span class="ws-crm-note">לקוחות לדוגמה</span></div>
+              {exampleClients.map((c) => (
+                <div class="ws-client">
+                  <div class="ws-client-who"><div class="ws-client-name">{c.name}</div><div class="ws-client-next">{c.next}</div></div>
+                  <span class:list={["ws-status", `ws-status--${c.tone}`]}>{c.status}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div class="ws-card-about">
+            <h2>זה מה שבונים</h2>
+            <p>מסך אחד שאומר מי הלקוחות שלכם, איפה כל אחד עומד ולמי חוזרים היום. אצלכם הוא ייראה אחרת, כי הוא נבנה מהתשובות שלכם.</p>
+          </div>
+        </div>
       </div>
     </section>
 
-    <section dir="rtl" class="pg-section ws-foot">
-      <div class="pg-wrap pg-wrap--reading">
-        <p class="ws-footline">Hand In Hand AI, {legal.legalName.he}. {footerFields.join(", ")}.</p>
+    <Steps />
+
+    <section class="ws-phases" data-track-section="workshop-phases">
+      <div class="ws-wrap">
+        <h2 class="ws-h2">העבודה מתחילה לפני הערב ונגמרת אחריו</h2>
+        <div class="ws-phase-row">
+          <div><h3>לפני: הכנה בבית</h3><p>מתקינים, פותחים חשבונות ובודקים שהכול עובד לפי רשימה קצרה. מי שרוצה עושה את זה איתי במפגש אונליין.</p></div>
+          <div><h3>הערב: בונים</h3><p>כל אחד על הלפטופ שלו ועל העסק שלו. עובדים עם לקוחות לדוגמה, לא עם פרטים אמיתיים.</p></div>
+          <div><h3>אחרי: שעה איתי</h3><p>עוברים יחד על המערכת שלכם לפני שנכנסים אליה לקוחות אמיתיים. השעה כלולה במחיר.</p></div>
+        </div>
       </div>
     </section>
+
+    <section data-track-section="workshop-fit">
+      <div class="ws-wrap ws-fit">
+        <div>
+          <h2 class="ws-h2">זה בשבילכם אם</h2>
+          <ul class="ws-checks">
+          <li><svg aria-hidden="true" class="ws-mark ws-mark--yes" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#25823a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"></path></svg><span>יש לכם עסק, והלקוחות מפוזרים בין פנקס, אקסל ווואטסאפ</span></li>
+          <li><svg aria-hidden="true" class="ws-mark ws-mark--yes" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#25823a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"></path></svg><span>אתם באים לעבוד ערב שלם, לא לצפות</span></li>
+          <li><svg aria-hidden="true" class="ws-mark ws-mark--yes" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#25823a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"></path></svg><span>אתם מוכנים להשקיע בהכנה בבית</span></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="ws-h2">וזה לא אם</h2>
+          <ul class="ws-checks">
+          <li><svg aria-hidden="true" class="ws-mark" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#b3372b" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg><span>אתם מפתחים שכבר עובדים עם Claude Code כל יום</span></li>
+          <li><svg aria-hidden="true" class="ws-mark" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#b3372b" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg><span>אתם מחפשים הרצאה על AI</span></li>
+          <li><svg aria-hidden="true" class="ws-mark" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#b3372b" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg><span>אתם צריכים מערכת גדולה עם חשבוניות ומלאי כבר מחר</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="seat" class="ws-seat" data-track-section="workshop-seat">
+      <div class="ws-wrap">
+        <div class="ws-seat-copy">
+          <h2 class="ws-h2">זה המחזור הראשון</h2>
+          <p>אין לי עדיין בוגרים להראות. יש לי {homeProfile.yearsInField} שנים בתחום ומערכות שאני בונה לעסקים, ואת אותה דרך עבודה אני מלמד כאן.</p>
+        </div>
+        <div class="ws-signup">
+          <div class="ws-facts">
+            {facts.map((f) => (
+              <div class="ws-fact">
+                <span class="ws-fact-label">{f.label}</span>
+                <span class="ws-fact-value">{f.value.placeholder ? <span class="ws-todo">{f.value.text}</span> : f.value.text}</span>
+              </div>
+            ))}
+          </div>
+          <div class="ws-includes">כולל את הערב, את הוראות העבודה לכל צעד ושעת מעבר אישית. מנוי Claude בתשלום לא כלול.</div>
+          <a href={view.seatHref} class="ws-btn ws-btn--green" target="_blank" rel="noopener noreferrer" data-track="workshop-seat-card"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 21l2.1-5.4A8.5 8.5 0 1 1 21 11.5z"></path></svg>אני רוצה מקום</a>
+          <WhoAnswersNote />
+        </div>
+      </div>
+    </section>
+
+    <section data-track-section="workshop-faq">
+      <div class="ws-wrap ws-faq">
+        <h2 class="ws-h2">שאלות לפני שנרשמים</h2>
+        <div class="ws-q"><h3>אף פעם לא כתבתי קוד. זה יעבוד?</h3><p>הערב בנוי למי שלא מתכנת. אתם עונים על שאלות, מאשרים תוכנית ובודקים את התוצאה בדפדפן. את הקוד כותב Claude Code.</p></div>
+        <div class="ws-q"><h3>מה צריך להביא?</h3><p>לפטופ שעבר את רשימת ההכנה, מטען ומנוי Claude בתשלום.</p></div>
+        <div class="ws-q"><h3>אפשר להכניס את הלקוחות האמיתיים שלי?</h3><p>לא באותו ערב. קודם עוברים יחד על המערכת בשעה האישית, ואז מכניסים אותם.</p></div>
+        <div class="ws-q"><h3>ואם אצטרך לבטל?</h3><p>{view.cancellation.placeholder ? <span class="ws-todo">{view.cancellation.text}</span> : view.cancellation.text}</p></div>
+      </div>
+    </section>
+
+    <footer class="ws-footer">
+      <div class="ws-wrap">
+        <span dir="ltr" class="ws-footer-brand">HandInHandAI</span>
+        <span>סדנת Claude Code לבעלי עסקים</span>
+      </div>
+    </footer>
   </div>
 </HomeDocumentShell>
-
-{/* Page-scoped behaviour and layout glue only, no look: touch-action so a
-    double tap never zooms (the 16px input rule is already in `ct-input`),
-    plus spacing for the few elements that have no class in the design system. */}
-<style is:global>
-  .ws-page a,
-  .ws-page button,
-  .ws-page input,
-  .ws-page select,
-  .ws-page textarea,
-  .ws-page summary,
-  .ws-page label {
-    touch-action: manipulation;
-  }
-  .ws-page .ws-hero-btn {
-    text-align: center;
-    padding-bottom: 24px;
-  }
-  .ws-page .ws-intro,
-  .ws-page .ws-footline {
-    color: hsl(var(--muted-foreground));
-    line-height: 1.7;
-    margin: 0 0 20px;
-  }
-  .ws-page .ws-foot {
-    padding: 24px 0 40px;
-  }
-  .ws-page .ws-footline {
-    font-size: 13px;
-    margin: 0;
-  }
-</style>
