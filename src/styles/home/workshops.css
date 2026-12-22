@@ -11,11 +11,6 @@
 .ws *,
 .ws *::before,
 .ws *::after { box-sizing: content-box; }
-/* shortcut: the shell always renders the site footer and floating button, so
-   they are hidden here; give HomeDocumentShell a switch if a second page needs it. */
-body:has(.ws) > footer.ft,
-body:has(.ws) > .fw { display: none; }
-
 .ws a,
 .ws button { touch-action: manipulation; }
 .ws a:focus-visible,
