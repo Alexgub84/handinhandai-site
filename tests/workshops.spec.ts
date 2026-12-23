@@ -174,7 +174,7 @@ test.describe("/workshops page", () => {
       "workshop-buy-card-2026-12-30",
       "workshop-ask-card",
       "workshops-examples",
-      ...["no-code", "claude-code", "not-finished", "real-customers", "ready-made", "cancel"].map((s) => `workshops-faq-${s}`),
+      ...["no-code", "claude-code", "not-finished", "real-customers", "ready-made", "running-cost", "cancel"].map((s) => `workshops-faq-${s}`),
       "workshop-buy-closing-2026-12-30",
       "workshop-ask-closing",
       "workshop-bar-to-dates",
@@ -386,7 +386,8 @@ test.describe("/workshops page", () => {
     for (const id of ["seat", "what", "video", "take", "evening", "why", "teacher", "who", "bring", "faq"]) {
       await expect(page.locator(`.ws #${id}`)).toHaveCount(1);
     }
-    await expect(page.locator(".ws details[open]")).toHaveCount(6);
+    await expect(page.locator(".ws details[open]")).toHaveCount(7);
+    await expect(page.locator('[data-track="workshops-faq-running-cost"]')).toHaveText("כמה עולה להחזיק את המערכת אחרי הסדנה?");
   });
 
   test("no card-or-Bit line and no link placeholder while there is no link", async ({ page }) => {
