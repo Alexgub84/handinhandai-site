@@ -1,16 +1,36 @@
 import { workshop as settings, type Workshop } from '../../../src/data/workshops.ts';
 import { classifyEnvironment } from '../../lib/environment.mjs';
 import { createPaymeClient, type PaymeClient, type PaymeEnv } from '../../lib/payme.ts';
-import { holdSeat, json, moveStatus, openDates, seatCap, setSaleId, validateSignUp } from '../../lib/registrations.ts';
+import {
+  createSashaClient,
+  handOff,
+  heldByHand,
+  holdSeat,
+  insertRegistered,
+  json,
+  moveStatus,
+  openDates,
+  sashaConfig,
+  seatCap,
+  setSaleId,
+  validateSignUp,
+  type SashaClient,
+  type SashaEnv,
+} from '../../lib/registrations.ts';
 
-interface Env extends PaymeEnv {
+interface Env extends PaymeEnv, SashaEnv {
   REGISTRATIONS_DB?: D1Database;
+  /** Exactly `payme` takes a payment; anything else only saves the sign-up. */
+  WORKSHOP_PAYMENT?: string;
 }
 
 interface Deps {
   client?: PaymeClient;
   now?: number;
   workshop?: Workshop;
+  sasha?: SashaClient;
+  /** Runs the hand-off after the answer. */
+  waitUntil?: (promise: Promise<unknown>) => void;
 }
 
 const MAX_BODY_BYTES = 4 * 1024;
@@ -29,15 +49,18 @@ async function readObject(request: Request): Promise<Record<string, unknown> | n
 // Never throws, and never logs a name, phone or email.
 export async function handleCheckout(request: Request, env: Env, deps: Deps = {}): Promise<Response> {
   const notOpen = () => json({ error: 'payment not open yet' }, 503);
-  if (!env.PAYME_ENV || !env.PAYME_SELLER_ID) return notOpen();
-  let client: PaymeClient;
-  try {
-    // Built even when a client is injected: it is what refuses a non-sandbox PAYME_ENV.
-    const real = createPaymeClient(env);
-    client = deps.client ?? real;
-  } catch (err) {
-    console.error('[WORKSHOP_CHECKOUT]', err instanceof Error ? err.message : err);
-    return notOpen();
+  const pay = env.WORKSHOP_PAYMENT === 'payme';
+  let client: PaymeClient | undefined;
+  if (pay) {
+    if (!env.PAYME_ENV || !env.PAYME_SELLER_ID) return notOpen();
+    try {
+      // Built even when a client is injected: it is what refuses a non-sandbox PAYME_ENV.
+      const real = createPaymeClient(env);
+      client = deps.client ?? real;
+    } catch (err) {
+      console.error('[WORKSHOP_CHECKOUT]', err instanceof Error ? err.message : err);
+      return notOpen();
+    }
   }
 
   try {
@@ -55,13 +78,33 @@ export async function handleCheckout(request: Request, env: Env, deps: Deps = {}
     const id = crypto.randomUUID();
     const url = new URL(request.url);
     const priceAgorot = workshop.priceIls * 100;
+    const full = () => json({ error: 'this date is full' }, 409);
+    const free = seatCap(workshop) - heldByHand(workshop, signUp.value.dateId);
+    const scopeEnv = classifyEnvironment(url.host);
+
+    if (!client) {
+      // Registered rows take no seat: without payment anyone could fill a date.
+      if (free <= 0) return full();
+      const added = await insertRegistered(db, { ...signUp.value, id, priceAgorot, env: scopeEnv }, now);
+      if (added) {
+        const config = sashaConfig(env);
+        const sasha = typeof config === 'string' ? config : (deps.sasha ?? createSashaClient(config));
+        const { name, phone, email, dateId } = signUp.value;
+        const sending = handOff(db, sasha, { signupId: id, name, phone, email, workshopDate: dateId }, now);
+        if (deps.waitUntil) deps.waitUntil(sending);
+        else await sending;
+      }
+      // A repeat gets the same answer, so it says nothing about who is registered.
+      return json({ registered: true }, 200);
+    }
+
     const held = await holdSeat(
       db,
-      { ...signUp.value, id, priceAgorot, env: classifyEnvironment(url.host), paymeEnv: env.PAYME_ENV },
-      seatCap(workshop),
+      { ...signUp.value, id, priceAgorot, env: scopeEnv, paymeEnv: env.PAYME_ENV ?? '' },
+      free,
       now,
     );
-    if (!held) return json({ error: 'this date is full' }, 409);
+    if (!held) return full();
 
     let sale: { url: string; paymeSaleId: string };
     try {
@@ -86,4 +129,5 @@ export async function handleCheckout(request: Request, env: Env, deps: Deps = {}
   }
 }
 
-export const onRequestPost: PagesFunction<Env> = (context) => handleCheckout(context.request, context.env);
+export const onRequestPost: PagesFunction<Env> = (context) =>
+  handleCheckout(context.request, context.env, { waitUntil: (promise) => context.waitUntil(promise) });

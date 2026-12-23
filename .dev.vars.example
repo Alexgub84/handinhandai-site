@@ -3,3 +3,8 @@
 PAYME_ENV=sandbox
 # Sandbox seller id: PayMe dashboard, Admin, API & Integration, on the test account.
 PAYME_SELLER_ID=
+# Exactly `payme` turns payment on; empty saves the sign-up with no payment.
+WORKSHOP_PAYMENT=
+# Hand-off to Sasha (https, or http on localhost). Empty: recorded as skipped.
+SASHA_INTAKE_URL=
+SASHA_INTAKE_SECRET=
