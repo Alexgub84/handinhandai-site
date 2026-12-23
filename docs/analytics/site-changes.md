@@ -33,6 +33,15 @@ mergedAt`.
 
 ---
 
+## 2026-12-23 — /workshops says the group size and both meetings' terms (#295)
+
+The sign-up card shows up to 10 participants instead of the "not set" mark. The
+online preparation meeting now reads one hour and mandatory, and the follow-up
+reads one hour one on one, online, in every place the page mentions it.
+
+**Numbers it should move:** none expected (the page is unlisted); split any
+workshop click comparison at this date.
+
 ## 2026-12-23 — /workshops: price shown, take-home block added (#292)
 
 The card and the phone bar show the price (890 shekels, VAT included), and the

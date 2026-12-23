@@ -38,7 +38,7 @@ export const workshop: Workshop = {
   ],
   videos: { build: null, talk: null },
   venue: null,
-  seats: null,
+  seats: 10,
   priceIls: 890,
   cancellation: null,
   paymentUrl: null,
