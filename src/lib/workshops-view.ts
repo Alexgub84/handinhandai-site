@@ -27,7 +27,7 @@ export interface WorkshopView {
   takeHome: typeof takeHome;
 }
 
-const NOT_SET = "טרם נקבע";
+const NOT_SET = "עוד לא נקבע";
 const LABELS = { evening: "ערב", morning: "בוקר" } as const;
 
 const fact = (value: string | null, missing: string = NOT_SET): Fact =>
@@ -66,7 +66,7 @@ export function buildWorkshopView(w: Workshop): WorkshopView {
     venue: fact(w.venue),
     seats: fact(w.seats === null ? null : `עד ${w.seats} משתתפים`),
     price: fact(w.priceIls === null ? null : `${w.priceIls} שקלים, כולל מע״מ`),
-    cancellation: fact(w.cancellation, "תנאי הביטול טרם נקבעו"),
+    cancellation: fact(w.cancellation, "תנאי הביטול עוד לא נקבעו"),
     paymentUrl: w.paymentUrl,
     takeHome,
   };
