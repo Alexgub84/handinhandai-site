@@ -153,6 +153,13 @@ test.describe("/workshops page", () => {
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "index, follow, max-image-preview:large");
   });
 
+  test("canonical and og:url carry the trailing slash the live site serves", async ({ page }) => {
+    await page.goto("/workshops");
+    const url = "https://handinhandai.com/workshops/";
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", url);
+    await expect(page.locator('meta[property="og:url"]')).toHaveAttribute("content", url);
+  });
+
   test("every pressable control carries its label", async ({ page }) => {
     await open(page);
     const labels = await page
