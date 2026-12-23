@@ -33,6 +33,17 @@ mergedAt`.
 
 ---
 
+## 2026-12-23 — /workshops says what the workshop gives and the whole process (#300)
+
+Copy a visitor reads changed: the headline now says one meeting instead of one
+evening, the hero button now says to get to know Alex, and Claude is written in
+Hebrew letters. The video under the hero button is now the one where Alex talks,
+and the screen recording moved under "who teaches" (both still placeholders; the
+`workshops-video-*` labels moved with their videos). One timeline stop was added
+(the written specification) and list items were added: two under "what you get",
+one under "included", one in the "why come" block, two under take-home. Section
+ids are unchanged.
+
 ## 2026-12-23 — /workshops opened to Google; its click labels completed (#298)
 
 `noindex` removed and `/workshops/` added to the sitemap. No visible change.

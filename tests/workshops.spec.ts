@@ -25,10 +25,10 @@ test.describe("workshop view model", () => {
     expect(workshop).toEqual({ ...EMPTY, seats: 10, priceIls: 890 });
   });
 
-  test("the price reads with VAT, and there are four take-home items", () => {
+  test("the price reads with VAT, and there are six take-home items", () => {
     const v = buildWorkshopView(workshop);
     expect(v.price).toEqual({ text: "890 שקלים, כולל מע״מ", placeholder: false });
-    expect(v.takeHome.items.map((i) => i.title)).toEqual(["התקנה מסודרת", "הסקילים שלי", "סטרטר מוכן", "איך בונים אפליקציה"]);
+    expect(v.takeHome.items.map((i) => i.title)).toEqual(["התקנה מסודרת", "הסקילים שלי", "סטרטר מוכן", "שיטות העבודה שלי", "השירותים שאני ממליץ עליהם", "איך בונים אפליקציה"]);
   });
 
   test("the example rows are the four drawn ones", () => {
@@ -145,7 +145,8 @@ test.describe("/workshops page", () => {
   test("title and main headline carry the search wording", async ({ page }) => {
     await page.goto("/workshops");
     await expect(page).toHaveTitle("בונים מערכת ניהול לקוחות לעסק קטן בסדנת קלוד קוד | HandInHandAI");
-    await expect(page.locator(".ws h1")).toHaveText("בונים CRM לניהול הלקוחות שלכם בערב אחד");
+    await expect(page.locator(".ws h1")).toHaveText("בונים CRM לניהול הלקוחות שלכם במפגש אחד");
+    await expect(page.locator(".ws h1")).not.toContainText("ערב אחד");
   });
 
   test("page is open to Google: index, follow", async ({ page }) => {
@@ -379,7 +380,7 @@ test.describe("/workshops page", () => {
     for (const label of ["workshop-ask-card", "workshop-ask-closing"]) {
       const href = (await page.locator(`[data-track="${label}"]`).getAttribute("href"))!;
       expect(href).toMatch(/^https:\/\/wa\.me\/972546340926\?text=/);
-      expect(new URL(href).searchParams.get("text")).toBe("היי אלכס, יש לי שאלה על סדנת Claude Code לבעלי עסקים");
+      expect(new URL(href).searchParams.get("text")).toBe("היי אלכס, יש לי שאלה על סדנת קלוד קוד לבעלי עסקים");
     }
     await expect(page.locator(".ws .ai-note")).toHaveCount(2);
     for (const id of ["seat", "what", "video", "take", "evening", "why", "teacher", "who", "bring", "faq"]) {
@@ -427,7 +428,7 @@ test.describe("/workshops page", () => {
     await expect(page.locator(".ws-bar > span > span")).toHaveText("890 שקלים, כולל מע״מ");
     const block = page.locator("#why .ws-home");
     await expect(block.locator(":scope > h3")).toHaveText("ומה אתם לוקחים הביתה");
-    await expect(block.locator(".ws-help > div")).toHaveCount(4);
+    await expect(block.locator(".ws-help > div")).toHaveCount(6);
   });
 
   test("group size and both meetings with their terms", async ({ page }) => {
@@ -437,13 +438,30 @@ test.describe("/workshops page", () => {
     await expect(seats.locator(".ws-todo")).toHaveCount(0);
     const included = page.locator("#seat .ws-included li");
     await expect(included.first()).toHaveText("מפגש הכנה אונליין, שעה (חובה)");
-    await expect(included.nth(3)).toHaveText("שעה איתי אחד על אחד, אונליין");
+    await expect(included).toHaveCount(6);
+    await expect(included.nth(1)).toHaveText("אפיון למערכת שלכם, שאני עובר עליו");
+    await expect(included.nth(4)).toHaveText("שעה איתי אחד על אחד, אונליין");
     const stops = page.locator("#evening .ws-stop");
     await expect(stops.first().locator("h3")).toHaveText("מפגש הכנה אונליין, שעה");
-    await expect(stops.first().locator("p")).toHaveText("המפגש הזה חובה. מתקינים הכול ביחד ובודקים שזה עובד אצלכם. ככה בערב מתחילים ישר לבנות");
+    await expect(stops.first().locator("p")).toHaveText("המפגש הזה חובה. נרשמים ביחד לשירותים הבסיסיים, מתקינים הכול ובודקים שזה עובד אצלכם. ככה בסדנה מתחילים ישר לבנות");
+    await expect(stops).toHaveCount(8);
+    await expect(stops.nth(1).locator("h3")).toHaveText("כותבים אפיון, ואני עובר עליו");
     await expect(stops.last().locator("h3")).toHaveText("שעה איתי אחד על אחד, אונליין");
     const text = await page.locator(".ws").innerText();
     for (const gone of ["פגישת המשך", "פגישת ההמשך", "נפגשים שוב"]) expect(text).not.toContain(gone);
+  });
+
+  test("Claude is written in Hebrew letters in everything a visitor reads", async ({ page }) => {
+    await page.goto("/workshops");
+    expect(await page.locator("body").innerText()).not.toContain("Claude");
+  });
+
+  test("the video section shows the talking video, the teacher section the screen recording", async ({ page }) => {
+    await page.goto("/workshops");
+    await expect(page.locator("#video .ws-video-label")).toHaveText("אלכס מספר על הסדנה");
+    await expect(page.locator("#video figcaption")).toHaveText("בקצרה, מי אני ואיך הסדנה עובדת");
+    await expect(page.locator("#teacher .ws-video-label")).toHaveText("בונים CRM מאפס");
+    await expect(page.locator("#teacher figcaption")).toHaveText("כמה דקות מהמסך שלי, ואני לא כותב שורת קוד. בלי קול, אפשר להגדיל למסך מלא");
   });
 
   test("viewport meta has no user-scalable or maximum-scale", async ({ page }) => {
