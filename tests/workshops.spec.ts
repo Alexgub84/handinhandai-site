@@ -20,8 +20,14 @@ const EMPTY: Workshop = {
 const missing = { text: "טרם נקבע", placeholder: true };
 
 test.describe("workshop view model", () => {
-  test("shipped data: the four dates, every other fact unset", () => {
-    expect(workshop).toEqual(EMPTY);
+  test("shipped data: the four dates and the price, every other fact unset", () => {
+    expect(workshop).toEqual({ ...EMPTY, priceIls: 890 });
+  });
+
+  test("the price reads with VAT, and there are four take-home items", () => {
+    const v = buildWorkshopView(workshop);
+    expect(v.price).toEqual({ text: "890 שקלים, כולל מע״מ", placeholder: false });
+    expect(v.takeHome.items.map((i) => i.title)).toEqual(["התקנה מסודרת", "הסקילים שלי", "סטרטר מוכן", "איך בונים אפליקציה"]);
   });
 
   test("the example rows are the four drawn ones", () => {
@@ -46,7 +52,7 @@ test.describe("workshop view model", () => {
     const set = (part: Partial<Workshop>) => buildWorkshopView({ ...EMPTY, ...part });
     expect(set({ venue: "תל אביב" }).venue).toEqual({ text: "תל אביב", placeholder: false });
     expect(set({ seats: 10 }).seats).toEqual({ text: "10", placeholder: false });
-    expect(set({ priceIls: 700 }).price).toEqual({ text: "700 ש״ח", placeholder: false });
+    expect(set({ priceIls: 700 }).price).toEqual({ text: "700 שקלים, כולל מע״מ", placeholder: false });
     expect(set({ cancellation: "ביטול עד יומיים לפני" }).cancellation).toEqual({
       text: "ביטול עד יומיים לפני",
       placeholder: false,
@@ -366,6 +372,15 @@ test.describe("/workshops page", () => {
         (n) => `workshop-${n}`,
       ),
     );
+  });
+
+  test("the price shows in the card and the bar, and the take-home block in why", async ({ page }) => {
+    await open(page, 390, 844);
+    await expect(page.locator("#seat dl")).toContainText("890 שקלים, כולל מע״מ");
+    await expect(page.locator(".ws-bar > span > span")).toHaveText("890 שקלים, כולל מע״מ");
+    const block = page.locator("#why .ws-home");
+    await expect(block.locator(":scope > h3")).toHaveText("ומה אתם לוקחים הביתה");
+    await expect(block.locator(".ws-help > div")).toHaveCount(4);
   });
 
   test("viewport meta has no user-scalable or maximum-scale", async ({ page }) => {

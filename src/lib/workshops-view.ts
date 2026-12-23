@@ -1,4 +1,4 @@
-import type { Workshop } from "../data/workshops";
+import { takeHome, type Workshop } from "../data/workshops";
 
 export interface Fact {
   text: string;
@@ -24,6 +24,7 @@ export interface WorkshopView {
   price: Fact;
   cancellation: Fact;
   paymentUrl: string | null;
+  takeHome: typeof takeHome;
 }
 
 const NOT_SET = "טרם נקבע";
@@ -64,8 +65,9 @@ export function buildWorkshopView(w: Workshop): WorkshopView {
     })),
     venue: fact(w.venue),
     seats: fact(w.seats === null ? null : String(w.seats)),
-    price: fact(w.priceIls === null ? null : `${w.priceIls} ש״ח`),
+    price: fact(w.priceIls === null ? null : `${w.priceIls} שקלים, כולל מע״מ`),
     cancellation: fact(w.cancellation, "תנאי הביטול טרם נקבעו"),
     paymentUrl: w.paymentUrl,
+    takeHome,
   };
 }

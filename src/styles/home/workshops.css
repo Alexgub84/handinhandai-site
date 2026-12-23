@@ -193,6 +193,9 @@
 .ws .ws-help > div { flex: 1 1 190px; border-top: 2px solid #7fc48e; padding-top: 14px; }
 .ws .ws-help h3 { margin-bottom: 6px; }
 .ws .ws-help p { font-size: 17px; line-height: 1.55; color: #e6f2e8; }
+.ws .ws-home { display: flex; flex-direction: column; gap: 18px; }
+.ws .ws-home > h3 { font-size: 24px; }
+.ws .ws-home > p { font-size: 20px; line-height: 1.6; text-wrap: pretty; }
 .ws .ws-why-end { font-size: 18px; line-height: 1.6; color: #e6f2e8; text-wrap: pretty; }
 
 /* teacher */

@@ -39,9 +39,21 @@ export const workshop: Workshop = {
   videos: { build: null, talk: null },
   venue: null,
   seats: null,
-  priceIls: null,
+  priceIls: 890,
   cancellation: null,
   paymentUrl: null,
+};
+
+/** The "what you take home" block inside the why section. */
+export const takeHome = {
+  title: "ומה אתם לוקחים הביתה",
+  items: [
+    { title: "התקנה מסודרת", text: "מתקינים ביחד את כל מה שצריך, והלפטופ שלכם מוכן לעבודה" },
+    { title: "הסקילים שלי", text: "הסקילים שאני עובד איתם כל יום, מותקנים אצלכם" },
+    { title: "סטרטר מוכן", text: "פרויקט התחלתי ממני, וממנו בונים את המערכת" },
+    { title: "איך בונים אפליקציה", text: "מהרעיון ועד מערכת שעולה לאוויר, שלב שלב" },
+  ],
+  after: "עם מה שלמדתם והתקנתם אתם ממשיכים לבד, ובונים לעסק מערכות שעובדות באמת מול לקוחות, לא דמו.",
 };
 
 /** Invented example clients shown on the CRM figure. */

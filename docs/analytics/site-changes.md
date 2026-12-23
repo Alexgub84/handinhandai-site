@@ -33,6 +33,12 @@ mergedAt`.
 
 ---
 
+## 2026-12-23 — /workshops: price shown, take-home block added (#292)
+
+The card and the phone bar show the price (890 shekels, VAT included), and the
+"why come" section has a new block on what participants take home. No new
+section id and no new click label.
+
 ## 2026-12-23 — /workshops: new layout, purchase button, list of dates (#292)
 
 Still unlisted and noindex, not deployed by this change. One-page course layout

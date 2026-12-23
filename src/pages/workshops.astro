@@ -271,6 +271,13 @@ const videos = {
           <div class="ws-help">
             {help.map((h) => <div><h3>{h.title}</h3><p>{h.text}</p></div>)}
           </div>
+          <div class="ws-home">
+            <h3>{view.takeHome.title}</h3>
+            <div class="ws-help">
+              {view.takeHome.items.map((t) => <div><h3>{t.title}</h3><p>{t.text}</p></div>)}
+            </div>
+            <p>{view.takeHome.after}</p>
+          </div>
           <p class="ws-why-end">אם אתם מסתדרים לבד עם סרטונים, מעולה, אתם לא צריכים את הסדנה.</p>
         </section>
 
@@ -360,7 +367,7 @@ const videos = {
     </footer>
 
     <div class="ws-bar">
-      <span><b>ערב אחד, פרונטלי</b><span>מחיר: {view.price.text}</span></span>
+      <span><b>ערב אחד, פרונטלי</b><span>{view.price.text}</span></span>
       <a class="ws-bar-btn" href="#dates" data-track="workshop-bar-to-dates">לתשלום</a>
     </div>
   </div>
