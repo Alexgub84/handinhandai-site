@@ -260,3 +260,8 @@ The headline question (the page says "one evening", 6.1 is a morning) got no ans
 - 2026-12-23, workshop page: approval to build the drawn price and take-home block. Alex, on the Claude Design drawing: "You're right. Build what you thought."
 
 - 2026-12-23, workshop page, go live. Alex: "Okay, we need to add this preview image, like for metadata, and to make sure we have now rules to have metadata always, and publish it." Ruling: the class picture is the page link picture (public/og/workshops/og.jpg, set since commit 1c0b1ea); the standing rule is the link preview rule of 2026-12-03 in the global guide and the OG section of CLAUDE.md; publish it is his word to merge pull request 293 and put /workshops live.
+
+## 2026-12-23, workshop format and seats
+
+Alex, 2026-12-23, verbatim: "we need to add it's up to 10 people / we need to write that mandatory one hour first online meeting / the workshop / and one hour with me one on one online after that"
+Issue #295.

@@ -64,7 +64,7 @@ export function buildWorkshopView(w: Workshop): WorkshopView {
       picked: i === pick,
     })),
     venue: fact(w.venue),
-    seats: fact(w.seats === null ? null : String(w.seats)),
+    seats: fact(w.seats === null ? null : `עד ${w.seats} משתתפים`),
     price: fact(w.priceIls === null ? null : `${w.priceIls} שקלים, כולל מע״מ`),
     cancellation: fact(w.cancellation, "תנאי הביטול טרם נקבעו"),
     paymentUrl: w.paymentUrl,

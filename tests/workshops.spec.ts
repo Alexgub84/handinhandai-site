@@ -20,8 +20,8 @@ const EMPTY: Workshop = {
 const missing = { text: "טרם נקבע", placeholder: true };
 
 test.describe("workshop view model", () => {
-  test("shipped data: the four dates and the price, every other fact unset", () => {
-    expect(workshop).toEqual({ ...EMPTY, priceIls: 890 });
+  test("shipped data: the four dates, ten seats and the price, every other fact unset", () => {
+    expect(workshop).toEqual({ ...EMPTY, seats: 10, priceIls: 890 });
   });
 
   test("the price reads with VAT, and there are four take-home items", () => {
@@ -51,7 +51,7 @@ test.describe("workshop view model", () => {
   test("each filled fact drops its own placeholder", () => {
     const set = (part: Partial<Workshop>) => buildWorkshopView({ ...EMPTY, ...part });
     expect(set({ venue: "תל אביב" }).venue).toEqual({ text: "תל אביב", placeholder: false });
-    expect(set({ seats: 10 }).seats).toEqual({ text: "10", placeholder: false });
+    expect(set({ seats: 8 }).seats).toEqual({ text: "עד 8 משתתפים", placeholder: false });
     expect(set({ priceIls: 700 }).price).toEqual({ text: "700 שקלים, כולל מע״מ", placeholder: false });
     expect(set({ cancellation: "ביטול עד יומיים לפני" }).cancellation).toEqual({
       text: "ביטול עד יומיים לפני",
@@ -381,6 +381,22 @@ test.describe("/workshops page", () => {
     const block = page.locator("#why .ws-home");
     await expect(block.locator(":scope > h3")).toHaveText("ומה אתם לוקחים הביתה");
     await expect(block.locator(".ws-help > div")).toHaveCount(4);
+  });
+
+  test("group size and both meetings with their terms", async ({ page }) => {
+    await open(page);
+    const seats = page.locator("#seat dl > div", { hasText: "כמה מקומות" }).locator("dd");
+    await expect(seats).toHaveText("עד 10 משתתפים");
+    await expect(seats.locator(".ws-todo")).toHaveCount(0);
+    const included = page.locator("#seat .ws-included li");
+    await expect(included.first()).toHaveText("מפגש הכנה אונליין, שעה (חובה)");
+    await expect(included.nth(3)).toHaveText("שעה איתי אחד על אחד, אונליין");
+    const stops = page.locator("#evening .ws-stop");
+    await expect(stops.first().locator("h3")).toHaveText("מפגש הכנה אונליין, שעה");
+    await expect(stops.first().locator("p")).toHaveText("המפגש הזה חובה. מתקינים הכול ביחד ובודקים שזה עובד אצלכם. ככה בערב מתחילים ישר לבנות");
+    await expect(stops.last().locator("h3")).toHaveText("שעה איתי אחד על אחד, אונליין");
+    const text = await page.locator(".ws").innerText();
+    for (const gone of ["פגישת המשך", "פגישת ההמשך", "נפגשים שוב"]) expect(text).not.toContain(gone);
   });
 
   test("viewport meta has no user-scalable or maximum-scale", async ({ page }) => {
