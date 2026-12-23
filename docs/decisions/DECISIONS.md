@@ -180,3 +180,71 @@ Reading (manager): the page and the sharing picture are not approved. First job 
 Alex, same day, later, verbatim: "Yes, it's good to answer about why not free video. So we may say things that you found as a reference and to say what I like to say, that means that you have me. I guide you and I do follow-up session with you later, and then I have a WhatsApp group that I can answer you, and I need you to take example from worldwide workshops, not only Israeli workshops for the site. I need to find the best one. Add this as issue so I can begin new session."
 
 Reading (manager): the free-videos question goes ON the page, answered with him: he guides, a follow-up session, a WhatsApp group where he answers. References are worldwide; one best page is chosen as the model. This settles the earlier ambiguous "We don't need to mention this" for the free-videos question; tool names stay off. Tracked in issue 291.
+
+## 2026-12-22, later session: the workshop page gets a new layout, drawn before building (issue #291)
+
+Alex, 22 Dec 2026, verbatim: "Continue working on last issue on building a landing page."
+
+Rulings (manager, on that instruction and his words of the same day recorded above; not yet approved by him):
+- Main model: the Maven workshop page of AI Build Lab ("Install an AI Agent Team + HQ in One Day (w/o Coding Skills)"), read in Brave on 22 Dec. Reasons: same offer (one session, non-coders, leave with a working system), the teacher's face beside the headline, a sign-up card that stays in view the whole way down, and an order of what you get, the agenda, the teacher, who it is for, what is included, questions. Pages looked at and not chosen: High Intent Labs (three formats, proof by quotes we do not have), Every (essay style, membership bundle), Isadora and Co (no dates, interest list), Moro Vision (tool logos up front), Zerem Academy (photos of past rooms and countdown seats).
+- Drawn as a second page, "New layout", in the same Claude Design file; the first version is kept on its own page. Not built into the repo until Alex says yes.
+- The promise is a working CRM. The online setup session is stated as part of the offer and is the first stop of "how it works". The free-videos question is answered with him: guiding in the evening, a follow-up session, a WhatsApp group where he answers. The line about customers scattered in WhatsApp is gone. The seat button says it opens WhatsApp. GitHub, Railway and Vercel are not named.
+- Left out from the model on purpose: star rating, alumni reviews, graduate counts, sold-out line.
+- Date, hours, place, seats, price and cancellation terms stay marked placeholders.
+
+Alex, 22 Dec 2026, verbatim, on the drawn layout: "First, you don't need to say that it's first time. Just dismiss this and think about places about video or something that we need to share there."
+Applied to the drawing: no mention of a first cohort anywhere on the page. Two marked video places and one button: a screen video of him building a CRM, as its own section right after the promise, reached from a "see how it looks" button under the headline; and a short video of him talking, in the teacher section. Neither video is filmed; both show as marked placeholders.
+
+Alex, 22 Dec 2026, verbatim, after the updated drawing: "OK, create issue so I can clear the context and build it in the next session."
+Reading (manager): the drawing is accepted for building as drawn. Tracked in issue #292.
+
+Alex, 2026-12-22, after issue #292 was opened, about the sharing picture: "Okay, so for the picture, what you needed, you can communicate to another process that created images and ask it to create image. So give it instructions and you can have first one run."
+Reading: the sharing picture (still carrying the old headline) may be ordered from the other session that makes images, one first run. Not started: the session he means could not be identified from the open sessions; asked him which one.
+Later the same day the image session ("Ai gen images", ~/Projects/image-studio) introduced itself on his word. Order sent: sharing card 1200x630, built in HTML, new headline, two variants (existing cut-out on the orange circle; a new picture of Alex at a laptop), delivered to local/design/workshop-page-v2/share/, nothing into the site before his approval.
+Delivered the same day: share-a.jpg (existing cut-out on the orange circle) and share-b.jpg (new generated picture of Alex in a grey hoodie at a laptop), both 1200x630, under 100 KB, in local/design/workshop-page-v2/share/. Looked at by the site session: Hebrew matches the order, nothing forbidden. Waiting for his pick; neither is in the site.
+Relayed by the image session (not said to this session), Alex, 2026-12-22, on the first version B: "No. It should be in front of the class. If you do this, so in front of the class. And something relevant. I allow you to do another one." Version B was rebuilt: Alex standing in front of a class, six seated participants at laptops, as a photo panel on the left. The participants are generated people, not a photo of a real evening; that point is put to him before any pick. No pick yet between A and B.
+Relayed by the image session, Alex, 2026-12-22, on the second version B: "The image should be me standing in front of the desk with computer, and I look in this image much bigger, like all dimensions much bigger. But it's good that we have I stand in front of the screen of my Mac screen and looking at the crowd, and people are sitting, and the dressing should be diverse." Version B rebuilt a second time on that. He is steering the picture with the image session directly; this session waits for his pick and looks at the picked file before it goes anywhere.
+Relayed by the image session, Alex, 2026-12-22, shown the two class views: "Imkike the second" (read there as: I like the second, the side view). share-b.jpg is now that view. This is a liking of the picture, not yet his word that it goes on the site as the sharing picture; asked him.
+Alex, 2026-12-22, to this session, on the side-view class card: "lets try better" and "more realistic". Ordered from the image session: one more run of the same scene made to read as a plain photo of a real evening (ordinary light, people mid-action with laptops, a lived-in room), two candidates next to the current one. Still no word from him that the picture goes on the site.
+Delivered on that order: share-b1.jpg (same side view, a little more lived-in, one laptop among the participants) and share-b2.jpg (a fresh phone-photo view, every participant at a laptop, Alex small at the left edge). share-b.jpg kept. The image session reported about 16 cents spent on the two pictures. Waiting for his pick.
+Relayed by the image session, Alex, 2026-12-22, on share-b2.jpg: "I liked the second one ... I look like from a side. I wanted to create the space like with transparent windows, like much more looking exclusive, like open space, like some room in some open space." Two glass-room versions delivered as share-b3.jpg (two laptop lids show a logo, not usable as is) and share-b4.jpg. About 16 cents more spent there. He is choosing with the image session; no pick yet, nothing in the site.
+Relayed by the image session, Alex, 2026-12-22, after seeing the two glass-room versions: "the image for the publishing, it's the second image." Read there as share-b4.jpg (glass room on a high floor, no logos). Looked at by the site session: Hebrew correct, 1200x630. Open: whether "the publishing" means the Facebook post, the page's sharing picture, or both; asked him. Not in the site, not in issue #292.
+Relayed by the image session, Alex, 2026-12-22, on share-b4.jpg: "people said it's not my look, my eyes, the way I'm staring. So maybe try something better." share-b4.jpg is on hold. A replacement, share-b5.jpg (same glass room, camera closer, his face three-quarters to the camera), waits for his yes. No picture is picked.
+Relayed by the image session, Alex, 2026-12-22, on share-b5.jpg: "Yes! This is great". share-b5.jpg (source share-b5.html, photo class-glass-look.jpg) is the approved class picture for publishing the workshop. share-b4.jpg is superseded, share-b3.jpg must not be used. Still open, asked of him here: page link picture, Facebook post, or both. Not in the site; issue #292 does not include it.
+
+Alex, 2026-12-23, verbatim, after the publishing picture was approved: "We should have a purchase option here"
+Reading: the workshop page offers buying a seat, not only a WhatsApp request. This follows the earlier line in this file ("Each workshop has a sign-up with payment") and the rule that a workshop with a payment link opens that link.
+Applied to the drawing (Claude Design, both widths), not to the site:
+- Sign-up card: the main button is now "pay and save a seat" (green, card icon), a line under it says card or Bit and shows the payment link as a marked placeholder, and the WhatsApp button stays under it as the second, outlined button for a question before paying, with the existing "talk to Alex" line.
+- Closing block: the same pair, pay first, WhatsApp second.
+- Phone bottom bar: the button reads "to payment" and still jumps to the sign-up card.
+- The payment link and the price come from the settings file. With no payment link set, the pay button and its line are not shown and the WhatsApp button is the main one, as in the first build.
+Not done and not allowed without his word: opening an account with a payment provider, connecting real payment, any charge. Cancellation terms and a privacy link are needed before a real payment link goes on the page.
+
+Alex, 2026-12-23, verbatim, asked whether the approved class picture is for the page's link picture, a Facebook post, or both: "Page" and "Maybe later post".
+Ruling: share-b5.jpg is the workshop page's sharing picture and is built in with the page (issue #292). A picture for a Facebook post is not ordered now; it waits for his word.
+
+Alex, 2026-12-23, verbatim: "Add putchas ebutton" and "Well connect payment later".
+Ruling, replacing yesterday's rule that the pay button is hidden when no payment link is set: the purchase button is always on the page, as drawn (sign-up card, closing block, phone bottom bar). Until payment is connected it opens WhatsApp to Alex with a ready message that the person wants to buy a seat, and the press is recorded as its own event, so the demand test counts who pressed buy. When a payment link is set in the settings file the same button opens that link, with no other change. The line about card or Bit shows only when a payment link is set, so the page never promises a payment that is not there. Manager's decision on where the button leads meanwhile; change it if he says otherwise.
+
+Alex, 2026-12-23, verbatim: "Need 2 next workshop dates"
+Applied to the drawing (Claude Design, both widths): the sign-up card shows the two next evenings as two choices, one picked, each with its date and hours; both are marked placeholders until he sets them in the settings file. Price, place and seats stay above them.
+
+Alex, 2026-12-23, verbatim, minutes later: "No whatsapp" and "Purchase ans for mow fake mags for thank you"
+Reading: the purchase button does not open WhatsApp (this cancels the manager's decision of the same day). For now a press on purchase shows a thank-you message with no payment behind it, and the press is counted. Open, asked of him: whether the thank-you asks for a phone number, and whether the separate WhatsApp question button also goes. The thank-you wording must not say a payment was taken or a seat was bought, since neither happened. Not drawn yet.
+
+Alex, 2026-12-23, verbatim, after being shown the purchase button, the two dates and asked "with phone / count only": "Good" and "Deploy".
+Reading: the drawing is accepted and he wants the page live. Nothing was built at that moment, so the build of issue #292 starts in this session instead of the next one. "Good" did not choose between a phone field and a count; the smaller thing that matches his words ("fake" thank-you message) is built: a thank-you message with no form, the press counted with the picked evening, and the WhatsApp button under it for whoever wants to be told when payment opens. A phone field is added only on his word.
+Thank-you state drawn in Claude Design as a third frame ("After pressing purchase"): thanks, the press is noted for this evening, payment is not open yet and nothing was charged, write to me to be told when it opens.
+Deploy: his rule stands that the built page is looked at, at 390 and 1440, on the exact commit, before it goes live. His "Deploy" is recorded as the instruction; the merge happens after the built page passed the checks and he has the before/after in front of him.
+
+Alex, 2026-12-23, verbatim, the workshop dates:
+"27/12 17:00 write sold out
+30/12 first at 17:00 - 21:00 erite evening
+6/1 write 10:00 - 14:00 morning
+13/1 17:00"
+Ruling: four dates in the sign-up card, in this order: Sunday 27.12.2026 17:00, shown as sold out and not selectable; Wednesday 30.12.2026 17:00 to 21:00, labelled evening, picked by default; Wednesday 6.1.2027 10:00 to 14:00, labelled morning; Wednesday 13.1.2027 17:00 (no end hour and no label given, none invented). This replaces "two next dates" of the same day. Drawn in Claude Design, both widths. Raised with him: "sold out" is a fact visitors rely on, and the page headline says "one evening" while 6.1 is a morning.
+
+Alex, 2026-12-23, verbatim: "30/12 last places" and "And deploy".
+Applied to the drawing: the 30.12 row carries a "last places" mark. Sent to the build as an optional note on an entry.
+Held by the manager and put to him before anything goes live: on the same page the price, the place and the number of seats are "not set", there is no payment and the purchase press ends in a thank-you with no sale. A visitor reads "sold out" on 27.12 and "last places" on 30.12 as seats really taken. The two marks go live only on his word that they are true for those dates; otherwise the dates go live without them. The headline question (evening against a morning date) is also still open.

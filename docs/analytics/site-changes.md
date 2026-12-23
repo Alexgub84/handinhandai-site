@@ -33,6 +33,23 @@ mergedAt`.
 
 ---
 
+## 2026-12-23 — /workshops: new layout, purchase button, list of dates (#292)
+
+Still unlisted and noindex, not deployed by this change. One-page course layout
+with a sign-up card, a list of dates to pick from, and a purchase button in
+three places (card, closing block, phone bar). No payment link is set, so a
+press shows a thank-you and charges nothing.
+
+New click labels: `workshop-buy-card-<date>`, `workshop-buy-closing-<date>`,
+`workshop-buy-bar-<date>` (`<date>` is the picked `YYYY-MM-DD`, `none` when no
+date is open), `workshop-ask-card`, `workshop-ask-closing`,
+`workshop-ask-thanks` (the card's WhatsApp button after a press),
+`workshop-hero-video`. `workshop-seat-header` stays. Gone:
+`workshop-seat-hero`, `workshop-seat-card`, `workshop-step-1` to
+`workshop-step-6`.
+
+**Numbers it should move:** none until the address is shared.
+
 ## 2026-12-22 09:47 UTC — /workshops rebuilt: one evening, build a CRM (#288)
 
 Still unlisted and noindex, not deployed by this change. One in-person evening

@@ -86,6 +86,16 @@ test.describe("workshop view model", () => {
   });
 });
 
+test("sharing picture: the workshop's own, served and under 300 KB", async ({ request }) => {
+  const html = await (await request.get("/workshops")).text();
+  const og = new URL(html.match(/<meta property="og:image" content="([^"]+)"/)![1]);
+  expect(og.pathname).toBe("/og/workshops/og.jpg");
+  const image = await request.get(og.pathname);
+  expect(image.status()).toBe(200);
+  expect(image.headers()["content-type"]).toBe("image/jpeg");
+  expect((await image.body()).length).toBeLessThan(300 * 1024);
+});
+
 const open = async (page: Page, width = 1440, height = 900): Promise<void> => {
   await page.setViewportSize({ width, height });
   await page.goto("/workshops");
