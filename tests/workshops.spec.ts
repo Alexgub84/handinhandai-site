@@ -17,7 +17,7 @@ const EMPTY: Workshop = {
   cancellation: null,
   paymentUrl: null,
 };
-const missing = { text: "טרם נקבע", placeholder: true };
+const missing = { text: "עוד לא נקבע", placeholder: true };
 
 test.describe("workshop view model", () => {
   test("shipped data: the four dates, ten seats and the price, every other fact unset", () => {
@@ -44,7 +44,7 @@ test.describe("workshop view model", () => {
     expect(v.venue).toEqual(missing);
     expect(v.seats).toEqual(missing);
     expect(v.price).toEqual(missing);
-    expect(v.cancellation).toEqual({ text: "תנאי הביטול טרם נקבעו", placeholder: true });
+    expect(v.cancellation).toEqual({ text: "תנאי הביטול עוד לא נקבעו", placeholder: true });
     expect(v.paymentUrl).toBeNull();
   });
 
@@ -136,6 +136,12 @@ test.describe("/workshops page", () => {
     await page.clock.setFixedTime(new Date("2026-12-23T12:00:00"));
   });
 
+  test("title and main headline carry the search wording", async ({ page }) => {
+    await page.goto("/workshops");
+    await expect(page).toHaveTitle("בונים מערכת ניהול לקוחות לעסק קטן בסדנת קלוד קוד | HandInHandAI");
+    await expect(page.locator(".ws h1")).toHaveText("בונים CRM לניהול הלקוחות שלכם בערב אחד");
+  });
+
   test("page is noindex", async ({ page }) => {
     await page.goto("/workshops");
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
@@ -223,7 +229,7 @@ test.describe("/workshops page", () => {
         await expect(thanks).toBeInViewport({ ratio: 1 });
         await expect(thanks).toBeFocused();
         await expect(thanks).toHaveAttribute("role", "status");
-        await expect(thanks).toContainText("התשלום עוד לא פתוח, ולא חויבתם על כלום.");
+        await expect(thanks).toContainText("התשלום עוד לא פתוח, אז לא שילמתם כלום.");
         await expect(buy(page, "card")).toBeHidden();
         await expect(buy(page, "closing")).toBeHidden();
         await expect(page.locator(".ws-bar")).toBeHidden();
@@ -265,9 +271,9 @@ test.describe("/workshops page", () => {
     const rows = page.locator("label.ws-evening");
     const radios = page.locator('input[name="ws-evening"]');
     await expect(rows).toHaveCount(4);
-    await expect(page.locator("#seat legend")).toHaveText("המועדים הקרובים, בחרו אחד");
+    await expect(page.locator("#seat legend")).toHaveText("התאריכים הקרובים, בחרו אחד");
     await expect(radios.nth(0)).toBeDisabled();
-    await expect(rows.nth(0)).toContainText("אזלו המקומות");
+    await expect(rows.nth(0)).toContainText("נגמרו המקומות");
     await expect(radios.nth(1)).toBeChecked();
     await rows.nth(0).click({ force: true });
     await expect(radios.nth(0)).not.toBeChecked();
@@ -332,13 +338,13 @@ test.describe("/workshops page", () => {
     for (const label of ["workshop-ask-card", "workshop-ask-closing"]) {
       const href = (await page.locator(`[data-track="${label}"]`).getAttribute("href"))!;
       expect(href).toMatch(/^https:\/\/wa\.me\/972546340926\?text=/);
-      expect(new URL(href).searchParams.get("text")).toBe("היי אלכס, אשמח לשמור מקום בסדנת Claude Code לבעלי עסקים");
+      expect(new URL(href).searchParams.get("text")).toBe("היי אלכס, יש לי שאלה על סדנת Claude Code לבעלי עסקים");
     }
     await expect(page.locator(".ws .ai-note")).toHaveCount(2);
     for (const id of ["seat", "what", "video", "take", "evening", "why", "teacher", "who", "bring", "faq"]) {
       await expect(page.locator(`.ws #${id}`)).toHaveCount(1);
     }
-    await expect(page.locator(".ws details[open]")).toHaveCount(4);
+    await expect(page.locator(".ws details[open]")).toHaveCount(6);
   });
 
   test("no card-or-Bit line and no link placeholder while there is no link", async ({ page }) => {

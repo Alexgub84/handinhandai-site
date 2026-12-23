@@ -33,6 +33,14 @@ mergedAt`.
 
 ---
 
+## 2026-12-23 — /workshops copy rewritten from the Hebrew and Google reads (#294)
+
+The title, description, main headline, the line above it, both purchase buttons,
+the WhatsApp button and its prefilled message, and many body lines changed
+wording. Two questions were added ("what is Claude Code", "why not buy a ready
+system") and the Claude subscription line now states a monthly price. The page
+stays noindex and unlisted. Click labels are unchanged.
+
 ## 2026-12-23 — /workshops says the group size and both meetings' terms (#295)
 
 The sign-up card shows up to 10 participants instead of the "not set" mark. The

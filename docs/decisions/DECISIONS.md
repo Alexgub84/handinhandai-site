@@ -261,6 +261,84 @@ The headline question (the page says "one evening", 6.1 is a morning) got no ans
 
 - 2026-12-23, workshop page, go live. Alex: "Okay, we need to add this preview image, like for metadata, and to make sure we have now rules to have metadata always, and publish it." Ruling: the class picture is the page link picture (public/og/workshops/og.jpg, set since commit 1c0b1ea); the standing rule is the link preview rule of 2026-12-03 in the global guide and the OG section of CLAUDE.md; publish it is his word to merge pull request 293 and put /workshops live.
 
+## 2026-12-23, workshops page Hebrew review and a question post for groups
+
+Alex, 23 Dec 2026, verbatim: "First, create the issue. We need to review the
+landing page. There are some things in Hebrew there that's still not good."
+Issue #294. Read as: the landing page is /workshops (live since #293). Ruling
+(manager): copy only, every replacement line is shown to him on a
+right-to-left page and goes in only on his yes.
+
+Alex, same message, verbatim: "I wanted to create a post that we publish in
+different groups and we ask people, we say that I'm building, I'm working
+with businesses to build apps and CRM for them. And a lot of people, so a
+small business owners trying to build CRMs for themselves with Cloud Code
+and they encounter different problems, security problems or other stuff,
+and I decided to create a practical workshop where I give people tools and
+guide them to build their own CRM. It includes one online meeting for
+preparation and an in-person workshop, and we don't need to say this, just
+a practical workshop. So I would like to learn from people what they
+struggle with while they're building a system for themselves."
+Read as: the post says "a practical workshop" and does not describe its
+format (one online meeting plus one in person). Its purpose is to learn what
+people struggle with, so it ends on a question, not on a sale.
+
+Alex, 23 Dec 2026, on the two post versions, verbatim: "I like much more the
+second one. First, I don't like a lot of English inside Hebrew wording, so
+if you can write Claude Code in Hebrew, so do it, and you may, we may say
+that I'm, I have experience, yes, good, so just this."
+Applied: version 2 is the post. Claude Code is written in Hebrew letters,
+CRM stays in Latin once and is "the system" after that. Standing rule from
+this: Hebrew under his name carries as little Latin as possible; a product
+name that reads naturally in Hebrew letters is written in Hebrew letters.
+
+Alex, 23 Dec 2026, verbatim: "for the post use the photo from crm page".
+Applied: the question post goes out with the photo of him in front of the
+class that the workshop page's sharing picture is built on, without the
+card's words (a question post, not a sales card).
+
+Alex, 23 Dec 2026, verbatim: "Okay, add those two issues. I'll read your
+comments, and I need you to launch another agent to review what wrote on the
+page, to go to see what people are looking for on Google for businesses, so
+our audience is businesses, and so on. And I think that the other thing is
+to publish a post in Vibe Coding group and businesses group to ask people
+this. It should be very clear that I want to learn from people. I'm not
+offering anything, and I told you which writing is the best. So post this
+post with my image from this page. So that asking people what are their
+problems, then they're building their own system."
+Applied: (1) the post is version 2 plus one explicit line that he sells
+nothing and wants to learn; it is published in a vibe coding group and a
+business owners group with the class photo. (2) A separate read of the
+workshop page copy against what business owners search on Google in Hebrew,
+read off Google itself; it feeds issue #294. (3) "those two issues" read as
+lines 7 and 8 of the format change (the two stiff answers in the questions):
+loosened, then the format change goes live on his "Okay".
+
+Alex, 23 Dec 2026, verbatim, after the post went live in Vibe Coding Israel:
+"Okay, so the post is great. You can publish in other vibe coding groups and
+on my personal wall as well." Applied: the same text and photo go on his
+wall now and into the other vibe coding groups from the group research, one
+group an hour, per his own rule against two groups in the same hour.
+
+Alex, 23 Dec 2026, verbatim: "and I needed to publish it in different. There
+were some different groups that I'm a member of, like small business owners
+and all kind of stuff like this." Applied: the post also goes to the
+business owner groups he is a member of whose rules allow it, in the same
+one-group-an-hour queue as the vibe coding groups.
+
+Alex, 23 Dec 2026, on the pace of posting into groups: several groups
+inside one to two hours is allowed, a few minutes between groups. His exact
+words are in the private record (second-brain, knowledge/claude-incidents.md).
+
+Alex, 23 Dec 2026, verbatim, on the two lists of proposed lines for the
+workshop page: "Proposed line to workshop page. You better add what we
+decided. It's better to add them and we'll review later and remove what's
+not needed." Applied (issue #294): every proposed line from both lists goes
+into the page now; he reviews on the live page and names what to remove.
+Ruling (manager): where both lists change the same line, the Google
+proposal is taken; no layout change; the page stays hidden from Google
+(his open question, default hidden).
+
 ## 2026-12-23, workshop format and seats
 
 Alex, 2026-12-23, verbatim: "we need to add it's up to 10 people / we need to write that mandatory one hour first online meeting / the workshop / and one hour with me one on one online after that"
