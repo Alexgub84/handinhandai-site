@@ -146,3 +146,6 @@ Source: Alex, 23 Dec 2026, in ~/.claude/decisions/hand-in-hand.md, block "worksh
 8. Part B is not dispatched by this order. Build part A only.
 
 Builder: stop at 150 turns, commit what is done and return what remains. Last instruction: look for other places with the same fault (a path that still assumes payment, or a seat count that still reads rows) and list each as fixed or left with the reason. Report ends with SKIPPED, RISK and a "Not done" line.
+
+9. (After the independent check.) A phone pasted with a non-breaking space (U+00A0), a non-breaking hyphen (U+2011), a zero-width space (U+200B) or the Arabic letter mark (U+061C) is cleaned the same way as the direction marks and then validated. A dotted number like `050.123.4567` is accepted too.
+10. (After the independent check.) A repeat sign-up (same date, same phone) is recognised before the date-full check: a person already registered gets the same success answer even when `heldByHand` has since filled the date.

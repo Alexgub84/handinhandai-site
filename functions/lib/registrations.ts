@@ -49,8 +49,13 @@ export function openDates(workshop: Workshop, now: number): string[] {
   return workshop.evenings.filter((e) => e.date >= today && !e.soldOut).map((e) => e.date);
 }
 
-// A number or name pasted from a phone's contacts can carry invisible direction marks.
-const unmark = (value: string): string => value.replace(/[\u200E\u200F\u202A-\u202E\u2066-\u2069]/g, '');
+// A number or name pasted from a phone's contacts can carry invisible marks,
+// a non-breaking space or a non-breaking hyphen.
+const unmark = (value: string): string =>
+  value
+    .replace(/[\u061C\u200B\u200E\u200F\u202A-\u202E\u2066-\u2069]/g, '')
+    .replace(/\u00A0/g, ' ')
+    .replace(/\u2011/g, '-');
 
 function parseName(input: unknown): string | null {
   if (typeof input !== 'string') return null;
@@ -69,7 +74,7 @@ function parseName(input: unknown): string | null {
 function parsePhone(input: unknown): string | null {
   if (typeof input !== 'string') return null;
   const value = unmark(input);
-  if (!/^[+\d ()-]+$/.test(value.trim())) return null;
+  if (!/^[+\d ().-]+$/.test(value.trim())) return null;
   const phone = parsePhoneNumberFromString(value.trim(), { defaultCountry: 'IL', extract: false });
   if (!phone || phone.country !== 'IL' || !phone.isValid()) return null;
   return /^5\d{8}$/.test(phone.nationalNumber) ? phone.number : null;
@@ -109,6 +114,19 @@ export const seatCap = (workshop: Workshop): number => workshop.seats ?? DEFAULT
 /** Places Alex sold outside the site, from the settings. */
 export const heldByHand = (workshop: Workshop, dateId: string): number =>
   workshop.evenings.find((e) => e.date === dateId)?.heldByHand ?? 0;
+
+export async function isRegistered(
+  db: D1Database,
+  dateId: string,
+  phone: string,
+  env: Scope['env'],
+): Promise<boolean> {
+  const row = await db
+    .prepare("SELECT 1 FROM registrations WHERE date_id = ? AND phone = ? AND env = ? AND status = 'registered'")
+    .bind(dateId, phone, env)
+    .first();
+  return row !== null;
+}
 
 /**
  * Saves a sign-up with no payment. It takes no seat. False means this phone is

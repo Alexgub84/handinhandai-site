@@ -712,3 +712,31 @@ test('the migration turns the #304 table into the schema file’s table, keeping
   assert.equal(row?.payme_env, 'sandbox');
   assert.equal(row?.handoff, 'none');
 });
+
+test('a phone pasted with invisible or non-breaking characters, or dotted, is accepted', async () => {
+  const phones = [
+    '050\u00A0123\u00A04567',
+    '050\u2011123\u20114567',
+    '050\u200B1234567',
+    '\u061C050-1234567',
+    '050.123.4567',
+  ];
+  for (const phone of phones) {
+    const { d1, rows } = fakeDb();
+    const res = await checkout(d1, { ...valid, phone }, { env: offEnv(d1, { SASHA_INTAKE_URL: undefined }) });
+    assert.equal(res.status, 200, JSON.stringify(phone));
+    assert.equal(rows()[0].phone, '+972501234567', JSON.stringify(phone));
+  }
+});
+
+test('a repeat is answered as before even when heldByHand has since filled the date', async () => {
+  const { d1, rows } = fakeDb();
+  const sasha = registrations.createFakeSashaClient();
+  const env = offEnv(d1);
+  const first = await checkout(d1, valid, { env, sasha, workshop: held(2) });
+  const again = await checkout(d1, valid, { env, sasha, workshop: held(3) });
+  assert.deepEqual(again, first);
+  assert.equal(rows().length, 1);
+  assert.equal(sasha.calls.length, 1);
+  assert.equal((await checkout(d1, { ...valid, phone: phoneNo(1) }, { env, sasha, workshop: held(3) })).status, 409);
+});

@@ -7,6 +7,7 @@ import {
   heldByHand,
   holdSeat,
   insertRegistered,
+  isRegistered,
   json,
   moveStatus,
   openDates,
@@ -84,8 +85,9 @@ export async function handleCheckout(request: Request, env: Env, deps: Deps = {}
 
     if (!client) {
       // Registered rows take no seat: without payment anyone could fill a date.
-      if (free <= 0) return full();
-      const added = await insertRegistered(db, { ...signUp.value, id, priceAgorot, env: scopeEnv }, now);
+      // A repeat is answered first: the date may have filled since that person registered.
+      if (free <= 0 && !(await isRegistered(db, signUp.value.dateId, signUp.value.phone, scopeEnv))) return full();
+      const added = free > 0 && (await insertRegistered(db, { ...signUp.value, id, priceAgorot, env: scopeEnv }, now));
       if (added) {
         const config = sashaConfig(env);
         const sasha = typeof config === 'string' ? config : (deps.sasha ?? createSashaClient(config));
