@@ -252,3 +252,5 @@ Held by the manager and put to him before anything goes live: on the same page t
 Alex, 2026-12-23, verbatim, asked "Are 27.12 really full and 30.12 really almost full?": "Yes true".
 Ruling: the sold-out mark on 27.12 and the "last places" note on 30.12 go live as he wrote them. The manager's hold on the two marks is lifted on his word.
 The headline question (the page says "one evening", 6.1 is a morning) got no answer; the page keeps his approved wording until he says otherwise.
+
+- 2026-12-23, workshop page, price. Alex: "From the data we have suggest price". Suggested to him the same day: 890 shekels a seat, VAT included, from the research in ~/Projects/claude-code-workshop/research-summary.md (nearest Tel Aviv in-person evenings 1,250 to 1,699; his own idea of about 900 on 22 Dec; the 590 figure was the launch plan own judgment). A suggestion only; no price is set until he says the number.
