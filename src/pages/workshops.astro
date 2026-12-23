@@ -14,8 +14,8 @@ import { buildOrganizationSchema, resolveSite } from "@/data/organization-schema
 import { waLink } from "@/data/site-contact";
 
 const view = buildWorkshopView(workshop);
-const whatsapp = waLink("היי אלכס, יש לי שאלה על סדנת Claude Code לבעלי עסקים");
-const description = "סדנת AI פרונטלית לבעלי עסקים קטנים. אתם מסבירים לקלוד קוד מה העסק צריך, הוא בונה לכם אפליקציה לניהול לקוחות בלי שתכתבו קוד, ואני איתכם בחדר עד שזה עובד.";
+const whatsapp = waLink("היי אלכס, יש לי שאלה על סדנת קלוד קוד לבעלי עסקים");
+const description = "סדנת AI פרונטלית לבעלי עסקים קטנים, עד 10 בקבוצה. אתם מסבירים לקלוד קוד מה העסק צריך, הוא בונה לכם אפליקציה לניהול לקוחות בלי שתכתבו קוד, ואני איתכם בחדר.";
 const organization = buildOrganizationSchema(resolveSite(Astro.site).toString());
 
 /* One purchase control, two states: a button that shows the thank-you, or a link. */
@@ -64,46 +64,50 @@ const nav = [
   ["teacher", "מי מלמד"],
   ["faq", "שאלות"],
 ];
-const included = ["מפגש הכנה אונליין, שעה (חובה)", "הערב עצמו", "ההוראות לכל שלב", "שעה איתי אחד על אחד, אונליין", "קבוצת וואטסאפ של המשתתפים, ואני עונה שם"];
+const included = ["מפגש הכנה אונליין, שעה (חובה)", "אפיון למערכת שלכם, שאני עובר עליו", "הסדנה עצמה", "ההוראות לכל שלב", "שעה איתי אחד על אחד, אונליין", "קבוצת וואטסאפ של המשתתפים, ואני עונה שם"];
 const takes = [
   { icon: icons.screen, title: "CRM שעובד", text: "נפתח מהטלפון ומהמחשב, בכתובת משלכם" },
   { icon: icons.lock, title: "כניסה רק שלכם", text: "נכנסים למערכת רק עם המייל שלכם" },
-  { icon: icons.doc, title: "ההוראות שאני עובד איתן", text: "לכל שלב יש הוראות מוכנות ל-Claude, והן נשארות אצלכם" },
+  { icon: icons.doc, title: "מה שכבר עובד אצלי", text: "הסקילים, שיטות העבודה, הקוד ההתחלתי, ההגדרות והשירותים שאני ממליץ עליהם. הכול בדוק בעבודה שלי, ונשאר אצלכם" },
+  { icon: icons.screen, title: "גם מה שמסביב לקלוד קוד", text: "איך לעבוד עם קלוד קוד אפשר ללמוד בכל מקום. אצלי לומדים גם איך מעלים מערכת לאוויר, ואיך עובדים עם סקילים שעוזרים לו לבנות" },
+  { icon: icons.check, title: "עזרה ובדיקה מקצועית", text: "אני עובר על האפיון שלכם לפני הסדנה, עוזר לכם בזמן הבנייה ועובר איתכם על המערכת אחריה" },
   { icon: icons.loop, title: "יודעים לבנות גם את הדבר הבא", text: "בפעם הבאה שהעסק צריך משהו, אתם כבר יודעים איך להתחיל" },
 ];
 const agenda = [
-  { tag: "לפני הערב", title: "מפגש הכנה אונליין, שעה", text: "המפגש הזה חובה. מתקינים הכול ביחד ובודקים שזה עובד אצלכם. ככה בערב מתחילים ישר לבנות", out: true },
-  { tag: "בערב", title: "מספרים ל-Claude על העסק", text: "הוא שואל, אתם עונים. מאיפה מגיעים לקוחות, מה קורה איתם ואיפה הם הולכים לאיבוד" },
+  { tag: "לפני הסדנה", title: "מפגש הכנה אונליין, שעה", text: "המפגש הזה חובה. נרשמים ביחד לשירותים הבסיסיים, מתקינים הכול ובודקים שזה עובד אצלכם. ככה בסדנה מתחילים ישר לבנות", out: true },
+  { title: "כותבים אפיון, ואני עובר עליו", text: "אני נותן הוראות איך לכתוב אפיון, מסמך שמתאר מה המערכת שלכם צריכה לעשות. אתם כותבים ושולחים לי, ואני מחזיר עם שאלות או עם תיקונים, כדי שההוראות שתתנו לקלוד קוד בסדנה יהיו מדויקות", out: true },
+  { tag: "בסדנה", title: "מספרים לקלוד על העסק", text: "הוא שואל, אתם עונים. מאיפה מגיעים לקוחות, מה קורה איתם ואיפה הם הולכים לאיבוד" },
   { title: "מחליטים מה בונים", text: "מאשרים תוכנית קצרה. מה נכנס עכשיו ומה מחכה לפעם אחרת" },
-  { title: "בונים", text: "Claude כותב את הקוד, ואתם רואים את המערכת נבנית על המסך שלכם" },
+  { title: "בונים", text: "קלוד כותב את הקוד, ואתם רואים את המערכת נבנית על המסך שלכם" },
   { title: "בודקים", text: "מוסיפים לקוח, משנים, מוחקים. מה שלא עובד מתקנים במקום" },
   { title: "מעלים לאוויר", text: "המערכת מקבלת כתובת, ואתם נכנסים אליה מהטלפון" },
-  { tag: "אחרי הערב", title: "שעה איתי אחד על אחד, אונליין", text: "עוברים ביחד על המערכת שלכם, סוגרים מה שנשאר ומכניסים לקוחות אמיתיים", out: true },
+  { tag: "אחרי הסדנה", title: "שעה איתי אחד על אחד, אונליין", text: "עוברים ביחד על המערכת שלכם, סוגרים מה שנשאר ומכניסים לקוחות אמיתיים. ובקבוצת הוואטסאפ של המשתתפים אני ממשיך לענות ולשלוח עוד מידע", out: true },
 ];
 const help = [
-  { title: "בערב", text: "אני מדריך אתכם שלב שלב, על הלפטופ שלכם ועל העסק שלכם" },
+  { title: "לפני", text: "אני עובר על האפיון שלכם ומחזיר אותו עם שאלות או מתוקן" },
+  { title: "בסדנה", text: "אני מדריך אתכם שלב שלב, על הלפטופ שלכם ועל העסק שלכם" },
   { title: "אחרי", text: "שעה איתי אחד על אחד, אונליין, ועוברים על מה שבניתם" },
-  { title: "בקבוצת וואטסאפ", text: "יש שאלה, כותבים בקבוצה של המשתתפים ואני עונה" },
+  { title: "בקבוצת וואטסאפ", text: "יש שאלה, כותבים בקבוצה של המשתתפים ואני עונה. שם אני גם שולח עוד מידע שעוזר להמשיך" },
 ];
 const fits = [
   { title: "הלקוחות אצלכם באקסל, בוואטסאפ או בראש", text: "ואתם רוצים לראות במקום אחד מי מחכה לתשובה." },
-  { title: "באתם לעבוד", text: "זה ערב של עבודה, כל אחד על המערכת שלו" },
+  { title: "באתם לעבוד", text: "בסדנה עובדים, כל אחד על המערכת שלו" },
   { title: "אף פעם לא כתבתם קוד", text: "מספיק שאתם יודעים להסביר מה העסק צריך" },
 ];
-const notFor = ["אתם כבר עובדים עם Claude Code כל יום", "אתם מחפשים הרצאה על AI", "אתם צריכים מערכת גדולה, עם חשבוניות ומלאי"];
+const notFor = ["אתם כבר עובדים עם קלוד קוד כל יום", "אתם מחפשים הרצאה על AI", "אתם צריכים מערכת גדולה, עם חשבוניות ומלאי"];
 // The subscription price (Pro, monthly billing) was read on claude.com on 2026-12-23.
 const bring = ["לפטופ ומטען. על הלפטופ כבר מותקן מה שהתקנו במפגש ההכנה", "מנוי בתשלום לקלוד. המנוי הבסיסי, פרו, עולה 59 שקלים בחודש. הוא לא כלול במחיר ומשלמים עליו ישירות לאנתרופיק."];
 const faqs = [
-  { slug: "no-code", q: "אפשר לבנות אפליקציה בלי לדעת קוד?", a: "בשביל זה הסדנה. את הקוד כותב Claude Code. אתם עונים על שאלות, מאשרים תוכנית ובודקים שהמערכת עושה מה שצריך." },
+  { slug: "no-code", q: "אפשר לבנות אפליקציה בלי לדעת קוד?", a: "בשביל זה הסדנה. את הקוד כותב קלוד קוד. אתם עונים על שאלות, מאשרים תוכנית ובודקים שהמערכת עושה מה שצריך." },
   { slug: "claude-code", q: "מה זה קלוד קוד?", a: "כלי בינה מלאכותית של חברת אנתרופיק. כותבים לו בעברית רגילה מה צריך, והוא כותב את הקוד ובונה. בסדנה אתם עובדים איתו על הלפטופ שלכם." },
-  { slug: "not-finished", q: "מה אם לא אספיק לסיים בערב?", a: "יש עוד שעה איתי, אחד על אחד, ויש קבוצה. סוגרים ביחד מה שנשאר." },
-  { slug: "real-customers", q: "אפשר להכניס את הלקוחות האמיתיים שלי?", a: "בערב עובדים עם לקוחות לדוגמה. בשעה שלנו אחד על אחד עוברים על המערכת ביחד, ואז מכניסים את הלקוחות שלכם." },
+  { slug: "not-finished", q: "מה אם לא אספיק לסיים בסדנה?", a: "יש עוד שעה איתי, אחד על אחד, ויש קבוצה. סוגרים ביחד מה שנשאר." },
+  { slug: "real-customers", q: "אפשר להכניס את הלקוחות האמיתיים שלי?", a: "בסדנה עובדים עם לקוחות לדוגמה. בשעה שלנו אחד על אחד עוברים על המערכת ביחד, ואז מכניסים את הלקוחות שלכם." },
   { slug: "ready-made", q: "למה לא לקנות מערכת מוכנה?", a: "יש מערכות מוכנות טובות, ואם צריך חשבוניות ומלאי עדיף לקחת אחת כזאת. בסדנה אתם בונים לפי איך שהעסק שלכם עובד, ויודעים לשנות את זה אחר כך." },
   { slug: "cancel", q: "ואם אצטרך לבטל?", a: view.cancellation.text, todo: view.cancellation.placeholder },
 ];
 const videos = {
-  build: { src: workshop.videos.build, label: "בונים CRM מאפס", note: "כמה דקות מהמסך שלי. בלי קול, אפשר להגדיל למסך מלא" },
-  talk: { src: workshop.videos.talk, label: "אלכס מספר על הסדנה", note: "בדקה אחת, למי הסדנה ומה עושים בה" },
+  build: { src: workshop.videos.build, label: "בונים CRM מאפס", note: "כמה דקות מהמסך שלי, ואני לא כותב שורת קוד. בלי קול, אפשר להגדיל למסך מלא" },
+  talk: { src: workshop.videos.talk, label: "אלכס מספר על הסדנה", note: "בקצרה, מי אני ואיך הסדנה עובדת" },
 };
 ---
 
@@ -130,10 +134,10 @@ const videos = {
       <div class="ws-wrap">
         <div class="ws-hero-copy">
           <span class="ws-kicker">סדנת AI לבעלי עסקים קטנים</span>
-          <h1>בונים CRM לניהול הלקוחות שלכם בערב אחד</h1>
+          <h1>בונים CRM לניהול הלקוחות שלכם במפגש אחד</h1>
           <p>{description}</p>
           <div class="ws-byline"><b>אלכס</b><span>, בונה מערכות לעסקים</span></div>
-          <a href="#video" class="ws-see" data-track="workshop-hero-video"><svg {...svg(18, 0)} set:html={icons.play} />לראות איך זה נראה</a>
+          <a href="#video" class="ws-see" data-track="workshop-hero-video"><svg {...svg(18, 0)} set:html={icons.play} />להכיר את אלכס</a>
         </div>
         <div class="ws-hero-visual">
           <div aria-hidden="true" class="ws-circle"></div>
@@ -146,7 +150,7 @@ const videos = {
       <aside id="seat" class="ws-side" aria-label="הרשמה" data-track-section="workshop-seat">
         <div class="ws-stick">
           <div class="ws-card">
-            <span class="ws-card-title">ערב אחד, פרונטלי</span>
+            <span class="ws-card-title">מפגש אחד, פרונטלי</span>
             <dl class="ws-facts">
               {facts.map((f) => (
                 <div>
@@ -195,7 +199,7 @@ const videos = {
       <div class="ws-content">
         <section id="what" data-track-section="workshop-what">
           <div class="ws-intro">
-            <h2 class="ws-h2">בסוף הערב יש לכם מערכת שעובדת</h2>
+            <h2 class="ws-h2">בסוף הסדנה יש לכם מערכת שעובדת</h2>
             <p>רואים את כל הלקוחות והלידים במקום אחד, איפה כל אחד עומד ולמי חוזרים היום. כל אחד בונה על הלפטופ שלו, לעסק שלו, וממשיך לעבוד עם זה אחרי הסדנה.</p>
           </div>
           <figure class="ws-crm">
@@ -218,22 +222,22 @@ const videos = {
 
         <section id="video" data-track-section="workshop-video">
           <div class="ws-intro">
-            <h2 class="ws-h2">ככה זה נראה</h2>
-            <p>אני בונה CRM מההתחלה, בלי לכתוב שורת קוד. זה מה שתעשו בערב.</p>
+            <h2 class="ws-h2">נעים להכיר, אני אלכס</h2>
+            <p>אני מספר מה אתם מקבלים ממני בסדנה, ולמי היא מתאימה.</p>
           </div>
           <figure class="ws-video">
             <div class="ws-video-frame">
-              {videos.build.src ? (
-                <video controls playsinline preload="metadata" src={videos.build.src} aria-label={videos.build.label} data-track="workshops-video-build"></video>
+              {videos.talk.src ? (
+                <video controls playsinline preload="metadata" src={videos.talk.src} aria-label={videos.talk.label} data-track="workshops-video-talk"></video>
               ) : (
                 <>
                   <span aria-hidden="true" class="ws-play"><svg {...svg(34, 0)} set:html={icons.play} /></span>
                   <span class="ws-video-todo"><span class="ws-todo">סרטון · עוד לא צולם</span></span>
-                  <span class="ws-video-label">{videos.build.label}</span>
+                  <span class="ws-video-label">{videos.talk.label}</span>
                 </>
               )}
             </div>
-            <figcaption>{videos.build.note}</figcaption>
+            <figcaption>{videos.talk.note}</figcaption>
           </figure>
         </section>
 
@@ -296,17 +300,17 @@ const videos = {
           </div>
           <figure class="ws-video">
             <div class="ws-video-frame">
-              {videos.talk.src ? (
-                <video controls playsinline preload="metadata" src={videos.talk.src} aria-label={videos.talk.label} data-track="workshops-video-talk"></video>
+              {videos.build.src ? (
+                <video controls playsinline preload="metadata" src={videos.build.src} aria-label={videos.build.label} data-track="workshops-video-build"></video>
               ) : (
                 <>
                   <span aria-hidden="true" class="ws-play"><svg {...svg(34, 0)} set:html={icons.play} /></span>
                   <span class="ws-video-todo"><span class="ws-todo">סרטון · עוד לא צולם</span></span>
-                  <span class="ws-video-label">{videos.talk.label}</span>
+                  <span class="ws-video-label">{videos.build.label}</span>
                 </>
               )}
             </div>
-            <figcaption>{videos.talk.note}</figcaption>
+            <figcaption>{videos.build.note}</figcaption>
           </figure>
         </section>
 
@@ -364,12 +368,12 @@ const videos = {
     <footer class="ws-footer">
       <div class="ws-wrap">
         <span dir="ltr" class="ws-footer-brand">HandInHandAI</span>
-        <span>סדנת Claude Code לבעלי עסקים</span>
+        <span>סדנת קלוד קוד לבעלי עסקים</span>
       </div>
     </footer>
 
     <div class="ws-bar">
-      <span><b>ערב אחד, פרונטלי</b><span>{view.price.text}</span></span>
+      <span><b>מפגש אחד, פרונטלי</b><span>{view.price.text}</span></span>
       <a class="ws-bar-btn" href="#dates" data-track="workshop-bar-to-dates">לתשלום</a>
     </div>
   </div>

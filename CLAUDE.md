@@ -178,7 +178,9 @@ on the site. Its own header and footer.
   list (`workshop-bar-to-dates`).
 - **The Hebrew comes from the Claude Design drawing**
   (`local/design/workshop-page-v2`). Change the drawing first; write no new
-  Hebrew straight into the page.
+  Hebrew straight into the page. The copy changes of 23 Dec 2026 (#300,
+  `docs/work-orders/300-lines.md`) went to the page first and are not in the
+  drawing yet.
 
 ## Articles (`/articles`)
 
