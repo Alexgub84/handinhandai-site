@@ -343,3 +343,8 @@ proposal is taken; no layout change; the page stays hidden from Google
 
 Alex, 2026-12-23, verbatim: "we need to add it's up to 10 people / we need to write that mandatory one hour first online meeting / the workshop / and one hour with me one on one online after that"
 Issue #295.
+
+## 2026-12-23, /workshops opened to Google
+
+Alex, 2026-12-23, verbatim: "Worker page on Google, open it now. Yes, open it and make sure we have the relevant things for analytics. We have skill how we check this, so it's there, so I can check this later."
+Issue #298.

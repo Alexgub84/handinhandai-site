@@ -162,8 +162,9 @@ that folder's README for the spec review). Rules:
 
 ## Workshops page (`/workshops`)
 
-The Claude Code workshop for business owners (issues #288, #292). Unlisted:
-`noindex`, not in the sitemap, linked from nowhere. Its own header and footer.
+The Claude Code workshop for business owners (issues #288, #292). Open to
+Google and in the sitemap since 23 Dec 2026 (#298); still linked from nowhere
+on the site. Its own header and footer.
 
 - **Dates, price, place, seats, cancellation terms, videos and the payment
   link are all set in `src/data/workshops.ts`.** A `null` fact shows a marked
