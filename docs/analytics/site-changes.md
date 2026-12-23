@@ -33,6 +33,25 @@ mergedAt`.
 
 ---
 
+## 2026-12-23 — /workshops opened to Google; its click labels completed (#298)
+
+`noindex` removed and `/workshops/` added to the sitemap. No visible change.
+
+New click labels: `workshops-nav-take`, `workshops-nav-evening`,
+`workshops-nav-teacher`, `workshops-nav-faq`, `workshops-date-<ISO date>`,
+`workshops-examples`, `workshops-faq-no-code`, `workshops-faq-claude-code`,
+`workshops-faq-not-finished`, `workshops-faq-real-customers`,
+`workshops-faq-ready-made`, `workshops-faq-cancel`, and
+`workshops-video-build` / `workshops-video-talk` (on the video players, which
+do not exist until the videos are set). Kept as they were: `workshop-*`.
+
+Reading them: the questions start open, so a `workshops-faq-*` press is as
+likely a close as an open. Clicks on the header nav before this date were
+recorded under the link's Hebrew text.
+
+**Numbers it should move:** Google referrals to `/workshops` can start from
+this date.
+
 ## 2026-12-23 — /workshops copy rewritten from the Hebrew and Google reads (#294)
 
 The title, description, main headline, the line above it, both purchase buttons,

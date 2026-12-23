@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { test, expect, type Page } from "@playwright/test";
 import { exampleClients, workshop, type Workshop } from "../src/data/workshops";
 import { buildWorkshopView, dropPast, localIsoDate } from "../src/lib/workshops-view";
@@ -102,6 +103,11 @@ test("sharing picture: the workshop's own, served and under 300 KB", async ({ re
   expect((await image.body()).length).toBeLessThan(300 * 1024);
 });
 
+// Reads the built file: run `npm run build` first (CI does).
+test("the built sitemap lists /workshops/", () => {
+  expect(readFileSync("dist/sitemap-0.xml", "utf8")).toContain("<loc>https://handinhandai.com/workshops/</loc>");
+});
+
 const open = async (page: Page, width = 1440, height = 900): Promise<void> => {
   await page.setViewportSize({ width, height });
   await page.goto("/workshops");
@@ -142,9 +148,44 @@ test.describe("/workshops page", () => {
     await expect(page.locator(".ws h1")).toHaveText("בונים CRM לניהול הלקוחות שלכם בערב אחד");
   });
 
-  test("page is noindex", async ({ page }) => {
+  test("page is open to Google: index, follow", async ({ page }) => {
     await page.goto("/workshops");
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "index, follow, max-image-preview:large");
+  });
+
+  test("canonical and og:url carry the trailing slash the live site serves", async ({ page }) => {
+    await page.goto("/workshops");
+    const url = "https://handinhandai.com/workshops/";
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", url);
+    await expect(page.locator('meta[property="og:url"]')).toHaveAttribute("content", url);
+  });
+
+  test("every pressable control carries its label", async ({ page }) => {
+    await open(page);
+    const labels = await page
+      .locator(".ws a, .ws button, .ws summary, .ws input, .ws video")
+      .evaluateAll((els) => els.map((e) => e.getAttribute("data-track")));
+    expect(labels).toEqual([
+      ...["take", "evening", "teacher", "faq"].map((id) => `workshops-nav-${id}`),
+      "workshop-seat-header",
+      "workshop-hero-video",
+      ...["2026-12-27", "2026-12-30", "2027-01-06", "2027-01-13"].map((d) => `workshops-date-${d}`),
+      "workshop-buy-card-2026-12-30",
+      "workshop-ask-card",
+      "workshops-examples",
+      ...["no-code", "claude-code", "not-finished", "real-customers", "ready-made", "cancel"].map((s) => `workshops-faq-${s}`),
+      "workshop-buy-closing-2026-12-30",
+      "workshop-ask-closing",
+      "workshop-bar-to-dates",
+    ]);
+  });
+
+  test("one press on a date or a question is recorded once", async ({ page }) => {
+    const clicks = await recordClicks(page);
+    await open(page, 390, 844);
+    await page.locator("label.ws-evening").nth(2).locator("b").click();
+    await page.locator(".ws summary").first().click();
+    expect(await clicks()).toEqual(["workshops-date-2027-01-06", "workshops-faq-no-code"]);
   });
 
   test("the sign-up card comes first in the DOM and nothing uses CSS order", async ({ page }) => {

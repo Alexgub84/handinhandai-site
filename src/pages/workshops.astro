@@ -1,8 +1,8 @@
 ---
 /* /workshops: the Claude Code evening for business owners (issues #288, #292),
    ported from the Claude Design drawing (local/design/workshop-page-v2). It has
-   its own header and footer. Unlisted: noindex, not in the sitemap, linked from
-   nowhere. Settings and dates live in src/data/workshops.ts; undecided facts
+   its own header and footer. Open to Google and in the sitemap since #298,
+   linked from nowhere. Settings and dates live in src/data/workshops.ts; undecided facts
    show as marked placeholders (src/lib/workshops-view.ts). Hebrew-only, RTL. */
 import "@styles/home/workshops.css";
 import HomeDocumentShell from "@/components/home/HomeDocumentShell.astro";
@@ -94,12 +94,12 @@ const notFor = ["אתם כבר עובדים עם Claude Code כל יום", "את
 // The subscription price (Pro, monthly billing) was read on claude.com on 2026-12-23.
 const bring = ["לפטופ ומטען. על הלפטופ כבר מותקן מה שהתקנו במפגש ההכנה", "מנוי בתשלום לקלוד. המנוי הבסיסי, פרו, עולה 59 שקלים בחודש. הוא לא כלול במחיר ומשלמים עליו ישירות לאנתרופיק."];
 const faqs = [
-  { q: "אפשר לבנות אפליקציה בלי לדעת קוד?", a: "בשביל זה הסדנה. את הקוד כותב Claude Code. אתם עונים על שאלות, מאשרים תוכנית ובודקים שהמערכת עושה מה שצריך." },
-  { q: "מה זה קלוד קוד?", a: "כלי בינה מלאכותית של חברת אנתרופיק. כותבים לו בעברית רגילה מה צריך, והוא כותב את הקוד ובונה. בסדנה אתם עובדים איתו על הלפטופ שלכם." },
-  { q: "מה אם לא אספיק לסיים בערב?", a: "יש עוד שעה איתי, אחד על אחד, ויש קבוצה. סוגרים ביחד מה שנשאר." },
-  { q: "אפשר להכניס את הלקוחות האמיתיים שלי?", a: "בערב עובדים עם לקוחות לדוגמה. בשעה שלנו אחד על אחד עוברים על המערכת ביחד, ואז מכניסים את הלקוחות שלכם." },
-  { q: "למה לא לקנות מערכת מוכנה?", a: "יש מערכות מוכנות טובות, ואם צריך חשבוניות ומלאי עדיף לקחת אחת כזאת. בסדנה אתם בונים לפי איך שהעסק שלכם עובד, ויודעים לשנות את זה אחר כך." },
-  { q: "ואם אצטרך לבטל?", a: view.cancellation.text, todo: view.cancellation.placeholder },
+  { slug: "no-code", q: "אפשר לבנות אפליקציה בלי לדעת קוד?", a: "בשביל זה הסדנה. את הקוד כותב Claude Code. אתם עונים על שאלות, מאשרים תוכנית ובודקים שהמערכת עושה מה שצריך." },
+  { slug: "claude-code", q: "מה זה קלוד קוד?", a: "כלי בינה מלאכותית של חברת אנתרופיק. כותבים לו בעברית רגילה מה צריך, והוא כותב את הקוד ובונה. בסדנה אתם עובדים איתו על הלפטופ שלכם." },
+  { slug: "not-finished", q: "מה אם לא אספיק לסיים בערב?", a: "יש עוד שעה איתי, אחד על אחד, ויש קבוצה. סוגרים ביחד מה שנשאר." },
+  { slug: "real-customers", q: "אפשר להכניס את הלקוחות האמיתיים שלי?", a: "בערב עובדים עם לקוחות לדוגמה. בשעה שלנו אחד על אחד עוברים על המערכת ביחד, ואז מכניסים את הלקוחות שלכם." },
+  { slug: "ready-made", q: "למה לא לקנות מערכת מוכנה?", a: "יש מערכות מוכנות טובות, ואם צריך חשבוניות ומלאי עדיף לקחת אחת כזאת. בסדנה אתם בונים לפי איך שהעסק שלכם עובד, ויודעים לשנות את זה אחר כך." },
+  { slug: "cancel", q: "ואם אצטרך לבטל?", a: view.cancellation.text, todo: view.cancellation.placeholder },
 ];
 const videos = {
   build: { src: workshop.videos.build, label: "בונים CRM מאפס", note: "כמה דקות מהמסך שלי. בלי קול, אפשר להגדיל למסך מלא" },
@@ -110,10 +110,9 @@ const videos = {
 <HomeDocumentShell
   title="בונים מערכת ניהול לקוחות לעסק קטן בסדנת קלוד קוד | HandInHandAI"
   description={description}
-  canonicalPath="/workshops"
+  canonicalPath="/workshops/"
   ogImagePath="/og/workshops/og.jpg"
   jsonLd={{ ...organization }}
-  noindex
   ownFooter
 >
   <div class="ws">
@@ -121,7 +120,7 @@ const videos = {
       <div class="ws-wrap">
         <span dir="ltr" class="ws-brand">HandInHandAI</span>
         <nav aria-label="בעמוד" class="ws-nav">
-          {nav.map(([id, text]) => <a href={`#${id}`}>{text}</a>)}
+          {nav.map(([id, text]) => <a href={`#${id}`} data-track={`workshops-nav-${id}`}>{text}</a>)}
         </nav>
         <a href="#seat" class="ws-head-btn" data-track="workshop-seat-header">לשמור מקום</a>
       </div>
@@ -160,7 +159,7 @@ const videos = {
               <legend>התאריכים הקרובים, בחרו אחד</legend>
               {view.evenings.map((e) => (
                 <label class:list={["ws-evening", { "ws-evening--sold": e.soldOut }]} data-ws-date={e.key}>
-                  <input type="radio" name="ws-evening" value={e.key} checked={e.picked} disabled={e.soldOut} autocomplete="off" />
+                  <input type="radio" name="ws-evening" value={e.key} checked={e.picked} disabled={e.soldOut} autocomplete="off" data-track={`workshops-date-${e.key}`} />
                   <span class="ws-evening-text">
                     <b>{e.day}</b>
                     <span class="ws-hours">{e.hours}</span>
@@ -225,7 +224,7 @@ const videos = {
           <figure class="ws-video">
             <div class="ws-video-frame">
               {videos.build.src ? (
-                <video controls playsinline preload="metadata" src={videos.build.src} aria-label={videos.build.label}></video>
+                <video controls playsinline preload="metadata" src={videos.build.src} aria-label={videos.build.label} data-track="workshops-video-build"></video>
               ) : (
                 <>
                   <span aria-hidden="true" class="ws-play"><svg {...svg(34, 0)} set:html={icons.play} /></span>
@@ -292,13 +291,13 @@ const videos = {
               <div><h3>אלכס</h3><div class="ws-teacher-role">בונה מערכות לעסקים, {homeProfile.yearsInField} שנים בתחום</div></div>
               <p>אני מראה לכם איך אני עובד כל יום, ואתם עושים את זה יחד איתי, עם אותם כלים ואותן הוראות.</p>
               <p>אני בונה מערכות לעסקים כבר {homeProfile.yearsInField} שנים, ואפשר לראות אותן.</p>
-              <a href="/#example" class="ws-more">מערכות שבניתי לעסקים</a>
+              <a href="/#example" class="ws-more" data-track="workshops-examples">מערכות שבניתי לעסקים</a>
             </div>
           </div>
           <figure class="ws-video">
             <div class="ws-video-frame">
               {videos.talk.src ? (
-                <video controls playsinline preload="metadata" src={videos.talk.src} aria-label={videos.talk.label}></video>
+                <video controls playsinline preload="metadata" src={videos.talk.src} aria-label={videos.talk.label} data-track="workshops-video-talk"></video>
               ) : (
                 <>
                   <span aria-hidden="true" class="ws-play"><svg {...svg(34, 0)} set:html={icons.play} /></span>
@@ -342,7 +341,7 @@ const videos = {
           <div>
             {faqs.map((f) => (
               <details open>
-                <summary>{f.q}</summary>
+                <summary data-track={`workshops-faq-${f.slug}`}>{f.q}</summary>
                 <p>{f.todo ? <span class="ws-todo">{f.a}</span> : f.a}</p>
               </details>
             ))}
