@@ -1,0 +1,244 @@
+/* /workshops (issue #292): the Claude Design drawing ported value for value.
+   Every rule is scoped under `.ws`. The drawing has no CSS reset, so box sizing
+   and line height go back to the browser's defaults here. The drawing's one
+   switch is at 900px. */
+.ws {
+  font-family: Heebo, "Arial Hebrew", Arial, sans-serif;
+  line-height: normal;
+  background: #faf8f5;
+  color: #383d58;
+  overflow-x: clip;
+}
+.ws *,
+.ws *::before,
+.ws *::after { box-sizing: content-box; }
+.ws a,
+.ws button,
+.ws summary,
+.ws label,
+.ws input { touch-action: manipulation; }
+.ws a:focus-visible,
+.ws button:focus-visible,
+.ws summary:focus-visible,
+.ws input:focus-visible { outline: 3px solid #12152a; outline-offset: 2px; }
+.ws .ws-closing a:focus-visible,
+.ws .ws-closing button:focus-visible { outline-color: #fff; }
+.ws [hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  html:has(.ws) { scroll-behavior: auto; }
+}
+
+.ws h1, .ws h2, .ws h3, .ws p, .ws figure, .ws dl, .ws dd, .ws ul, .ws ol { margin: 0; padding: 0; }
+.ws ul, .ws ol { list-style: none; }
+.ws h2, .ws h3 { color: #12152a; }
+.ws h3 { font-size: 20px; font-weight: 800; }
+.ws figcaption { font-size: 16px; color: #5f6480; }
+.ws .ws-wrap {
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  box-sizing: border-box;
+  padding: 0 clamp(20px, 4vw, 40px);
+}
+.ws .ws-h2 {
+  font-size: clamp(29px, 3.2vw, 40px);
+  line-height: 1.15;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.ws .ws-todo { display: inline-block; padding: 1px 10px; border: 1.5px dashed #8a5a00; border-radius: 8px; background: #ffedb8; color: #5c3c00; font-weight: 700; }
+
+/* header */
+.ws .ws-head { background: #fff; border-bottom: 1px solid #d9dbe4; }
+.ws .ws-head .ws-wrap { display: flex; justify-content: space-between; align-items: center; min-height: 68px; gap: 16px; }
+.ws .ws-brand { font-size: 20px; font-weight: 800; color: #12152a; }
+.ws .ws-nav { display: none; gap: 28px; }
+.ws .ws-nav a { color: #383d58; text-decoration: none; font-size: 16px; font-weight: 500; white-space: nowrap; line-height: 44px; }
+.ws .ws-head-btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 10px; background: #12152a; color: #fff; font-size: 16px; font-weight: 700; text-decoration: none; }
+
+/* hero */
+.ws .ws-hero { background: #fff; border-bottom: 5px solid #c9560d; }
+.ws .ws-hero .ws-wrap { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 40px; }
+.ws .ws-hero-copy { flex: 1 1 500px; min-width: 0; align-self: center; display: flex; flex-direction: column; align-items: flex-start; gap: 18px; padding-top: clamp(28px, 4vw, 52px); padding-bottom: clamp(10px, 4vw, 52px); }
+.ws .ws-kicker { padding: 5px 14px; border-radius: 8px; background: #dff0e2; color: #17562a; font-size: 16px; font-weight: 700; }
+.ws .ws-hero h1 { font-size: clamp(40px, 5vw, 68px); line-height: 1.06; font-weight: 900; letter-spacing: -0.02em; color: #12152a; text-wrap: balance; }
+.ws .ws-hero p { max-width: 540px; font-size: clamp(19px, 1.7vw, 22px); line-height: 1.5; text-wrap: pretty; }
+.ws .ws-byline { font-size: 18px; }
+.ws .ws-byline b { font-weight: 800; color: #12152a; }
+.ws .ws-byline span { color: #5f6480; }
+.ws .ws-see { display: inline-flex; align-items: center; gap: 10px; min-height: 52px; box-sizing: border-box; padding: 10px 22px; border: 2px solid #12152a; border-radius: 12px; color: #12152a; font-size: 18px; font-weight: 800; text-decoration: none; }
+.ws .ws-hero-visual { flex: 1 1 380px; min-width: 0; position: relative; height: clamp(300px, 33vw, 450px); overflow: hidden; }
+.ws .ws-circle { position: absolute; bottom: -90px; left: 50%; transform: translateX(-50%); width: min(440px, 96%); aspect-ratio: 1; border-radius: 50%; background: #c9560d; }
+.ws .ws-portrait { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); height: 97%; width: auto; max-width: none; }
+
+/* two columns: the card comes first in the DOM */
+.ws .ws-body { display: flex; flex-direction: column; gap: 48px; padding-top: clamp(28px, 4.4vw, 60px); padding-bottom: clamp(64px, 7vw, 100px); }
+.ws .ws-side,
+.ws .ws-content { min-width: 0; }
+.ws .ws-content { display: flex; flex-direction: column; gap: clamp(60px, 6.4vw, 88px); }
+.ws .ws-content > section { display: flex; flex-direction: column; gap: 26px; }
+.ws .ws-intro { display: flex; flex-direction: column; gap: 10px; }
+.ws .ws-intro p { font-size: 18px; line-height: 1.6; text-wrap: pretty; }
+
+/* sign-up card */
+.ws .ws-card { background: #fff; border: 1px solid #d9dbe4; border-radius: 18px; padding: 24px; display: flex; flex-direction: column; gap: 16px; box-shadow: 0 24px 50px -36px rgba(18, 21, 42, 0.5); }
+.ws .ws-card-title { font-size: 22px; font-weight: 800; color: #12152a; }
+.ws .ws-facts > div { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 9px 0; font-size: 17px; }
+.ws .ws-facts dt { color: #5f6480; }
+.ws .ws-facts dd { font-weight: 700; color: #12152a; }
+.ws .ws-dates { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.ws .ws-dates legend { padding: 0 0 10px; font-size: 17px; font-weight: 800; color: #12152a; }
+.ws .ws-evening { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1.5px solid #d9dbe4; border-radius: 12px; background: #fff; min-height: 56px; box-sizing: border-box; font-size: 16px; cursor: pointer; }
+.ws .ws-evening:has(input:checked) { border: 2px solid #25823a; background: #eef6ef; }
+.ws .ws-evening input { appearance: none; flex: none; margin: 0; width: 20px; height: 20px; box-sizing: border-box; border: 2px solid #9aa0b8; border-radius: 50%; background: #fff; font-size: 16px; cursor: pointer; }
+.ws .ws-evening input:checked { border: 6px solid #25823a; }
+.ws .ws-evening-text { flex: 1; display: flex; flex-direction: column; gap: 2px; line-height: 1.4; }
+.ws .ws-evening-text b { color: #12152a; }
+.ws .ws-note { color: #c9560d; font-weight: 800; font-size: 15px; }
+.ws .ws-chip { flex: none; padding: 3px 10px; border: 1px solid #d9dbe4; border-radius: 999px; background: #fff; color: #383d58; font-size: 14px; font-weight: 700; }
+.ws .ws-chip--sold { border: 0; background: #e3e4ea; color: #4a4f68; }
+.ws .ws-evening--sold { background: #f3f3f6; cursor: default; }
+.ws .ws-evening--sold input { border-color: #c5c8d6; cursor: default; }
+.ws .ws-evening--sold .ws-evening-text,
+.ws .ws-evening--sold .ws-evening-text b { color: #8b8fa6; }
+.ws .ws-paynote { font-size: 15px; text-align: center; color: #5f6480; }
+.ws .ws-thanks { display: flex; flex-direction: column; gap: 10px; padding: 20px 18px; border: 2px solid #25823a; border-radius: 14px; background: #eef6ef; font-size: 17px; line-height: 1.6; }
+.ws .ws-thanks-title { display: flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 800; color: #1d6b2f; line-height: normal; }
+.ws .ws-thanks-tick { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 50%; background: #25823a; color: #fff; }
+.ws .ws-thanks-lead { font-size: 18px; font-weight: 700; color: #12152a; line-height: 1.5; }
+.ws .ws-included { border-top: 1px solid #d9dbe4; padding-top: 16px; display: flex; flex-direction: column; gap: 12px; }
+.ws .ws-included > span { font-size: 17px; font-weight: 800; color: #12152a; }
+
+/* buttons */
+.ws .ws-btn,
+.ws .ws-ask { display: inline-flex; align-items: center; justify-content: center; gap: 10px; box-sizing: border-box; padding: 12px 24px; border-radius: 12px; font-family: inherit; line-height: normal; text-decoration: none; cursor: pointer; }
+.ws .ws-btn { min-height: 54px; border: 0; font-size: 18px; font-weight: 800; }
+.ws .ws-btn--green { background: #25823a; color: #fff; }
+.ws .ws-btn--light { background: #fff; color: #12152a; }
+.ws .ws-btn--wide,
+.ws .ws-ask--card { width: 100%; }
+.ws .ws-ask { min-height: 50px; border: 1.5px solid #d9dbe4; background: transparent; color: #12152a; font-size: 17px; font-weight: 700; }
+.ws .ws-ask--closing { border-color: #8d93b3; color: #fff; }
+.ws .ws-ask--card.ws-ask--main { background: #25823a; border-color: #25823a; color: #fff; }
+.ws .ws-ask--closing.ws-ask--main { background: #fff; border-color: #fff; color: #12152a; }
+.ws .ws-btn svg,
+.ws .ws-ask svg,
+.ws .ws-see svg { flex: none; }
+
+/* The shared WhoAnswersNote, drawn as the drawing draws that line. */
+.ws .ai-note { display: block; font-size: 16px; line-height: normal; color: inherit; font-weight: 400; text-align: center; }
+.ws .ai-note > svg { display: none; }
+
+/* lists with a mark */
+.ws .ws-list { display: flex; flex-direction: column; gap: 12px; }
+.ws .ws-list li { display: flex; gap: 12px; align-items: flex-start; font-size: 17px; line-height: 1.5; }
+.ws .ws-list svg { flex: none; padding-top: 2px; }
+.ws .ws-yes { flex: none; color: #25823a; }
+.ws .ws-no { color: #b3372b; }
+
+/* example CRM */
+.ws .ws-crm { display: flex; flex-direction: column; gap: 12px; }
+.ws .ws-crm-stage { background: #cfe6d4; border-radius: 20px; padding: clamp(14px, 3.4vw, 40px); }
+.ws .ws-crm-screen { background: #fff; border-radius: 14px; overflow: hidden; box-shadow: 0 24px 50px -28px rgba(18, 21, 42, 0.5); }
+.ws .ws-crm-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 16px clamp(14px, 2vw, 24px); }
+.ws .ws-crm-title { font-size: 21px; font-weight: 800; color: #12152a; }
+.ws .ws-crm-new { padding: 6px 14px; border-radius: 9px; background: #12152a; color: #fff; font-size: 15px; font-weight: 700; }
+.ws .ws-clients { padding: 0 clamp(14px, 2vw, 24px) 8px; }
+.ws .ws-client { display: flex; align-items: center; gap: 12px; padding: 13px 0; border-top: 1px solid #d9dbe4; }
+.ws .ws-client-who { flex: 1 1 0; min-width: 0; }
+.ws .ws-client-name { font-size: 17px; font-weight: 700; color: #12152a; }
+.ws .ws-client-next { font-size: 15px; color: #5f6480; }
+.ws .ws-status { flex: none; padding: 5px 12px; border-radius: 999px; font-size: 14px; font-weight: 700; }
+.ws .ws-status--today { background: #fbdcc4; color: #7a3206; }
+.ws .ws-status--meeting { background: #dfe3f5; color: #2c3566; }
+.ws .ws-status--waiting { background: #f2eee8; color: #4c4a45; }
+.ws .ws-status--active { background: #d3ecd8; color: #17562a; }
+
+/* videos */
+.ws .ws-video { display: flex; flex-direction: column; gap: 12px; width: 100%; }
+.ws .ws-video-frame { position: relative; aspect-ratio: 16 / 9; border-radius: 20px; overflow: hidden; background: #12152a; display: flex; align-items: center; justify-content: center; }
+.ws .ws-video-frame video { width: 100%; height: 100%; }
+.ws .ws-play { display: flex; align-items: center; justify-content: center; width: 76px; height: 76px; border-radius: 50%; background: #c9560d; color: #fff; }
+.ws .ws-video-todo { position: absolute; top: 16px; inset-inline-start: 16px; }
+.ws .ws-video-label { position: absolute; bottom: 16px; inset-inline: 16px; color: #fff; font-size: 17px; font-weight: 700; text-align: center; }
+
+/* what you get */
+.ws .ws-takes { display: flex; flex-wrap: wrap; gap: 28px 36px; }
+.ws .ws-take { flex: 1 1 270px; display: flex; gap: 16px; align-items: flex-start; }
+.ws .ws-take-icon { flex: none; display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 12px; background: #dff0e2; color: #1d6b2f; }
+.ws .ws-take h3 { margin-bottom: 4px; }
+.ws .ws-take p { font-size: 17px; line-height: 1.55; }
+
+/* how it works */
+.ws .ws-stop { display: flex; gap: 18px; }
+.ws .ws-rail { flex: none; display: flex; flex-direction: column; align-items: center; padding-top: 7px; gap: 6px; }
+.ws .ws-dot { width: 14px; height: 14px; box-sizing: border-box; border: 3px solid #25823a; border-radius: 50%; background: #faf8f5; }
+.ws .ws-stop--out .ws-dot { border-color: #c9560d; background: #c9560d; }
+.ws .ws-line { flex: 1; width: 2px; background: #d9dbe4; }
+.ws .ws-stop:last-child .ws-line { display: none; }
+.ws .ws-stop > div { padding-bottom: 26px; }
+.ws .ws-stop:last-child > div { padding-bottom: 0; }
+.ws .ws-tag { font-size: 16px; font-weight: 700; color: #a8450a; padding-bottom: 2px; }
+.ws .ws-stop h3 { margin-bottom: 4px; }
+.ws .ws-stop p { font-size: 17px; line-height: 1.55; }
+
+/* why come */
+.ws .ws-content > .ws-why { background: #1d6b2f; color: #fff; border-radius: 24px; padding: clamp(28px, 4vw, 48px) clamp(20px, 4vw, 44px); gap: 30px; }
+.ws .ws-why .ws-intro { gap: 14px; }
+.ws .ws-why h2,
+.ws .ws-why h3 { color: #fff; }
+.ws .ws-why .ws-intro p { font-size: 20px; }
+.ws .ws-help { display: flex; flex-wrap: wrap; gap: 24px 28px; }
+.ws .ws-help > div { flex: 1 1 190px; border-top: 2px solid #7fc48e; padding-top: 14px; }
+.ws .ws-help h3 { margin-bottom: 6px; }
+.ws .ws-help p { font-size: 17px; line-height: 1.55; color: #e6f2e8; }
+.ws .ws-home { display: flex; flex-direction: column; gap: 18px; }
+.ws .ws-home > h3 { font-size: 24px; }
+.ws .ws-home > p { font-size: 20px; line-height: 1.6; text-wrap: pretty; }
+.ws .ws-why-end { font-size: 18px; line-height: 1.6; color: #e6f2e8; text-wrap: pretty; }
+
+/* teacher */
+.ws .ws-teacher { display: flex; flex-wrap: wrap; gap: 24px 32px; align-items: flex-start; }
+.ws .ws-face { flex: none; position: relative; display: block; width: 150px; height: 150px; border-radius: 50%; overflow: hidden; background: #c9560d; }
+.ws .ws-face img { position: absolute; top: 6%; left: 50%; transform: translateX(-50%); height: 150%; max-width: none; }
+.ws .ws-teacher-text { flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+.ws .ws-teacher-text h3 { font-size: 26px; }
+.ws .ws-teacher-role { font-size: 17px; color: #5f6480; }
+.ws .ws-teacher-text p { font-size: 18px; line-height: 1.6; text-wrap: pretty; }
+.ws .ws-more { align-self: flex-start; display: inline-flex; align-items: center; min-height: 44px; font-size: 17px; font-weight: 700; color: #1d6b2f; text-decoration: underline; }
+
+/* who it is for */
+.ws .ws-fits { display: flex; flex-wrap: wrap; gap: 16px; }
+.ws .ws-fit { flex: 1 1 210px; box-sizing: border-box; background: #fff; border: 1px solid #d9dbe4; border-radius: 16px; padding: 24px 22px; display: flex; flex-direction: column; gap: 10px; }
+.ws .ws-fit h3 { line-height: 1.3; }
+.ws .ws-fit p { font-size: 17px; line-height: 1.55; }
+.ws .ws-not { display: flex; flex-direction: column; gap: 14px; }
+
+/* questions */
+.ws details { border-top: 1px solid #d9dbe4; padding: 6px 0; }
+.ws summary { cursor: pointer; min-height: 48px; padding: 12px 0; box-sizing: border-box; font-size: 19px; font-weight: 800; color: #12152a; }
+.ws details p { padding-bottom: 18px; font-size: 17px; line-height: 1.6; }
+
+/* closing, footer, phone bar */
+.ws .ws-closing { background: #12152a; color: #fff; }
+.ws .ws-closing .ws-wrap { padding-top: clamp(52px, 6vw, 84px); padding-bottom: clamp(52px, 6vw, 84px); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 28px 40px; }
+.ws .ws-closing h2 { color: #fff; flex: 1 1 420px; min-width: 0; }
+.ws .ws-closing-cta { display: flex; flex-direction: column; gap: 10px; align-items: center; }
+.ws .ws-footer { background: #12152a; color: #d5d8e4; border-top: 1px solid #343953; }
+.ws .ws-footer .ws-wrap { padding-top: 26px; padding-bottom: 26px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: 16px; }
+.ws .ws-footer-brand { font-weight: 800; color: #fff; }
+.ws .ws-bar { position: sticky; bottom: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 20px; background: #fff; box-shadow: 0 -10px 30px -18px rgba(18, 21, 42, 0.5); }
+.ws .ws-bar > span { display: flex; flex-direction: column; font-size: 15px; line-height: 1.35; }
+.ws .ws-bar b { color: #12152a; }
+.ws .ws-bar-btn { flex: none; display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border: 0; border-radius: 12px; background: #25823a; color: #fff; font-family: inherit; font-size: 17px; font-weight: 800; text-decoration: none; cursor: pointer; }
+
+@media (min-width: 900px) {
+  .ws .ws-nav { display: flex; }
+  .ws .ws-bar { display: none; }
+  /* RTL row-reverse: the first child (the card) sits on the left. */
+  .ws .ws-body { flex-direction: row-reverse; flex-wrap: nowrap; column-gap: clamp(32px, 5vw, 72px); }
+  .ws .ws-side { flex: 1 0 320px; max-width: 376px; }
+  .ws .ws-content { flex: 1 1 560px; }
+  .ws .ws-stick.is-fit { position: sticky; top: 24px; }
+}

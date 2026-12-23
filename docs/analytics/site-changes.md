@@ -33,6 +33,39 @@ mergedAt`.
 
 ---
 
+## 2026-12-23 — /workshops: price shown, take-home block added (#292)
+
+The card and the phone bar show the price (890 shekels, VAT included), and the
+"why come" section has a new block on what participants take home. No new
+section id and no new click label.
+
+## 2026-12-23 — /workshops: new layout, purchase button, list of dates (#292)
+
+Still unlisted and noindex, not deployed by this change. One-page course layout
+with a sign-up card, a list of dates to pick from, and a purchase button in
+two places (card, closing block) and a phone bar button that goes to the dates. No payment link is set, so a
+press shows a thank-you and charges nothing.
+
+New click labels: `workshop-buy-card-<date>`, `workshop-buy-closing-<date>`
+(`<date>` is the picked `YYYY-MM-DD`, `none` when no date is open),
+`workshop-bar-to-dates` (the phone bar button: scrolls to the dates, not a
+purchase press), `workshop-ask-card`, `workshop-ask-closing`,
+`workshop-ask-thanks` (the card's WhatsApp button after a press),
+`workshop-hero-video`. `workshop-seat-header` stays. Gone:
+`workshop-seat-hero`, `workshop-seat-card`, `workshop-step-1` to
+`workshop-step-6`.
+
+**Numbers it should move:** none until the address is shared.
+
+## 2026-12-22 09:47 UTC — /workshops rebuilt: one evening, build a CRM (#288)
+
+Still unlisted and noindex, not deployed by this change. One in-person evening
+replaces the several-workshops chooser and its form. Two WhatsApp seat buttons.
+New click labels: `workshop-seat-header`, `workshop-seat-hero`,
+`workshop-seat-card`, `workshop-step-1` to `workshop-step-6`.
+
+**Numbers it should move:** none until the address is shared.
+
 ## 2026-12-18 — the rented-GPU guide gains four dated test sections: office mailbox, company documents, and two email attempts (#285)
 
 **What changed:** `/articles/hebrew-model-on-rented-gpu` grows from ten to

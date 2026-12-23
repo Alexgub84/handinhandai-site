@@ -41,6 +41,8 @@ interface Props {
    * `SEOHead.astro`'s `noindex` prop (used by `Layout.astro` pages), applied
    * here because this is the chrome this design system's pages actually use. */
   noindex?: boolean;
+  /** The page draws its own footer: skip the site footer and floating WhatsApp button (/workshops, issue #288). */
+  ownFooter?: boolean;
 }
 
 const {
@@ -51,6 +53,7 @@ const {
   ogDescription = description,
   jsonLd,
   noindex = false,
+  ownFooter = false,
 } = Astro.props;
 const site = resolveSite(Astro.site);
 const canonical = new URL(canonicalPath, site).href;
@@ -113,7 +116,7 @@ const jsonLdEntries = Array.isArray(jsonLd) ? jsonLd : [jsonLd];
     <main id="main" dir="rtl" class="min-h-[100dvh] bg-background text-foreground font-sans">
       <slot />
     </main>
-    <Footer />
-    <FloatingWhatsApp />
+    {!ownFooter && <Footer />}
+    {!ownFooter && <FloatingWhatsApp />}
   </body>
 </html>

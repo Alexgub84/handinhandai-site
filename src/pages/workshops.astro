@@ -1,0 +1,431 @@
+---
+/* /workshops: the Claude Code evening for business owners (issues #288, #292),
+   ported from the Claude Design drawing (local/design/workshop-page-v2). It has
+   its own header and footer. Unlisted: noindex, not in the sitemap, linked from
+   nowhere. Settings and dates live in src/data/workshops.ts; undecided facts
+   show as marked placeholders (src/lib/workshops-view.ts). Hebrew-only, RTL. */
+import "@styles/home/workshops.css";
+import HomeDocumentShell from "@/components/home/HomeDocumentShell.astro";
+import WhoAnswersNote from "@/components/home/WhoAnswersNote.astro";
+import { exampleClients, workshop } from "@/data/workshops";
+import { buildWorkshopView } from "../lib/workshops-view";
+import { homeProfile } from "@/data/home-profile";
+import { buildOrganizationSchema, resolveSite } from "@/data/organization-schema";
+import { waLink } from "@/data/site-contact";
+
+const view = buildWorkshopView(workshop);
+const whatsapp = waLink("היי אלכס, אשמח לשמור מקום בסדנת Claude Code לבעלי עסקים");
+const description = "בלי לכתוב קוד. אתם מסבירים ל-Claude Code מה העסק צריך, הוא בונה, ואני איתכם בחדר עד שזה עובד.";
+const organization = buildOrganizationSchema(resolveSite(Astro.site).toString());
+
+/* One purchase control, two states: a button that shows the thank-you, or a link. */
+const Buy = view.paymentUrl ? "a" : "button";
+const firstKey = view.evenings.find((e) => e.picked)?.key ?? "none";
+const buyProps = (place: string) => ({
+  "data-ws-place": place,
+  "data-track": `workshop-buy-${place}-${firstKey}`,
+  ...(view.paymentUrl
+    ? { href: view.paymentUrl, target: "_blank", rel: "noopener noreferrer" }
+    : { type: "button" as const, "data-ws-buy": true }),
+});
+
+const icons = {
+  wa: '<path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 21l2.1-5.4A8.5 8.5 0 1 1 21 11.5z"></path>',
+  card: '<rect x="2.5" y="5" width="19" height="14" rx="2.5"></rect><path d="M2.5 10h19"></path>',
+  check: '<path d="M4 12.5l5 5L20 6.5"></path>',
+  tick: '<path d="M5 12.5l4.5 4.5L19 7.5"></path>',
+  cross: '<path d="M6 6l12 12M18 6L6 18"></path>',
+  screen: '<rect x="3" y="4" width="18" height="12" rx="2"></rect><path d="M8 20h8M12 16v4"></path>',
+  lock: '<rect x="4.5" y="10.5" width="15" height="10" rx="2.5"></rect><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"></path>',
+  doc: '<path d="M6 3h9l4 4v14H6z"></path><path d="M9.5 11h6M9.5 15h6"></path>',
+  loop: '<path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5"></path>',
+  play: '<path d="M8 5.5v13l11-6.5z" fill="currentColor"></path>',
+};
+const svg = (size: number, stroke: number) => ({
+  "aria-hidden": "true" as const,
+  width: size,
+  height: size,
+  viewBox: "0 0 24 24",
+  fill: "none",
+  stroke: "currentColor",
+  "stroke-width": stroke,
+  "stroke-linecap": "round" as const,
+  "stroke-linejoin": "round" as const,
+});
+
+const facts = [
+  { label: "מחיר", value: view.price },
+  { label: "איפה", value: view.venue },
+  { label: "כמה מקומות", value: view.seats },
+];
+const nav = [
+  ["take", "מה יוצא לכם"],
+  ["evening", "איך זה עובד"],
+  ["teacher", "מי מלמד"],
+  ["faq", "שאלות"],
+];
+const included = ["מפגש הכנה אונליין", "הערב עצמו", "ההוראות לכל שלב", "פגישת המשך איתי, שעה", "קבוצת וואטסאפ עם המשתתפים ואיתי"];
+const takes = [
+  { icon: icons.screen, title: "CRM שעובד", text: "נפתח מהטלפון ומהמחשב, בכתובת משלכם" },
+  { icon: icons.lock, title: "כניסה רק שלכם", text: "רק המייל שלכם נכנס למערכת" },
+  { icon: icons.doc, title: "ההוראות שאני עובד איתן", text: "לכל שלב יש הוראות מוכנות ל-Claude, והן נשארות אצלכם" },
+  { icon: icons.loop, title: "דרך לבנות את הדבר הבא", text: "בפעם הבאה שהעסק צריך משהו, אתם כבר יודעים איך להתחיל" },
+];
+const agenda = [
+  { tag: "לפני הערב", title: "מפגש הכנה אונליין", text: "מתקינים הכול ביחד ובודקים שזה עובד אצלכם. ככה בערב מתחילים ישר לבנות", out: true },
+  { tag: "בערב", title: "מספרים ל-Claude על העסק", text: "הוא שואל, אתם עונים. מאיפה מגיעים לקוחות, מה קורה איתם ואיפה דברים נופלים" },
+  { title: "מחליטים מה בונים", text: "מאשרים תוכנית קצרה. מה נכנס עכשיו ומה מחכה לפעם אחרת" },
+  { title: "בונים", text: "Claude כותב את הקוד, ואתם רואים את המערכת עולה על המסך שלכם" },
+  { title: "בודקים", text: "מוסיפים לקוח, משנים, מוחקים. מה שלא עובד מתקנים במקום" },
+  { title: "מעלים לאוויר", text: "המערכת מקבלת כתובת, ואתם נכנסים אליה מהטלפון" },
+  { tag: "אחרי הערב", title: "פגישת המשך איתי, שעה", text: "עוברים ביחד על המערכת שלכם, סוגרים מה שנשאר ומכניסים לקוחות אמיתיים", out: true },
+];
+const help = [
+  { title: "בערב", text: "אני מדריך אתכם שלב שלב, על הלפטופ שלכם ועל העסק שלכם" },
+  { title: "אחרי", text: "נפגשים שוב, רק אתם ואני, ועוברים על מה שבניתם" },
+  { title: "בקבוצת וואטסאפ", text: "יש שאלה, כותבים בקבוצה של המשתתפים ואני עונה" },
+];
+const fits = [
+  { title: "יש לכם עסק ולקוחות", text: "ואתם רוצים לראות במקום אחד מי מחכה לתשובה" },
+  { title: "באתם לעבוד", text: "זה ערב של עבודה, כל אחד על המערכת שלו" },
+  { title: "אף פעם לא כתבתם קוד", text: "מספיק שאתם יודעים להסביר מה העסק צריך" },
+];
+const notFor = ["אתם כבר עובדים עם Claude Code כל יום", "אתם מחפשים הרצאה על AI", "אתם צריכים מערכת גדולה, עם חשבוניות ומלאי"];
+const bring = ["לפטופ ומטען, אחרי ההתקנות ממפגש ההכנה", "מנוי Claude בתשלום. הוא לא כלול במחיר, משלמים עליו ישירות ל-Anthropic"];
+const faqs = [
+  { q: "אף פעם לא כתבתי קוד. אני אסתדר?", a: "בשביל זה הסדנה. את הקוד כותב Claude Code. אתם עונים על שאלות, מאשרים תוכנית ובודקים שהמערכת עושה מה שצריך." },
+  { q: "מה אם לא אספיק לסיים בערב?", a: "יש פגישת המשך ויש קבוצה. סוגרים ביחד מה שנשאר." },
+  { q: "אפשר להכניס את הלקוחות האמיתיים שלי?", a: "בערב עובדים עם לקוחות לדוגמה. בפגישת ההמשך עוברים על המערכת ביחד, ואז מכניסים את הלקוחות שלכם." },
+  { q: "ואם אצטרך לבטל?", a: view.cancellation.text, todo: view.cancellation.placeholder },
+];
+const videos = {
+  build: { src: workshop.videos.build, label: "בונים CRM מאפס", note: "כמה דקות מהמסך שלי. בלי קול, אפשר להגדיל למסך מלא" },
+  talk: { src: workshop.videos.talk, label: "אלכס מספר על הסדנה", note: "דקה איתי: למי הסדנה ומה עושים בה" },
+};
+---
+
+<HomeDocumentShell
+  title="סדנת Claude Code לבעלי עסקים: בונים CRM בערב אחד | HandInHandAI"
+  description={description}
+  canonicalPath="/workshops"
+  ogImagePath="/og/workshops/og.jpg"
+  jsonLd={{ ...organization }}
+  noindex
+  ownFooter
+>
+  <div class="ws">
+    <header class="ws-head">
+      <div class="ws-wrap">
+        <span dir="ltr" class="ws-brand">HandInHandAI</span>
+        <nav aria-label="בעמוד" class="ws-nav">
+          {nav.map(([id, text]) => <a href={`#${id}`}>{text}</a>)}
+        </nav>
+        <a href="#seat" class="ws-head-btn" data-track="workshop-seat-header">שמירת מקום</a>
+      </div>
+    </header>
+
+    <section class="ws-hero" data-track-section="workshop-hero">
+      <div class="ws-wrap">
+        <div class="ws-hero-copy">
+          <span class="ws-kicker">סדנה לבעלי עסקים</span>
+          <h1>בונים CRM לעסק שלכם בערב אחד</h1>
+          <p>{description}</p>
+          <div class="ws-byline"><b>אלכס</b><span>, בונה מערכות לעסקים</span></div>
+          <a href="#video" class="ws-see" data-track="workshop-hero-video"><svg {...svg(18, 0)} set:html={icons.play} />לראות איך זה נראה</a>
+        </div>
+        <div class="ws-hero-visual">
+          <div aria-hidden="true" class="ws-circle"></div>
+          <img src="/home/alex-cutout.webp" alt="אלכס, מעביר הסדנה" class="ws-portrait" />
+        </div>
+      </div>
+    </section>
+
+    <div class="ws-wrap ws-body">
+      <aside id="seat" class="ws-side" aria-label="הרשמה" data-track-section="workshop-seat">
+        <div class="ws-stick">
+          <div class="ws-card">
+            <span class="ws-card-title">ערב אחד, פרונטלי</span>
+            <dl class="ws-facts">
+              {facts.map((f) => (
+                <div>
+                  <dt>{f.label}</dt>
+                  <dd>{f.value.placeholder ? <span class="ws-todo">{f.value.text}</span> : f.value.text}</dd>
+                </div>
+              ))}
+            </dl>
+            <fieldset id="dates" class="ws-dates">
+              <legend>המועדים הקרובים, בחרו אחד</legend>
+              {view.evenings.map((e) => (
+                <label class:list={["ws-evening", { "ws-evening--sold": e.soldOut }]} data-ws-date={e.key}>
+                  <input type="radio" name="ws-evening" value={e.key} checked={e.picked} disabled={e.soldOut} autocomplete="off" />
+                  <span class="ws-evening-text">
+                    <b>{e.day}</b>
+                    <span class="ws-hours">{e.hours}</span>
+                    {e.note && <span class="ws-note">{e.note}</span>}
+                  </span>
+                  {e.soldOut ? <span class="ws-chip ws-chip--sold">אזלו המקומות</span> : e.label && <span class="ws-chip">{e.label}</span>}
+                </label>
+              ))}
+            </fieldset>
+            <Buy class="ws-btn ws-btn--green ws-btn--wide" {...buyProps("card")}><svg {...svg(20, 2)} set:html={icons.card} />לתשלום ושמירת מקום</Buy>
+            {view.paymentUrl ? (
+              <span class="ws-paynote">תשלום בכרטיס או בביט.</span>
+            ) : (
+              <div class="ws-thanks" role="status" tabindex="-1" data-ws-thanks hidden>
+                <span class="ws-thanks-title"><span class="ws-thanks-tick"><svg {...svg(20, 3)} set:html={icons.tick} /></span>תודה</span>
+                <span class="ws-thanks-lead">רשמתי שאתם רוצים מקום בערב הזה.</span>
+                <span>התשלום עוד לא פתוח, ולא חויבתם על כלום.</span>
+                <span>רוצים שאעדכן אתכם כשנפתח? כתבו לי.</span>
+              </div>
+            )}
+            <a href={whatsapp} class="ws-ask ws-ask--card" target="_blank" rel="noopener noreferrer" data-track="workshop-ask-card"><svg {...svg(20, 2)} set:html={icons.wa} /><span data-ws-ask-text>שאלה לפני? כתבו לי בוואטסאפ</span></a>
+            <WhoAnswersNote />
+            <div class="ws-included">
+              <span>כלול במחיר</span>
+              <ul class="ws-list">
+                {included.map((t) => <li><svg {...svg(20, 2.6)} class="ws-yes" set:html={icons.check} /><span>{t}</span></li>)}
+              </ul>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <div class="ws-content">
+        <section id="what" data-track-section="workshop-what">
+          <div class="ws-intro">
+            <h2 class="ws-h2">בסוף הערב יש לכם מערכת שעובדת</h2>
+            <p>רואים מי הלקוחות, איפה כל אחד עומד ולמי חוזרים היום. כל אחד בונה על הלפטופ שלו, לעסק שלו, וממשיך לעבוד עם זה אחרי הסדנה.</p>
+          </div>
+          <figure class="ws-crm">
+            <div class="ws-crm-stage">
+              <div class="ws-crm-screen">
+                <div class="ws-crm-head"><span class="ws-crm-title">הלקוחות שלי</span><span class="ws-crm-new">לקוח חדש</span></div>
+                <div class="ws-clients">
+                  {exampleClients.map((c) => (
+                    <div class="ws-client">
+                      <div class="ws-client-who"><div class="ws-client-name">{c.name}</div><div class="ws-client-next">{c.next}</div></div>
+                      <span class:list={["ws-status", `ws-status--${c.tone}`]}>{c.status}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+            <figcaption>דוגמה עם לקוחות מומצאים. שלכם ייראה לפי העסק שלכם</figcaption>
+          </figure>
+        </section>
+
+        <section id="video" data-track-section="workshop-video">
+          <div class="ws-intro">
+            <h2 class="ws-h2">הסרטון: ככה זה נראה</h2>
+            <p>אני בונה CRM מההתחלה, בלי לכתוב שורת קוד. זה מה שתעשו בערב.</p>
+          </div>
+          <figure class="ws-video">
+            <div class="ws-video-frame">
+              {videos.build.src ? (
+                <video controls playsinline preload="metadata" src={videos.build.src} aria-label={videos.build.label}></video>
+              ) : (
+                <>
+                  <span aria-hidden="true" class="ws-play"><svg {...svg(34, 0)} set:html={icons.play} /></span>
+                  <span class="ws-video-todo"><span class="ws-todo">סרטון · טרם צולם</span></span>
+                  <span class="ws-video-label">{videos.build.label}</span>
+                </>
+              )}
+            </div>
+            <figcaption>{videos.build.note}</figcaption>
+          </figure>
+        </section>
+
+        <section id="take" data-track-section="workshop-take">
+          <div class="ws-intro"><h2 class="ws-h2">מה יוצא לכם מזה</h2></div>
+          <div class="ws-takes">
+            {takes.map((t) => (
+              <div class="ws-take">
+                <span class="ws-take-icon"><svg {...svg(24, 1.8)} set:html={t.icon} /></span>
+                <div><h3>{t.title}</h3><p>{t.text}</p></div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section id="evening" data-track-section="workshop-evening">
+          <div class="ws-intro"><h2 class="ws-h2">איך זה עובד</h2></div>
+          <ol class="ws-agenda">
+            {agenda.map((s) => (
+              <li class:list={["ws-stop", { "ws-stop--out": s.out }]}>
+                <span class="ws-rail"><span aria-hidden="true" class="ws-dot"></span><span aria-hidden="true" class="ws-line"></span></span>
+                <div>
+                  {s.tag && <div class="ws-tag">{s.tag}</div>}
+                  <h3>{s.title}</h3>
+                  <p>{s.text}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section id="why" class="ws-why" data-track-section="workshop-why">
+          <div class="ws-intro">
+            <h2 class="ws-h2">יש מלא סרטונים בחינם. אז למה לבוא?</h2>
+            <p>כי פה יש לכם אותי. סרטון לא רואה את המסך שלכם, ואני כן. משהו נתקע, אני ניגש ופותרים ביחד.</p>
+          </div>
+          <div class="ws-help">
+            {help.map((h) => <div><h3>{h.title}</h3><p>{h.text}</p></div>)}
+          </div>
+          <div class="ws-home">
+            <h3>{view.takeHome.title}</h3>
+            <div class="ws-help">
+              {view.takeHome.items.map((t) => <div><h3>{t.title}</h3><p>{t.text}</p></div>)}
+            </div>
+            <p>{view.takeHome.after}</p>
+          </div>
+          <p class="ws-why-end">אם אתם מסתדרים לבד עם סרטונים, מעולה, אתם לא צריכים את הסדנה.</p>
+        </section>
+
+        <section id="teacher" data-track-section="workshop-teacher">
+          <div class="ws-intro"><h2 class="ws-h2">מי מלמד</h2></div>
+          <div class="ws-teacher">
+            <span class="ws-face"><img src="/home/alex-cutout.webp" alt="" /></span>
+            <div class="ws-teacher-text">
+              <div><h3>אלכס</h3><div class="ws-teacher-role">בונה מערכות לעסקים, {homeProfile.yearsInField} שנים בתחום</div></div>
+              <p>אני מראה לכם איך אני עובד כל יום, ואתם עושים את זה יחד איתי. אותם כלים, אותם שלבים, אותן הוראות.</p>
+              <p>אני בונה מערכות לעסקים כבר {homeProfile.yearsInField} שנים, ואפשר לראות אותן.</p>
+              <a href="/#example" class="ws-more">מערכות שבניתי לעסקים</a>
+            </div>
+          </div>
+          <figure class="ws-video">
+            <div class="ws-video-frame">
+              {videos.talk.src ? (
+                <video controls playsinline preload="metadata" src={videos.talk.src} aria-label={videos.talk.label}></video>
+              ) : (
+                <>
+                  <span aria-hidden="true" class="ws-play"><svg {...svg(34, 0)} set:html={icons.play} /></span>
+                  <span class="ws-video-todo"><span class="ws-todo">סרטון · טרם צולם</span></span>
+                  <span class="ws-video-label">{videos.talk.label}</span>
+                </>
+              )}
+            </div>
+            <figcaption>{videos.talk.note}</figcaption>
+          </figure>
+        </section>
+
+        <section id="who" data-track-section="workshop-who">
+          <div class="ws-intro"><h2 class="ws-h2">למי זה מתאים</h2></div>
+          <div class="ws-fits">
+            {fits.map((f) => (
+              <div class="ws-fit">
+                <svg {...svg(26, 2.6)} class="ws-yes" set:html={icons.check} />
+                <h3>{f.title}</h3>
+                <p>{f.text}</p>
+              </div>
+            ))}
+          </div>
+          <div class="ws-not">
+            <h3>פחות מתאים אם</h3>
+            <ul class="ws-list">
+              {notFor.map((t) => <li><svg {...svg(20, 2.6)} class="ws-no" set:html={icons.cross} /><span>{t}</span></li>)}
+            </ul>
+          </div>
+        </section>
+
+        <section id="bring" data-track-section="workshop-bring">
+          <div class="ws-intro"><h2 class="ws-h2">מה מביאים</h2></div>
+          <ul class="ws-list">
+            {bring.map((t) => <li><svg {...svg(20, 2.6)} class="ws-yes" set:html={icons.check} /><span>{t}</span></li>)}
+          </ul>
+        </section>
+
+        <section id="faq" data-track-section="workshop-faq">
+          <div class="ws-intro"><h2 class="ws-h2">שאלות לפני שנרשמים</h2></div>
+          <div>
+            {faqs.map((f) => (
+              <details open>
+                <summary>{f.q}</summary>
+                <p>{f.todo ? <span class="ws-todo">{f.a}</span> : f.a}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <section class="ws-closing" data-track-section="workshop-closing">
+      <div class="ws-wrap">
+        <h2 class="ws-h2">יש לכם עסק ואתם רוצים לבוא לעבוד? שמרו מקום</h2>
+        <div class="ws-closing-cta">
+          <Buy class="ws-btn ws-btn--light" {...buyProps("closing")}><svg {...svg(20, 2)} set:html={icons.card} />לתשלום ושמירת מקום</Buy>
+          <a href={whatsapp} class="ws-ask ws-ask--closing" target="_blank" rel="noopener noreferrer" data-track="workshop-ask-closing"><svg {...svg(20, 2)} set:html={icons.wa} />שאלה לפני? כתבו לי בוואטסאפ</a>
+          <WhoAnswersNote />
+        </div>
+      </div>
+    </section>
+
+    <footer class="ws-footer">
+      <div class="ws-wrap">
+        <span dir="ltr" class="ws-footer-brand">HandInHandAI</span>
+        <span>סדנת Claude Code לבעלי עסקים</span>
+      </div>
+    </footer>
+
+    <div class="ws-bar">
+      <span><b>ערב אחד, פרונטלי</b><span>{view.price.text}</span></span>
+      <a class="ws-bar-btn" href="#dates" data-track="workshop-bar-to-dates">לתשלום</a>
+    </div>
+  </div>
+</HomeDocumentShell>
+
+<script>
+  import { dropPast, localIsoDate } from "../lib/workshops-view";
+
+  const all = <T extends HTMLElement>(selector: string): T[] => [...document.querySelectorAll<T>(selector)];
+  const buys = all("[data-ws-place]");
+
+  const label = (): void => {
+    const key = document.querySelector<HTMLInputElement>('input[name="ws-evening"]:checked')?.value ?? "none";
+    for (const el of buys) el.dataset.track = `workshop-buy-${el.dataset.wsPlace}-${key}`;
+  };
+
+  /* The page is static, so past dates are dropped here, on the visitor's clock.
+     shortcut: without JavaScript a past date still shows; upgrade if the page goes dynamic. */
+  const rows = all("[data-ws-date]").map((row) => ({ date: row.dataset.wsDate!, row }));
+  const left = new Set(dropPast(rows, localIsoDate(new Date())).map((r) => r.row));
+  for (const { row } of rows) if (!left.has(row)) row.remove();
+  const radios = all<HTMLInputElement>('input[name="ws-evening"]');
+  const open = radios.find((r) => !r.disabled);
+  if (!radios.length) all(".ws-dates").forEach((el) => (el.hidden = true));
+  if (open) {
+    open.checked = true;
+  } else {
+    // Nothing left to buy: no purchase button anywhere, WhatsApp takes its place.
+    for (const el of [...buys, ...all(".ws-bar, .ws-paynote")]) el.hidden = true;
+    all(".ws-ask").forEach((el) => el.classList.add("ws-ask--main"));
+  }
+  radios.forEach((r) => r.addEventListener("change", label));
+  label();
+
+  /* The card is sticky only while it fits the window. */
+  const card = document.querySelector<HTMLElement>(".ws-stick")!;
+  const fit = (): void => {
+    card.classList.toggle("is-fit", card.offsetHeight + 48 <= innerHeight);
+  };
+  new ResizeObserver(fit).observe(card);
+  addEventListener("resize", fit);
+  fit();
+
+  // Analytics reads data-track before this handler runs, so the label is set above, not here.
+  for (const button of all("[data-ws-buy]")) {
+    button.addEventListener("click", () => {
+      // Every purchase control goes: a second one would seem to do nothing.
+      for (const el of [...buys, ...all(".ws-bar")]) el.hidden = true;
+      const thanks = document.querySelector<HTMLElement>("[data-ws-thanks]")!;
+      thanks.hidden = false;
+      const ask = document.querySelector<HTMLElement>(".ws-ask--card")!;
+      ask.dataset.track = "workshop-ask-thanks";
+      ask.querySelector("[data-ws-ask-text]")!.textContent = "כתבו לי בוואטסאפ";
+      // The card just grew: settle stickiness before measuring where to scroll.
+      fit();
+      thanks.focus({ preventScroll: true });
+      const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      thanks.scrollIntoView({ block: "center", behavior: still ? "instant" : "smooth" });
+    });
+  }
+</script>

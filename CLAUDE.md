@@ -160,6 +160,25 @@ that folder's README for the spec review). Rules:
   them; the anonymous construction app does not, because its name never appears
   here and a failed search reads as a bluff.
 
+## Workshops page (`/workshops`)
+
+The Claude Code workshop for business owners (issues #288, #292). Unlisted:
+`noindex`, not in the sitemap, linked from nowhere. Its own header and footer.
+
+- **Dates, price, place, seats, cancellation terms, videos and the payment
+  link are all set in `src/data/workshops.ts`.** A `null` fact shows a marked
+  placeholder (`src/lib/workshops-view.ts`); never invent a value.
+- A past date drops off by itself, on the visitor's clock. With no open date
+  left there is no purchase button and WhatsApp is the main one.
+- Until `paymentUrl` is set, the purchase button shows a thank-you and no
+  payment happens; the press is recorded with its place and the picked date.
+  Once set, the card and closing buttons link to it.
+- The phone bar button is not a purchase press: it only scrolls to the date
+  list (`workshop-bar-to-dates`).
+- **The Hebrew comes from the Claude Design drawing**
+  (`local/design/workshop-page-v2`). Change the drawing first; write no new
+  Hebrew straight into the page.
+
 ## Articles (`/articles`)
 
 Long-form Hebrew guides, collection schema in `src/content.config.ts`, layout in
@@ -503,6 +522,7 @@ All Open Graph images (WhatsApp previews, Facebook, Twitter/X, LinkedIn) live in
 |---|---|---|
 | Site default | `public/og/default.jpg` | Used by `Layout.astro`/`SEOHead.astro` when no `ogImage` is passed (legal pages), and explicitly by `/app-publishing`. Built from the homepage hero look (off-white ground, the deep-orange circle, the cut-out portrait) by `local/og-generator/generate.mjs` — regenerate with that script, never hand-edit the JPEG. |
 | Homepage (`/`) | `public/og/home/og.jpg` | Same image/bytes as the site default, kept at its own path since `index.astro` passes its own `ogImagePath`. The generator writes both paths in one run. |
+| `/workshops` | `public/og/workshops/og.jpg` | The workshop's own card, copied byte for byte from its Claude Design share drawing. Never re-encode or hand-edit it. |
 
 ### Image requirements
 
