@@ -1,8 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { DatabaseSync, type SQLInputValue } from 'node:sqlite';
 
+import { fakeDb } from './fake-d1.ts';
 import { createFakePaymeClient, createPaymeClient, type PaymeClient } from './payme.ts';
 import { DEFAULT_SEAT_CAP, HOLD_MS } from './registrations.ts';
 import { handleCheckout } from '../api/workshops/checkout.ts';
@@ -10,7 +9,6 @@ import { handleSeats } from '../api/workshops/seats.ts';
 import { handleCallback } from '../api/payme-callback.ts';
 import type { Workshop } from '../../src/data/workshops.ts';
 
-const SCHEMA = readFileSync(new URL('../../db/registrations-schema.sql', import.meta.url), 'utf8');
 const MINUTE = 60_000;
 // 23 Dec 2026, 12:00 in Israel.
 const NOW = Date.parse('2026-12-23T10:00:00Z');
@@ -27,26 +25,6 @@ const settings: Workshop = {
   cancellation: null,
   paymentUrl: null,
 };
-
-/** Thin D1 adapter over an in-memory SQLite holding the real schema. */
-function fakeDb(): { d1: D1Database; rows: () => Record<string, unknown>[]; exec: (sql: string) => void } {
-  const sqlite = new DatabaseSync(':memory:');
-  sqlite.exec(SCHEMA);
-  const d1 = {
-    prepare: (sql: string) => ({
-      bind: (...args: SQLInputValue[]) => ({
-        run: async () => ({ meta: { changes: Number(sqlite.prepare(sql).run(...args).changes) } }),
-        first: async () => sqlite.prepare(sql).get(...args) ?? null,
-        all: async () => ({ results: sqlite.prepare(sql).all(...args) }),
-      }),
-    }),
-  } as unknown as D1Database;
-  return {
-    d1,
-    rows: () => sqlite.prepare('SELECT * FROM registrations ORDER BY rowid').all() as Record<string, unknown>[],
-    exec: (sql) => sqlite.exec(sql),
-  };
-}
 
 const envFor = (d1: D1Database) => ({ REGISTRATIONS_DB: d1, PAYME_ENV: 'sandbox', PAYME_SELLER_ID: 'SELLER-1' });
 

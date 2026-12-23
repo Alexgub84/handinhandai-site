@@ -182,6 +182,41 @@ on the site. Its own header and footer.
   `docs/work-orders/300-lines.md`) went to the page first and are not in the
   drawing yet.
 
+## Workshop sign-ups and payment (test mode)
+
+Issue #304. **Test mode only: PayMe sandbox. Production PayMe is refused in
+code** (`functions/lib/payme.ts` throws unless `PAYME_ENV=sandbox`). No page
+calls these endpoints yet.
+
+- **Endpoints:** `POST /api/workshops/checkout` (name, mobile phone, email,
+  date, WhatsApp consent; holds a seat and returns the PayMe sale url),
+  `GET /api/workshops/seats`, `POST /api/payme-callback` (every notification is
+  confirmed with PayMe before a row changes).
+- **Private list:** `/workshops-signups?k=<STATS_TOKEN>`. It takes
+  `STATS_TOKEN` only, never a Cloudflare Access header (`/stats` does, and
+  nothing verifies that JWT). Without the token it answers 404. Preview rows are
+  hidden unless `&preview=1`. Lock, escaping and look are shared with `/stats`
+  in `functions/lib/private-page.ts`.
+- **Database:** D1 `hih-registrations`, binding `REGISTRATIONS_DB` (production
+  and preview, `wrangler.toml`), separate from the analytics one. **Schema
+  before deploy**, and pushing a branch already builds a preview:
+  `npx wrangler d1 execute hih-registrations --remote --file db/registrations-schema.sql`.
+- **Variables:** `PAYME_ENV=sandbox`, `PAYME_SELLER_ID` (`.dev.vars.example`
+  locally). Unset, checkout answers 503 "payment not open yet".
+- **Seats:** a date's taken seats are its paid rows plus pending rows younger
+  than 20 minutes, counted per `env` (live / preview) and per `payme_env`. The
+  cap is `seats` in `src/data/workshops.ts`, 10 if null. Settings are baked into
+  the functions, so a change needs a redeploy.
+- **Checks:** `npm run test:unit`;
+  `npm run build && PAYME_SELLER_ID=<sandbox seller> node scripts/check-workshop-signup.mjs --list`.
+  `--pay` waits for a test-card payment made by hand; `--pay --refund` also
+  refunds it.
+- **Refund (sandbox):**
+  `PAYME_ENV=sandbox PAYME_SELLER_ID=... node --experimental-strip-types scripts/payme-refund.mjs <sale_id> [agorot]`.
+- **Known limits:** a partial chargeback and a reversed chargeback are not
+  handled; the callback signature is not checked (each change relies on asking
+  PayMe); there is no rate limit; places sold by hand are not in the database.
+
 ## Articles (`/articles`)
 
 Long-form Hebrew guides, collection schema in `src/content.config.ts`, layout in

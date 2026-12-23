@@ -84,6 +84,10 @@ Hebrew-only marketing site for Hand in Hand AI, built with Astro 5.
 | `/app-publishing` | **On hold** (`.claude/work-orders/82-hold-page.md`) — `noindex, nofollow`, excluded from the sitemap, no footer link; reachable only by direct URL until the rewrite in `.claude/work-orders/82-article.md` ships. `src/pages/app-publishing.astro` → homepage design system via `src/components/home/HomeDocumentShell.astro` (same frozen prototype CSS/head as `/`, `src/components/app-publishing/*` sections). Sells app-store publishing (Google Play from HIH's org account, App Store from the client's own), as a content-led page: renders `sections` (`src/data/app-publishing.ts`) in order, dispatching on each entry's `kind` — the page lists no section component by hand. Article + Service + FAQPage JSON-LD. Hebrew-only, RTL, copy from `docs/specs/app-publishing/offer.md`, `docs/specs/app-publishing/landing-best-practices.md` and `docs/seo/app-publishing-queries.md`. |
 | `/workshops` | `src/pages/workshops.astro` → `HomeDocumentShell` (site footer and floating button hidden). Open to Google and in the sitemap (#298), linked from nowhere on the site (#288, #292). Sections under Page structure. |
 | `/about`, `/terms`, `/privacy-sasha` | Legal pages |
+| `/workshops-signups` | `functions/workshops-signups.ts`: private list of workshop sign-ups, `?k=<STATS_TOKEN>`, 404 without it |
+| `POST /api/workshops/checkout` | Workshop sign-up and PayMe sandbox sale (no page calls it yet) |
+| `GET /api/workshops/seats` | Seats left per open workshop date |
+| `POST /api/payme-callback` | PayMe's payment notifications |
 
 ---
 
@@ -153,6 +157,8 @@ Configure in **Cloudflare → Pages → Project → Settings → Environment var
 
 - `PUBLIC_WEBHOOK_URL` — Make.com custom webhook URL for the contact form
 - `GITHUB_TOKEN` — PAT with `read:packages` so the build can install `@alexgub84/*`
+- `PAYME_ENV` — `sandbox` only (anything else is refused); unset means workshop checkout answers "payment not open yet"
+- `PAYME_SELLER_ID` — PayMe sandbox seller id
 
 ---
 
