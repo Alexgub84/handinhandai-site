@@ -33,6 +33,12 @@ mergedAt`.
 
 ---
 
+## 2026-12-23 — /workshops new question about running costs (#302)
+
+One question added, before the cancellation one: what it costs to keep the
+system running after the workshop (paid monthly to the providers, not part of
+the price, no amount stated). New click label: `workshops-faq-running-cost`.
+
 ## 2026-12-23 — /workshops says what the workshop gives and the whole process (#300)
 
 Copy a visitor reads changed: the headline now says one meeting instead of one
