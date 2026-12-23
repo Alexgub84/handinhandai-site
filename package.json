@@ -12,7 +12,8 @@
     "test:ui": "playwright test --ui",
     "test:headed": "playwright test --headed",
     "generate:og": "node scripts/generate-og-images.js",
-    "usage:report": "node scripts/usage/run.mjs"
+    "usage:report": "node scripts/usage/run.mjs",
+    "test:unit": "node --experimental-strip-types --test functions/lib/*.test.ts"
   },
   "dependencies": {
     "@astrojs/react": "5.0.4",
@@ -21,6 +22,7 @@
     "@types/react": "19.2.14",
     "@types/react-dom": "19.2.3",
     "astro": "5.16.15",
+    "libphonenumber-js": "1.13.19",
     "react": "19.2.5",
     "react-dom": "19.2.5",
     "tailwindcss": "4.1.18",

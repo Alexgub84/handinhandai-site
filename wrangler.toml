@@ -11,3 +11,14 @@ database_id = "6fcd53fb-2960-43ed-95ce-4992c02f1500"
 binding = "ANALYTICS_DB"
 database_name = "hih-analytics"
 database_id = "6fcd53fb-2960-43ed-95ce-4992c02f1500"
+
+# Workshop sign-ups (issue #304). Its own database, never the analytics one.
+[[d1_databases]]
+binding = "REGISTRATIONS_DB"
+database_name = "hih-registrations"
+database_id = "226eb7fc-67de-4035-ab9d-0def1ba4f20b"
+
+[[env.preview.d1_databases]]
+binding = "REGISTRATIONS_DB"
+database_name = "hih-registrations"
+database_id = "226eb7fc-67de-4035-ab9d-0def1ba4f20b"
