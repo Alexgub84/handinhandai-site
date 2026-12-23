@@ -202,34 +202,57 @@ test.describe("/workshops page", () => {
     await expect(card).not.toHaveCSS("position", "sticky");
   });
 
-  for (const place of ["card", "closing", "bar"]) {
-    test(`purchase in the ${place} shows the thank-you and goes nowhere`, async ({ page, context }) => {
-      const outside: string[] = [];
-      context.on("request", (r) => {
-        if (r.url().includes("wa.me")) outside.push(r.url());
+  for (const [width, height] of [[390, 710], [1440, 672]] as const) {
+    for (const place of ["card", "closing"]) {
+      test(`purchase in the ${place} at ${width}x${height} shows the whole thank-you and goes nowhere`, async ({ page, context }) => {
+        const outside: string[] = [];
+        context.on("request", (r) => {
+          if (r.url().includes("wa.me")) outside.push(r.url());
+        });
+        await open(page, width, height);
+        const thanks = page.locator("[data-ws-thanks]");
+        await expect(thanks).toBeHidden();
+        await expect(buy(page, place)).toHaveAttribute("type", "button");
+        await buy(page, place).click();
+        await expect(thanks).toBeInViewport({ ratio: 1 });
+        await expect(thanks).toBeFocused();
+        await expect(thanks).toHaveAttribute("role", "status");
+        await expect(thanks).toContainText("התשלום עוד לא פתוח, ולא חויבתם על כלום.");
+        await expect(buy(page, "card")).toBeHidden();
+        await expect(buy(page, "closing")).toBeHidden();
+        await expect(page.locator(".ws-bar")).toBeHidden();
+        const wa = page.locator('#seat a[href*="wa.me"]');
+        await expect(wa).toHaveText("כתבו לי בוואטסאפ");
+        await expect(wa).toHaveAttribute("data-track", "workshop-ask-thanks");
+        await expect(page.locator("#seat dl")).toBeVisible();
+        await expect(page.locator("#seat fieldset")).toBeVisible();
+        expect(context.pages()).toHaveLength(1);
+        expect(new URL(page.url()).pathname).toBe("/workshops");
+        expect(outside).toEqual([]);
       });
-      await open(page, 390, 844);
-      const thanks = page.locator("[data-ws-thanks]");
-      await expect(thanks).toBeHidden();
-      await expect(buy(page, place)).toHaveAttribute("type", "button");
-      await buy(page, place).click();
-      await expect(thanks).toBeVisible();
-      await expect(thanks).toBeInViewport();
-      await expect(thanks).toHaveAttribute("role", "status");
-      await expect(thanks).toContainText("התשלום עוד לא פתוח, ולא חויבתם על כלום.");
-      await expect(buy(page, "card")).toBeHidden();
-      await expect(buy(page, "closing")).toBeVisible();
-      await expect(buy(page, "bar")).toBeVisible();
-      const wa = page.locator('#seat a[href*="wa.me"]');
-      await expect(wa).toHaveText("כתבו לי בוואטסאפ");
-      await expect(wa).toHaveAttribute("data-track", "workshop-ask-thanks");
-      await expect(page.locator("#seat dl")).toBeVisible();
-      await expect(page.locator("#seat fieldset")).toBeVisible();
-      expect(context.pages()).toHaveLength(1);
-      expect(new URL(page.url()).pathname).toBe("/workshops");
-      expect(outside).toEqual([]);
-    });
+    }
   }
+
+  test("with reduced motion the page jumps to the thank-you", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await open(page, 390, 710);
+    await buy(page, "closing").click();
+    // read once, no polling: a smooth scroll would not have arrived yet
+    const box = (await page.locator("[data-ws-thanks]").boundingBox())!;
+    expect(box.y).toBeGreaterThanOrEqual(0);
+    expect(box.y + box.height).toBeLessThanOrEqual(710);
+  });
+
+  test("the bar button scrolls to the dates and is not a purchase press", async ({ page }) => {
+    await open(page, 390, 710);
+    await page.locator(".ws-bar-btn").click();
+    const legend = page.locator("#seat legend");
+    await expect(legend).toBeInViewport({ ratio: 1 });
+    await expect.poll(async () => (await legend.boundingBox())!.y).toBeLessThan(80);
+    await expect(page.locator("[data-ws-thanks]")).toBeHidden();
+    await expect(buy(page, "card")).toBeVisible();
+    await expect(page.locator(".ws-bar")).toBeVisible();
+  });
 
   test("the four dates: sold out cannot be picked, the first open one is", async ({ page }) => {
     await open(page);
@@ -270,30 +293,30 @@ test.describe("/workshops page", () => {
     await open(page, 390, 844);
     await expect(page.locator("label.ws-evening")).toHaveCount(0);
     await expect(page.locator("#seat fieldset")).toBeHidden();
-    for (const place of ["card", "closing", "bar"]) await expect(buy(page, place)).toBeHidden();
+    for (const place of ["card", "closing"]) await expect(buy(page, place)).toBeHidden();
+    await expect(page.locator(".ws-bar")).toBeHidden();
     for (const label of ["workshop-ask-card", "workshop-ask-closing"]) {
       await expect(page.locator(`[data-track="${label}"]`)).toHaveClass(/ws-ask--main/);
     }
   });
 
-  test("each press is recorded with its place and the picked date", async ({ page }) => {
+  test("the bar press and the closing press are recorded, the latter with the picked date", async ({ page }) => {
     const clicks = await recordClicks(page);
     await open(page, 390, 844);
-    await buy(page, "card").click();
+    await page.locator(".ws-bar-btn").click();
     await page.locator("label.ws-evening").nth(2).click();
     await expect(page.locator('input[name="ws-evening"]').nth(2)).toBeChecked();
     await buy(page, "closing").click();
-    await buy(page, "bar").click();
-    await buy(page, "bar").click();
-    const sent = await clicks();
-    expect(sent).toEqual(
-      expect.arrayContaining([
-        "workshop-buy-card-2026-12-30",
-        "workshop-buy-closing-2027-01-06",
-        "workshop-buy-bar-2027-01-06",
-      ]),
+    expect(await clicks()).toEqual(
+      expect.arrayContaining(["workshop-bar-to-dates", "workshop-buy-closing-2027-01-06"]),
     );
-    expect(sent.filter((k) => k === "workshop-buy-bar-2027-01-06")).toHaveLength(2);
+  });
+
+  test("the card press is recorded with the default date", async ({ page }) => {
+    const clicks = await recordClicks(page);
+    await open(page, 390, 844);
+    await buy(page, "card").click();
+    expect(await clicks()).toContain("workshop-buy-card-2026-12-30");
   });
 
   test("labels, the hero video link and WhatsApp with the same message", async ({ page }) => {

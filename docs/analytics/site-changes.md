@@ -37,12 +37,13 @@ mergedAt`.
 
 Still unlisted and noindex, not deployed by this change. One-page course layout
 with a sign-up card, a list of dates to pick from, and a purchase button in
-three places (card, closing block, phone bar). No payment link is set, so a
+two places (card, closing block) and a phone bar button that goes to the dates. No payment link is set, so a
 press shows a thank-you and charges nothing.
 
-New click labels: `workshop-buy-card-<date>`, `workshop-buy-closing-<date>`,
-`workshop-buy-bar-<date>` (`<date>` is the picked `YYYY-MM-DD`, `none` when no
-date is open), `workshop-ask-card`, `workshop-ask-closing`,
+New click labels: `workshop-buy-card-<date>`, `workshop-buy-closing-<date>`
+(`<date>` is the picked `YYYY-MM-DD`, `none` when no date is open),
+`workshop-bar-to-dates` (the phone bar button: scrolls to the dates, not a
+purchase press), `workshop-ask-card`, `workshop-ask-closing`,
 `workshop-ask-thanks` (the card's WhatsApp button after a press),
 `workshop-hero-video`. `workshop-seat-header` stays. Gone:
 `workshop-seat-hero`, `workshop-seat-card`, `workshop-step-1` to

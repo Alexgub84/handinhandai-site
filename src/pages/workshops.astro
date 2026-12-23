@@ -153,7 +153,7 @@ const videos = {
                 </div>
               ))}
             </dl>
-            <fieldset class="ws-dates">
+            <fieldset id="dates" class="ws-dates">
               <legend>המועדים הקרובים, בחרו אחד</legend>
               {view.evenings.map((e) => (
                 <label class:list={["ws-evening", { "ws-evening--sold": e.soldOut }]} data-ws-date={e.key}>
@@ -171,7 +171,7 @@ const videos = {
             {view.paymentUrl ? (
               <span class="ws-paynote">תשלום בכרטיס או בביט.</span>
             ) : (
-              <div class="ws-thanks" role="status" data-ws-thanks hidden>
+              <div class="ws-thanks" role="status" tabindex="-1" data-ws-thanks hidden>
                 <span class="ws-thanks-title"><span class="ws-thanks-tick"><svg {...svg(20, 3)} set:html={icons.tick} /></span>תודה</span>
                 <span class="ws-thanks-lead">רשמתי שאתם רוצים מקום בערב הזה.</span>
                 <span>התשלום עוד לא פתוח, ולא חויבתם על כלום.</span>
@@ -361,7 +361,7 @@ const videos = {
 
     <div class="ws-bar">
       <span><b>ערב אחד, פרונטלי</b><span>מחיר: {view.price.text}</span></span>
-      <Buy class="ws-bar-btn" {...buyProps("bar")}>לתשלום</Buy>
+      <a class="ws-bar-btn" href="#dates" data-track="workshop-bar-to-dates">לתשלום</a>
     </div>
   </div>
 </HomeDocumentShell>
@@ -395,18 +395,6 @@ const videos = {
   radios.forEach((r) => r.addEventListener("change", label));
   label();
 
-  // Analytics reads data-track before this handler runs, so the label is set above, not here.
-  for (const button of all("[data-ws-buy]")) {
-    button.addEventListener("click", () => {
-      document.querySelector<HTMLElement>('[data-ws-place="card"]')!.hidden = true;
-      document.querySelector<HTMLElement>("[data-ws-thanks]")!.hidden = false;
-      const ask = document.querySelector<HTMLElement>(".ws-ask--card")!;
-      ask.dataset.track = "workshop-ask-thanks";
-      ask.querySelector("[data-ws-ask-text]")!.textContent = "כתבו לי בוואטסאפ";
-      document.getElementById("seat")!.scrollIntoView();
-    });
-  }
-
   /* The card is sticky only while it fits the window. */
   const card = document.querySelector<HTMLElement>(".ws-stick")!;
   const fit = (): void => {
@@ -415,4 +403,22 @@ const videos = {
   new ResizeObserver(fit).observe(card);
   addEventListener("resize", fit);
   fit();
+
+  // Analytics reads data-track before this handler runs, so the label is set above, not here.
+  for (const button of all("[data-ws-buy]")) {
+    button.addEventListener("click", () => {
+      // Every purchase control goes: a second one would seem to do nothing.
+      for (const el of [...buys, ...all(".ws-bar")]) el.hidden = true;
+      const thanks = document.querySelector<HTMLElement>("[data-ws-thanks]")!;
+      thanks.hidden = false;
+      const ask = document.querySelector<HTMLElement>(".ws-ask--card")!;
+      ask.dataset.track = "workshop-ask-thanks";
+      ask.querySelector("[data-ws-ask-text]")!.textContent = "כתבו לי בוואטסאפ";
+      // The card just grew: settle stickiness before measuring where to scroll.
+      fit();
+      thanks.focus({ preventScroll: true });
+      const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      thanks.scrollIntoView({ block: "center", behavior: still ? "instant" : "smooth" });
+    });
+  }
 </script>

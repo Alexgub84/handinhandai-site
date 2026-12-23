@@ -172,7 +172,9 @@ The Claude Code workshop for business owners (issues #288, #292). Unlisted:
   left there is no purchase button and WhatsApp is the main one.
 - Until `paymentUrl` is set, the purchase button shows a thank-you and no
   payment happens; the press is recorded with its place and the picked date.
-  Once set, the buttons link to it.
+  Once set, the card and closing buttons link to it.
+- The phone bar button is not a purchase press: it only scrolls to the date
+  list (`workshop-bar-to-dates`).
 - **The Hebrew comes from the Claude Design drawing**
   (`local/design/workshop-page-v2`). Change the drawing first; write no new
   Hebrew straight into the page.

@@ -248,3 +248,7 @@ Ruling: four dates in the sign-up card, in this order: Sunday 27.12.2026 17:00, 
 Alex, 2026-12-23, verbatim: "30/12 last places" and "And deploy".
 Applied to the drawing: the 30.12 row carries a "last places" mark. Sent to the build as an optional note on an entry.
 Held by the manager and put to him before anything goes live: on the same page the price, the place and the number of seats are "not set", there is no payment and the purchase press ends in a thank-you with no sale. A visitor reads "sold out" on 27.12 and "last places" on 30.12 as seats really taken. The two marks go live only on his word that they are true for those dates; otherwise the dates go live without them. The headline question (evening against a morning date) is also still open.
+
+Alex, 2026-12-23, verbatim, asked "Are 27.12 really full and 30.12 really almost full?": "Yes true".
+Ruling: the sold-out mark on 27.12 and the "last places" note on 30.12 go live as he wrote them. The manager's hold on the two marks is lifted on his word.
+The headline question (the page says "one evening", 6.1 is a morning) got no answer; the page keeps his approved wording until he says otherwise.
