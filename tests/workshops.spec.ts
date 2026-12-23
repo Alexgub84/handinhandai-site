@@ -1,12 +1,16 @@
-import { test, expect } from "@playwright/test";
-import { workshop, type Workshop } from "../src/data/workshops";
-import { buildWorkshopView } from "../src/lib/workshops-view";
+import { test, expect, type Page } from "@playwright/test";
+import { exampleClients, workshop, type Workshop } from "../src/data/workshops";
+import { buildWorkshopView, dropPast, localIsoDate } from "../src/lib/workshops-view";
 
-const WA = "https://wa.me/972546340926?text=x";
+const DATES: Workshop["evenings"] = [
+  { date: "2026-12-27", startTime: "17:00", endTime: null, label: null, note: null, soldOut: true },
+  { date: "2026-12-30", startTime: "17:00", endTime: "21:00", label: "evening", note: "מקומות אחרונים", soldOut: false },
+  { date: "2027-01-06", startTime: "10:00", endTime: "14:00", label: "morning", note: null, soldOut: false },
+  { date: "2027-01-13", startTime: "17:00", endTime: null, label: null, note: null, soldOut: false },
+];
 const EMPTY: Workshop = {
-  date: null,
-  startTime: null,
-  endTime: null,
+  evenings: DATES,
+  videos: { build: null, talk: null },
   venue: null,
   seats: null,
   priceIls: null,
@@ -16,28 +20,30 @@ const EMPTY: Workshop = {
 const missing = { text: "טרם נקבע", placeholder: true };
 
 test.describe("workshop view model", () => {
-  test("nothing is set in the shipped data", () => {
+  test("shipped data: the four dates, every other fact unset", () => {
     expect(workshop).toEqual(EMPTY);
   });
 
-  test("every null fact shows the marked placeholder", () => {
-    const v = buildWorkshopView(EMPTY, WA);
-    expect(v.dateTime).toEqual(missing);
+  test("the example rows are the four drawn ones", () => {
+    expect(exampleClients.map((c) => c.next)).toEqual([
+      "לשלוח הצעת מחיר",
+      "פגישה ביום שלישי",
+      "ההצעה נשלחה אתמול",
+      "העבודה התחילה",
+    ]);
+  });
+
+  test("every null fact shows the marked placeholder, and there is no payment link", () => {
+    const v = buildWorkshopView(EMPTY);
     expect(v.venue).toEqual(missing);
     expect(v.seats).toEqual(missing);
     expect(v.price).toEqual(missing);
     expect(v.cancellation).toEqual({ text: "תנאי הביטול טרם נקבעו", placeholder: true });
-    expect(v.seatHref).toBe(WA);
+    expect(v.paymentUrl).toBeNull();
   });
 
-  test("each filled fact shows its value and drops the placeholder", () => {
-    const set = (part: Partial<Workshop>) => buildWorkshopView({ ...EMPTY, ...part }, WA);
-    expect(set({ date: "2027-01-06", startTime: "18:00", endTime: "21:00" }).dateTime).toEqual({
-      text: "יום רביעי, 6 בינואר 2027, 18:00 עד 21:00",
-      placeholder: false,
-    });
-    expect(set({ date: "2027-01-06" }).dateTime).toEqual({ text: "יום רביעי, 6 בינואר 2027", placeholder: false });
-    expect(set({ startTime: "18:00", endTime: "21:00" }).dateTime).toEqual(missing);
+  test("each filled fact drops its own placeholder", () => {
+    const set = (part: Partial<Workshop>) => buildWorkshopView({ ...EMPTY, ...part });
     expect(set({ venue: "תל אביב" }).venue).toEqual({ text: "תל אביב", placeholder: false });
     expect(set({ seats: 10 }).seats).toEqual({ text: "10", placeholder: false });
     expect(set({ priceIls: 700 }).price).toEqual({ text: "700 ש״ח", placeholder: false });
@@ -45,97 +51,288 @@ test.describe("workshop view model", () => {
       text: "ביטול עד יומיים לפני",
       placeholder: false,
     });
+    expect(set({ paymentUrl: "https://pay.example/seat" }).paymentUrl).toBe("https://pay.example/seat");
   });
 
-  test("paymentUrl switches the seat button away from WhatsApp", () => {
-    expect(buildWorkshopView({ ...EMPTY, paymentUrl: "https://pay.example/seat" }, WA).seatHref).toBe(
-      "https://pay.example/seat",
-    );
+  test("dates read as drawn; an entry without an end hour or label has neither", () => {
+    expect(buildWorkshopView(EMPTY).evenings).toEqual([
+      { key: "2026-12-27", day: "יום ראשון 27.12", hours: "17:00", label: null, note: null, soldOut: true, picked: false },
+      { key: "2026-12-30", day: "יום רביעי 30.12", hours: "17:00 עד 21:00", label: "ערב", note: "מקומות אחרונים", soldOut: false, picked: true },
+      { key: "2027-01-06", day: "יום רביעי 6.1", hours: "10:00 עד 14:00", label: "בוקר", note: null, soldOut: false, picked: false },
+      { key: "2027-01-13", day: "יום רביעי 13.1", hours: "17:00", label: null, note: null, soldOut: false, picked: false },
+    ]);
+  });
+
+  test("a past entry is dropped; the day itself still shows", () => {
+    const left = (today: string) => dropPast(DATES, today).map((e) => e.date);
+    expect(left("2026-12-30")).toEqual(["2026-12-30", "2027-01-06", "2027-01-13"]);
+    expect(left("2026-12-31")).toEqual(["2027-01-06", "2027-01-13"]);
+    expect(left("2027-01-14")).toEqual([]);
+  });
+
+  test("today is the visitor's local date, not the UTC one", () => {
+    expect(localIsoDate(new Date(2027, 0, 6, 0, 30))).toBe("2027-01-06");
+    expect(localIsoDate(new Date(2026, 11, 30, 23, 30))).toBe("2026-12-30");
+  });
+
+  test("the default pick is the first date that is not sold out", () => {
+    const picks = (soldOut: boolean[]) =>
+      buildWorkshopView({ ...EMPTY, evenings: soldOut.map((sold, i) => ({ ...DATES[i]!, soldOut: sold })) }).evenings.map(
+        (e) => e.picked,
+      );
+    expect(picks([false, false])).toEqual([true, false]);
+    expect(picks([true, true, false, false])).toEqual([false, false, true, false]);
+    expect(picks([true, true])).toEqual([false, false]);
   });
 });
 
+const open = async (page: Page, width = 1440, height = 900): Promise<void> => {
+  await page.setViewportSize({ width, height });
+  await page.goto("/workshops");
+};
+
+const buy = (page: Page, place: string) => page.locator(`[data-ws-place="${place}"]`);
+
+/** Records the click labels the real analytics script sends. */
+const recordClicks = async (page: Page): Promise<() => Promise<string[]>> => {
+  await page.addInitScript(() => {
+    const sent: Promise<string>[] = [];
+    (window as unknown as { __sent: Promise<string>[] }).__sent = sent;
+    navigator.sendBeacon = (_url, data): boolean => {
+      sent.push((data as Blob).text());
+      return true;
+    };
+  });
+  return () =>
+    page.evaluate(async () => {
+      dispatchEvent(new Event("pagehide"));
+      const bodies = await Promise.all((window as unknown as { __sent: Promise<string>[] }).__sent);
+      return bodies
+        .flatMap((b) => (JSON.parse(b) as { e: { t: string; k?: string }[] }).e)
+        .filter((e) => e.t === "click")
+        .map((e) => e.k!);
+    });
+};
+
 test.describe("/workshops page", () => {
+  // The dates are real: freeze the visitor's clock so past ones do not drop the suite's rows.
+  test.beforeEach(async ({ page }) => {
+    await page.clock.setFixedTime(new Date("2026-12-23T12:00:00"));
+  });
+
   test("page is noindex", async ({ page }) => {
     await page.goto("/workshops");
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
   });
 
-  test("six steps: tapping N shows only screen N, moves aria-pressed, keeps the height", async ({ page }) => {
-    await page.goto("/workshops");
-    const buttons = page.locator("button[data-ws-step]");
-    const screens = page.locator("[data-ws-screen]");
-    await expect(buttons).toHaveCount(6);
-    await expect(screens).toHaveCount(6);
-    const stage = page.locator("[data-ws-stage]");
-    const height = (await stage.boundingBox())!.height;
-    for (const n of [2, 3, 4, 5, 6, 1]) {
-      await page.locator(`[data-ws-step="${n}"]`).click();
-      for (let i = 1; i <= 6; i++) {
-        await expect(page.locator(`[data-ws-screen="${i}"]`)).toBeVisible({ visible: i === n });
-        await expect(page.locator(`[data-ws-step="${i}"]`)).toHaveAttribute("aria-pressed", String(i === n));
-      }
-      expect((await stage.boundingBox())!.height).toBe(height);
+  test("the sign-up card comes first in the DOM and nothing uses CSS order", async ({ page }) => {
+    await open(page);
+    expect(await page.locator(".ws-body > :first-child").evaluate((e) => e.tagName + "#" + e.id)).toBe("ASIDE#seat");
+    await expect(page.locator(".ws-body > :nth-child(2)")).toHaveClass(/ws-content/);
+    await expect(page.locator(".ws-body > *")).toHaveCount(2);
+    await expect(page.locator(".ws main")).toHaveCount(0);
+    const orders = await page.locator(".ws *").evaluateAll((els) => [...new Set(els.map((e) => getComputedStyle(e).order))]);
+    expect(orders).toEqual(["0"]);
+  });
+
+  for (const width of [390, 900]) {
+    test(`no sideways scroll at ${width}`, async ({ page }) => {
+      await open(page, width);
+      const [scroll, client, left, right] = await page.evaluate(() => {
+        const rects = [...document.querySelectorAll(".ws h1, .ws h2, .ws h3, .ws p, .ws li, .ws dd, .ws a, .ws button, .ws figure, .ws label")].map(
+          (e) => e.getBoundingClientRect(),
+        ).filter((r) => r.width);
+        return [
+          document.documentElement.scrollWidth,
+          document.documentElement.clientWidth,
+          // body clips overflow site-wide, so also look for any element past the edge
+          Math.min(...rects.map((r) => r.left)),
+          Math.max(...rects.map((r) => r.right)),
+        ];
+      });
+      expect(scroll).toBe(client);
+      expect(left).toBeGreaterThanOrEqual(0);
+      expect(right).toBeLessThanOrEqual(client);
+    });
+  }
+
+  for (const width of [900, 1440]) {
+    test(`the card is left of the content at ${width}`, async ({ page }) => {
+      await open(page, width);
+      const card = (await page.locator("#seat").boundingBox())!;
+      const content = (await page.locator(".ws-content").boundingBox())!;
+      expect(card.x + card.width).toBeLessThan(content.x);
+      await expect(page.locator(".ws-bar")).toBeHidden();
+      await expect(page.locator(".ws-nav")).toBeVisible();
+    });
+  }
+
+  test("below 900 it is one column, card first, with the phone bar and no header nav", async ({ page }) => {
+    await open(page, 899, 844);
+    const card = (await page.locator("#seat").boundingBox())!;
+    const content = (await page.locator(".ws-content").boundingBox())!;
+    expect(card.y + card.height).toBeLessThanOrEqual(content.y);
+    await expect(page.locator(".ws-bar")).toBeInViewport();
+    await expect(page.locator(".ws-nav")).toBeHidden();
+    await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
+    const bar = (await page.locator(".ws-bar").boundingBox())!;
+    const footer = (await page.locator(".ws-footer").boundingBox())!;
+    expect(footer.y + footer.height).toBeLessThanOrEqual(bar.y + 1);
+  });
+
+  test("the card sticks in a tall window and not in a short one", async ({ page }) => {
+    await open(page, 1440, 2000);
+    const card = page.locator(".ws-stick");
+    await expect(card).toHaveCSS("position", "sticky");
+    await page.evaluate(() => scrollTo({ top: 1500, behavior: "instant" }));
+    await expect.poll(async () => (await card.boundingBox())!.y).toBeCloseTo(24, 0);
+    await page.setViewportSize({ width: 1440, height: 600 });
+    await expect(card).not.toHaveCSS("position", "sticky");
+    await open(page, 1440, 600);
+    await expect(card).not.toHaveCSS("position", "sticky");
+  });
+
+  for (const place of ["card", "closing", "bar"]) {
+    test(`purchase in the ${place} shows the thank-you and goes nowhere`, async ({ page, context }) => {
+      const outside: string[] = [];
+      context.on("request", (r) => {
+        if (r.url().includes("wa.me")) outside.push(r.url());
+      });
+      await open(page, 390, 844);
+      const thanks = page.locator("[data-ws-thanks]");
+      await expect(thanks).toBeHidden();
+      await expect(buy(page, place)).toHaveAttribute("type", "button");
+      await buy(page, place).click();
+      await expect(thanks).toBeVisible();
+      await expect(thanks).toBeInViewport();
+      await expect(thanks).toHaveAttribute("role", "status");
+      await expect(thanks).toContainText("התשלום עוד לא פתוח, ולא חויבתם על כלום.");
+      await expect(buy(page, "card")).toBeHidden();
+      await expect(buy(page, "closing")).toBeVisible();
+      await expect(buy(page, "bar")).toBeVisible();
+      const wa = page.locator('#seat a[href*="wa.me"]');
+      await expect(wa).toHaveText("כתבו לי בוואטסאפ");
+      await expect(wa).toHaveAttribute("data-track", "workshop-ask-thanks");
+      await expect(page.locator("#seat dl")).toBeVisible();
+      await expect(page.locator("#seat fieldset")).toBeVisible();
+      expect(context.pages()).toHaveLength(1);
+      expect(new URL(page.url()).pathname).toBe("/workshops");
+      expect(outside).toEqual([]);
+    });
+  }
+
+  test("the four dates: sold out cannot be picked, the first open one is", async ({ page }) => {
+    await open(page);
+    const rows = page.locator("label.ws-evening");
+    const radios = page.locator('input[name="ws-evening"]');
+    await expect(rows).toHaveCount(4);
+    await expect(page.locator("#seat legend")).toHaveText("המועדים הקרובים, בחרו אחד");
+    await expect(radios.nth(0)).toBeDisabled();
+    await expect(rows.nth(0)).toContainText("אזלו המקומות");
+    await expect(radios.nth(1)).toBeChecked();
+    await rows.nth(0).click({ force: true });
+    await expect(radios.nth(0)).not.toBeChecked();
+    await expect(radios.nth(1)).toBeChecked();
+    await expect(rows.nth(1)).toContainText("17:00 עד 21:00");
+    await expect(rows.nth(1).locator(".ws-chip")).toHaveText("ערב");
+    await expect(rows.nth(3).locator(".ws-hours")).toHaveText("17:00");
+    await expect(rows.nth(3).locator(".ws-chip")).toHaveCount(0);
+  });
+
+  test("a date with a note renders it, a date without renders nothing extra", async ({ page }) => {
+    await open(page);
+    const rows = page.locator("label.ws-evening");
+    await expect(rows.nth(1).locator(".ws-note")).toHaveText("מקומות אחרונים");
+    await expect(page.locator(".ws-note")).toHaveCount(1);
+    await expect(rows.nth(2).locator(".ws-evening-text > *")).toHaveCount(2);
+  });
+
+  test("past dates are not shown and the default pick moves on", async ({ page }) => {
+    await page.clock.setFixedTime(new Date("2026-12-31T12:00:00"));
+    await open(page);
+    await expect(page.locator("label.ws-evening")).toHaveCount(2);
+    await expect(page.locator('input[name="ws-evening"]').first()).toBeChecked();
+    await expect(buy(page, "card")).toHaveAttribute("data-track", "workshop-buy-card-2027-01-06");
+  });
+
+  test("with every date past there is no purchase button and WhatsApp is the main one", async ({ page }) => {
+    await page.clock.setFixedTime(new Date("2027-02-01T12:00:00"));
+    await open(page, 390, 844);
+    await expect(page.locator("label.ws-evening")).toHaveCount(0);
+    await expect(page.locator("#seat fieldset")).toBeHidden();
+    for (const place of ["card", "closing", "bar"]) await expect(buy(page, place)).toBeHidden();
+    for (const label of ["workshop-ask-card", "workshop-ask-closing"]) {
+      await expect(page.locator(`[data-track="${label}"]`)).toHaveClass(/ws-ask--main/);
     }
   });
 
-  test("without JavaScript step 1 is the visible screen", async ({ browser, baseURL }) => {
-    const context = await browser.newContext({ javaScriptEnabled: false, baseURL });
-    const page = await context.newPage();
-    await page.goto("/workshops");
-    await expect(page.locator('[data-ws-screen="1"]')).toBeVisible();
-    await expect(page.locator('[data-ws-screen="2"]')).toBeHidden();
-    await context.close();
-  });
-
-  test("at 390px the screen precedes the list and there is no sideways scroll", async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto("/workshops");
-    const stage = (await page.locator("[data-ws-stage]").boundingBox())!;
-    const first = (await page.locator('[data-ws-step="1"]').boundingBox())!;
-    expect(stage.y + stage.height).toBeLessThanOrEqual(first.y);
-    const inDocumentOrder = await page.evaluate(
-      () =>
-        !!(
-          document.querySelector("[data-ws-stage]")!.compareDocumentPosition(document.querySelector("[data-ws-step]")!) &
-          Node.DOCUMENT_POSITION_FOLLOWING
-        ),
+  test("each press is recorded with its place and the picked date", async ({ page }) => {
+    const clicks = await recordClicks(page);
+    await open(page, 390, 844);
+    await buy(page, "card").click();
+    await page.locator("label.ws-evening").nth(2).click();
+    await expect(page.locator('input[name="ws-evening"]').nth(2)).toBeChecked();
+    await buy(page, "closing").click();
+    await buy(page, "bar").click();
+    await buy(page, "bar").click();
+    const sent = await clicks();
+    expect(sent).toEqual(
+      expect.arrayContaining([
+        "workshop-buy-card-2026-12-30",
+        "workshop-buy-closing-2027-01-06",
+        "workshop-buy-bar-2027-01-06",
+      ]),
     );
-    expect(inDocumentOrder).toBe(true);
-    const widths = await page.evaluate(() => [
-      document.documentElement.scrollWidth,
-      document.documentElement.clientWidth,
-      // body clips overflow site-wide, so also look for any element past the edge
-      Math.max(...[...document.querySelectorAll(".ws h1, .ws h2, .ws p, .ws li, .ws button, .ws a")].map((e) => e.getBoundingClientRect().right)),
-      Math.min(...[...document.querySelectorAll(".ws h1, .ws h2, .ws p, .ws li, .ws button, .ws a")].map((e) => e.getBoundingClientRect().left)),
-    ]);
-    expect(widths[0]).toBe(widths[1]);
-    expect(widths[2]).toBeLessThanOrEqual(390);
-    expect(widths[3]).toBeGreaterThanOrEqual(0);
+    expect(sent.filter((k) => k === "workshop-buy-bar-2027-01-06")).toHaveLength(2);
   });
 
-  test("header goes to #seat, both seat buttons open WhatsApp naming the workshop", async ({ page }) => {
-    await page.goto("/workshops");
+  test("labels, the hero video link and WhatsApp with the same message", async ({ page }) => {
+    await open(page);
     await expect(page.locator('[data-track="workshop-seat-header"]')).toHaveAttribute("href", "#seat");
-    for (const label of ["workshop-seat-hero", "workshop-seat-card"]) {
-      const href = (await page.locator(`[data-track="${label}"]`).getAttribute("href")) ?? "";
+    await expect(page.locator('[data-track="workshop-hero-video"]')).toHaveAttribute("href", "#video");
+    for (const label of ["workshop-ask-card", "workshop-ask-closing"]) {
+      const href = (await page.locator(`[data-track="${label}"]`).getAttribute("href"))!;
       expect(href).toMatch(/^https:\/\/wa\.me\/972546340926\?text=/);
-      expect(new URL(href).searchParams.get("text")).toContain("סדנת Claude Code");
+      expect(new URL(href).searchParams.get("text")).toBe("היי אלכס, אשמח לשמור מקום בסדנת Claude Code לבעלי עסקים");
     }
     await expect(page.locator(".ws .ai-note")).toHaveCount(2);
+    for (const id of ["seat", "what", "video", "take", "evening", "why", "teacher", "who", "bring", "faq"]) {
+      await expect(page.locator(`.ws #${id}`)).toHaveCount(1);
+    }
+    await expect(page.locator(".ws details[open]")).toHaveCount(4);
   });
 
-  test("the page has its own header and footer, and none of the old facts or an address", async ({ page }) => {
+  test("no card-or-Bit line and no link placeholder while there is no link", async ({ page }) => {
     await page.goto("/workshops");
-    await expect(page.locator("footer.ft")).toBeHidden();
-    await expect(page.locator(".fw")).toBeHidden();
+    const html = await page.content();
+    expect(html).not.toContain("תשלום בכרטיס או בביט");
+    expect(html).not.toContain("קישור התשלום");
+  });
+
+  test("the two videos are drawn placeholders, not players", async ({ page }) => {
+    await page.goto("/workshops");
+    await expect(page.locator(".ws video")).toHaveCount(0);
+    await expect(page.locator(".ws-video")).toHaveCount(2);
+    await expect(page.locator(".ws-video a, .ws-video button, .ws-video [tabindex]")).toHaveCount(0);
+  });
+
+  test("own header and footer, and none of the old facts, an address or tool names", async ({ page }) => {
+    await page.goto("/workshops");
+    await expect(page.locator("footer.ft")).toHaveCount(0);
+    await expect(page.locator(".fw")).toHaveCount(0);
     const text = await page.locator("body").innerText();
-    for (const gone of ["590", "רמת גן", "האשל"]) expect(text).not.toContain(gone);
+    for (const gone of ["590", "רמת גן", "האשל", "מחזור", "GitHub", "Railway", "Vercel"]) expect(text).not.toContain(gone);
   });
 
-  test("every section is tracked", async ({ page }) => {
+  test("every section and the card are tracked", async ({ page }) => {
     await page.goto("/workshops");
-    await expect(page.locator(".ws section")).toHaveCount(7);
     await expect(page.locator(".ws section:not([data-track-section])")).toHaveCount(0);
+    const names = await page.locator(".ws [data-track-section]").evaluateAll((els) => els.map((e) => e.getAttribute("data-track-section")));
+    expect(names).toEqual(
+      ["hero", "seat", "what", "video", "take", "evening", "why", "teacher", "who", "bring", "faq", "closing"].map(
+        (n) => `workshop-${n}`,
+      ),
+    );
   });
 
   test("viewport meta has no user-scalable or maximum-scale", async ({ page }) => {
@@ -144,16 +341,22 @@ test.describe("/workshops page", () => {
     expect(content).not.toMatch(/user-scalable|maximum-scale/);
   });
 
-  test("interactive elements have touch-action manipulation and are at least 44px", async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto("/workshops");
-    const found = await page.locator(".ws a, .ws button").evaluateAll((els) =>
-      els.map((e) => ({ touch: getComputedStyle(e).touchAction, height: e.getBoundingClientRect().height })),
-    );
-    expect(found.length).toBe(9);
-    for (const f of found) {
-      expect(f.touch).toBe("manipulation");
-      expect(f.height).toBeGreaterThanOrEqual(44);
-    }
-  });
+  for (const width of [390, 1440]) {
+    test(`every focusable and label at ${width}: manipulation, 16px, 44px`, async ({ page }) => {
+      await open(page, width);
+      const found = await page.locator(".ws a, .ws button, .ws summary, .ws input, .ws label").evaluateAll((els) =>
+        els
+          .filter((e) => e.getClientRects().length)
+          .map((e) => ({
+            name: `${e.tagName} ${e.textContent?.trim().slice(0, 30)}`,
+            touch: getComputedStyle(e).touchAction,
+            font: parseFloat(getComputedStyle(e).fontSize),
+            // a radio's tap target is its label
+            height: (e.tagName === "INPUT" ? e.closest("label")! : e).getBoundingClientRect().height,
+          })),
+      );
+      expect(found.length).toBeGreaterThan(12);
+      expect(found.filter((f) => f.touch !== "manipulation" || f.font < 16 || f.height < 44)).toEqual([]);
+    });
+  }
 });
