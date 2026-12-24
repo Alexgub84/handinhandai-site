@@ -58,16 +58,28 @@ interface Opts {
   workshop?: Workshop;
   host?: string;
   sasha?: registrations.SashaClient;
+  /** The page's own origin unless given; null sends no header. */
+  origin?: string | null;
+  ip?: string;
+  ua?: string;
+  handler?: typeof handleCheckout;
 }
 
 async function checkout(d1: D1Database, body: unknown, opts: Opts = {}): Promise<{ status: number; body: Record<string, unknown> }> {
-  const request = new Request(`https://${opts.host ?? 'handinhandai.com'}/api/workshops/checkout`, {
+  const host = opts.host ?? 'handinhandai.com';
+  const origin = opts.origin === undefined ? `https://${host}` : opts.origin;
+  const request = new Request(`https://${host}/api/workshops/checkout`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      ...(origin === null ? {} : { Origin: origin }),
+      ...(opts.ip ? { 'cf-connecting-ip': opts.ip } : {}),
+      ...(opts.ua ? { 'User-Agent': opts.ua } : {}),
+    },
     body: typeof body === 'string' ? body : JSON.stringify(body),
   });
   const later: Promise<unknown>[] = [];
-  const res = await handleCheckout(request, opts.env ?? envFor(d1), {
+  const res = await (opts.handler ?? handleCheckout)(request, opts.env ?? envFor(d1), {
     client: opts.client ?? payme(),
     now: opts.now ?? NOW,
     workshop: opts.workshop ?? settings,
@@ -637,6 +649,7 @@ test('the answer does not wait for Sasha', async () => {
   const later: Promise<unknown>[] = [];
   const request = new Request('https://handinhandai.com/api/workshops/checkout', {
     method: 'POST',
+    headers: { Origin: 'https://handinhandai.com' },
     body: JSON.stringify(valid),
   });
   const res = await handleCheckout(request, offEnv(d1), {
@@ -740,4 +753,169 @@ test('a repeat is answered as before even when heldByHand has since filled the d
   assert.equal(rows().length, 1);
   assert.equal(sasha.calls.length, 1);
   assert.equal((await checkout(d1, { ...valid, phone: phoneNo(1) }, { env, sasha, workshop: held(3) })).status, 409);
+});
+
+// Issue #313: the page's own origin only, and a few sign-ups per source per day.
+
+const IP = '203.0.113.7';
+const DAY = 24 * 60 * MINUTE;
+const TOO_MANY = { error: 'too many sign-ups, try again tomorrow' };
+const limited = (d1: D1Database, over: Record<string, unknown> = {}) => offEnv(d1, { ANALYTICS_SALT: 'pepper', ...over });
+
+const attempts = (d1: D1Database) =>
+  d1.prepare('SELECT * FROM signup_attempts').bind().all().then((r) => r.results as Record<string, unknown>[]);
+
+/** Ten sign-ups, one per phone, from one source: everything the cap allows. */
+async function spend(d1: D1Database, opts: Opts): Promise<void> {
+  for (let i = 0; i < 10; i += 1) {
+    assert.equal((await checkout(d1, { ...valid, phone: phoneNo(i) }, opts)).status, 200, `request ${i + 1}`);
+  }
+}
+
+test('no Origin, a foreign one, null or garbage: 403, no row, nothing called', async () => {
+  for (const env of [undefined, 'off']) {
+    for (const origin of [null, 'https://evil.example', 'https://handinhandai.com.evil.example', 'null', 'garbage', '']) {
+      const { d1, rows } = fakeDb();
+      const client = payme();
+      const sasha = registrations.createFakeSashaClient();
+      const res = await checkout(d1, valid, { env: env ? limited(d1) : undefined, client, sasha, origin, ip: IP });
+      assert.equal(res.status, 403, String(origin));
+      assert.deepEqual(res.body, { error: 'origin not allowed' });
+      assert.equal(rows().length, 0);
+      assert.equal((await attempts(d1)).length, 0);
+      assert.equal(client.calls.length, 0);
+      assert.equal(sasha.calls.length, 0);
+    }
+  }
+});
+
+test('the page’s own origin passes on every host it is served from', async () => {
+  for (const [host, origin] of [
+    ['handinhandai.com', 'https://handinhandai.com'],
+    ['handinhandai-site.pages.dev', 'https://handinhandai-site.pages.dev'],
+    ['localhost:8788', 'http://localhost:8788'],
+  ]) {
+    const { d1 } = fakeDb();
+    assert.equal((await checkout(d1, valid, { env: offEnv(d1), host, origin })).status, 200, host);
+  }
+});
+
+test('the 11th request from one source is refused, whatever its user agent: no row, no Sasha', async () => {
+  assert.equal(registrations.SIGNUPS_PER_DAY, 10);
+  const { d1, rows } = fakeDb();
+  const sasha = registrations.createFakeSashaClient();
+  const opts = { env: limited(d1), sasha, ip: IP };
+  await spend(d1, opts);
+  for (const ua of ['Mozilla/5.0 A', 'Mozilla/5.0 B']) {
+    const res = await checkout(d1, { ...valid, phone: phoneNo(20) }, { ...opts, ua });
+    assert.equal(res.status, 429);
+    assert.deepEqual(res.body, TOO_MANY);
+  }
+  assert.equal(rows().length, 10);
+  assert.equal(sasha.calls.length, 10);
+});
+
+test('another source passes, and so does the next UTC day; day-old attempts are deleted', async () => {
+  const { d1 } = fakeDb();
+  const opts = { env: limited(d1), ip: IP };
+  await spend(d1, opts);
+  const extra = { ...valid, phone: phoneNo(20) };
+  assert.equal((await checkout(d1, extra, { ...opts, ip: '203.0.113.8' })).status, 200);
+  assert.equal((await checkout(d1, extra, { ...opts, now: Date.parse('2026-12-23T23:59:00Z') })).status, 429);
+  assert.equal((await checkout(d1, extra, { ...opts, now: Date.parse('2026-12-24T00:00:00Z') })).status, 200);
+  await checkout(d1, extra, { ...opts, now: NOW + DAY + MINUTE });
+  assert.equal((await attempts(d1)).length, 2);
+});
+
+test('IPv6 addresses in one /64 share the count; another /64 does not', async () => {
+  const { d1 } = fakeDb();
+  const opts = { env: limited(d1) };
+  await spend(d1, { ...opts, ip: '2001:db8:1:2::1' });
+  const extra = { ...valid, phone: phoneNo(20) };
+  for (const ip of ['2001:db8:1:2:ffff:ffff:ffff:ffff', '2001:0DB8:0001:0002::9']) {
+    assert.equal((await checkout(d1, extra, { ...opts, ip })).status, 429, ip);
+  }
+  assert.equal((await checkout(d1, extra, { ...opts, ip: '2001:db8:1:3::1' })).status, 200);
+});
+
+test('a refused input does not count; a repeat does, and over the cap both phones get 429', async () => {
+  const { d1, rows } = fakeDb();
+  const opts = { env: limited(d1), ip: IP };
+  for (let i = 0; i < 12; i += 1) assert.equal((await checkout(d1, { ...valid, phone: '1' }, opts)).status, 400);
+  assert.equal((await attempts(d1)).length, 0);
+  for (let i = 0; i < 10; i += 1) assert.equal((await checkout(d1, valid, opts)).status, 200);
+  assert.equal(rows().length, 1);
+  assert.equal((await checkout(d1, valid, opts)).status, 429);
+  assert.equal((await checkout(d1, { ...valid, phone: phoneNo(1) }, opts)).status, 429);
+});
+
+test('no salt or no IP: accepted, nothing written about the source, one error per isolate', async (t) => {
+  const errors: string[] = [];
+  t.mock.method(console, 'error', (...args: unknown[]) => void errors.push(args.map(String).join(' ')));
+  // A fresh module, so the once-per-isolate flag has not been used by an earlier case.
+  const fresh = (await import(`../api/workshops/checkout.ts?${'fresh-isolate'}`)) as { handleCheckout: typeof handleCheckout };
+  for (const [over, ip] of [[{ ANALYTICS_SALT: undefined }, IP], [{ ANALYTICS_SALT: '' }, IP], [{}, undefined]] as const) {
+    const { d1, rows } = fakeDb();
+    const opts = { env: limited(d1, over), ip, handler: fresh.handleCheckout };
+    for (let i = 0; i < 12; i += 1) assert.equal((await checkout(d1, { ...valid, phone: phoneNo(i) }, opts)).status, 200);
+    assert.equal(rows().length, 12);
+    assert.equal((await attempts(d1)).length, 0);
+  }
+  const unlimited = errors.filter((line) => line.includes('no sign-up limit'));
+  assert.equal(unlimited.length, 1);
+  assert.doesNotMatch(unlimited[0], /203\.0\.113/);
+});
+
+test('payment on: the 11th request is refused with no row and no PayMe sale', async () => {
+  const { d1, rows } = fakeDb();
+  const client = payme();
+  const opts = { env: { ...envFor(d1), ANALYTICS_SALT: 'pepper' }, client, ip: IP, workshop: { ...settings, seats: 30 } };
+  await spend(d1, opts);
+  const res = await checkout(d1, valid, opts);
+  assert.equal(res.status, 429);
+  assert.equal(rows().length, 10);
+  assert.equal(client.calls.length, 10);
+});
+
+test('no IP, name, phone or email is kept in the attempts table or logged on a refusal', async (t) => {
+  const lines: string[] = [];
+  for (const level of ['log', 'warn', 'error'] as const) {
+    t.mock.method(console, level, (...args: unknown[]) => void lines.push(args.map(String).join(' ')));
+  }
+  const { d1 } = fakeDb();
+  const opts = { env: limited(d1), ip: IP, sasha: registrations.createFakeSashaClient() };
+  await spend(d1, opts);
+  await checkout(d1, valid, opts);
+  await checkout(d1, valid, { ...opts, origin: 'https://evil.example' });
+  const kept = await attempts(d1);
+  assert.equal(kept.length, 10);
+  assert.deepEqual(Object.keys(kept[0]), ['source_hash', 'created_at']);
+  assert.match(String(kept[0].source_hash), /^[0-9a-f]{64}$/);
+  assert.equal(lines.join('\n'), '');
+});
+
+test('migration 0003 makes the schema file’s attempts table, and can be run twice', () => {
+  const sql = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
+  const columns = (db: DatabaseSync) => db.prepare('PRAGMA table_info(signup_attempts)').all();
+  const fresh = new DatabaseSync(':memory:');
+  fresh.exec(sql('../../db/registrations-schema.sql'));
+  const migrated = new DatabaseSync(':memory:');
+  migrated.exec(sql('../../db/migrations/0003-signup-attempts.sql'));
+  migrated.exec(sql('../../db/migrations/0003-signup-attempts.sql'));
+  assert.equal(columns(fresh).length, 2);
+  assert.deepEqual(columns(migrated), columns(fresh));
+});
+
+test('a limiter that fails (table missing, D1 error) accepts and saves the sign-up, one error per isolate', async (t) => {
+  const errors: string[] = [];
+  t.mock.method(console, 'error', (...args: unknown[]) => void errors.push(args.map(String).join(' ')));
+  const fresh = (await import(`../api/workshops/checkout.ts?${'broken-limiter'}`)) as { handleCheckout: typeof handleCheckout };
+  const { d1, rows, exec } = fakeDb();
+  exec('DROP TABLE signup_attempts');
+  const opts = { env: limited(d1), ip: IP, handler: fresh.handleCheckout, sasha: registrations.createFakeSashaClient() };
+  for (let i = 0; i < 2; i += 1) assert.equal((await checkout(d1, { ...valid, phone: phoneNo(i) }, opts)).status, 200);
+  assert.equal(rows().length, 2);
+  const unlimited = errors.filter((line) => line.includes('no sign-up limit'));
+  assert.equal(unlimited.length, 1);
+  assert.doesNotMatch(unlimited[0], /203\.0\.113|972/);
 });

@@ -218,6 +218,15 @@ only: PayMe sandbox. Production PayMe is refused in code**
   returns the PayMe sale url),
   `GET /api/workshops/seats`, `POST /api/payme-callback` (every notification is
   confirmed with PayMe before a row changes).
+- **Who may sign up (issue #313):** checkout takes a post only when its `Origin`
+  header is present and names the request's own host, else 403. Then each source
+  gets `SIGNUPS_PER_DAY` (10) valid requests per UTC day, repeats included, else
+  429, with no row and no hand-off; the page shows its general failure. A source
+  is a hash of the IP alone (IPv6 cut to /64), `ANALYTICS_SALT` and the day, kept
+  24 h in `signup_attempts`; no IP is stored. With no salt, no IP, or a failing
+  `signup_attempts` read or write, the sign-up is accepted unlimited and one
+  error is logged per isolate. A sender with many
+  addresses is not stopped.
 - **Private list:** `/workshops-signups?k=<STATS_TOKEN>`. It takes
   `STATS_TOKEN` only, never a Cloudflare Access header (`/stats` does, and
   nothing verifies that JWT). Without the token it answers 404. Preview rows are
@@ -228,7 +237,9 @@ only: PayMe sandbox. Production PayMe is refused in code**
   before deploy**, and pushing a branch already builds a preview:
   `npx wrangler d1 execute hih-registrations --remote --file db/registrations-schema.sql`
   for a fresh database. A table made before #306 takes
-  `db/migrations/0002-registrations-without-payment.sql` once instead.
+  `db/migrations/0002-registrations-without-payment.sql` once instead. A
+  database made before #313 also takes `db/migrations/0003-signup-attempts.sql`;
+  until then sign-ups are accepted with no limit.
 - **Variables** (`.dev.vars.example` locally): `WORKSHOP_PAYMENT`,
   `SASHA_INTAKE_URL`, `SASHA_INTAKE_SECRET`, and for payment `PAYME_ENV=sandbox`
   and `PAYME_SELLER_ID`; with payment on and those unset, checkout answers 503
@@ -248,7 +259,7 @@ only: PayMe sandbox. Production PayMe is refused in code**
   `PAYME_ENV=sandbox PAYME_SELLER_ID=... node --experimental-strip-types scripts/payme-refund.mjs <sale_id> [agorot]`.
 - **Known limits:** a partial chargeback and a reversed chargeback are not
   handled; the callback signature is not checked (each change relies on asking
-  PayMe); sign-ups have no rate limit (only the hand-off is capped); places sold
+  PayMe); the sign-up limit is per source only, with no site-wide cap; places sold
   by hand are not in the database or the private list.
 
 ## Articles (`/articles`)

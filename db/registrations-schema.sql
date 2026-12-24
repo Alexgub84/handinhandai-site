@@ -24,3 +24,10 @@ CREATE TABLE IF NOT EXISTS registrations (
 CREATE UNIQUE INDEX IF NOT EXISTS registrations_payme_sale_id ON registrations (payme_sale_id);
 CREATE INDEX IF NOT EXISTS registrations_date_env ON registrations (date_id, env);
 CREATE UNIQUE INDEX IF NOT EXISTS registrations_one_per_date ON registrations (date_id, phone, env) WHERE status = 'registered';
+
+-- One row per counted sign-up request, for the daily limit per source (issue
+-- #313). Not linked to any sign-up. Rows older than 24 h are deleted.
+CREATE TABLE IF NOT EXISTS signup_attempts (
+  source_hash TEXT NOT NULL,              -- SHA-256 of the salted address and UTC day; no IP
+  created_at INTEGER NOT NULL             -- epoch ms
+);

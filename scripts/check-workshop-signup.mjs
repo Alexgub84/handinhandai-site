@@ -61,9 +61,11 @@ const freePort = () =>
   });
 
 let port;
-function send(method, path, body, type = 'application/json', host = HOST) {
+function send(method, path, body, type = 'application/json', host = HOST, extra = {}) {
   return new Promise((resolve, reject) => {
-    const headers = { Host: host };
+    // The page's own origin; `extra` can override it, and `undefined` drops it.
+    const headers = { Host: host, Origin: `https://${host}`, ...extra };
+    if (headers.Origin === undefined) delete headers.Origin;
     if (body !== undefined) Object.assign(headers, { 'Content-Type': type, 'Content-Length': Buffer.byteLength(body) });
     const req = request({ host: '127.0.0.1', port, method, path, headers, timeout: 60_000 }, (res) => {
       let text = '';
@@ -185,6 +187,12 @@ async function stopServer() {
 }
 
 async function checkRefusals(dateId) {
+  const body = JSON.stringify({ ...signUp, dateId });
+  for (const Origin of [undefined, 'https://evil.example', 'null']) {
+    const res = await send('POST', '/api/workshops/checkout', body, 'application/json', HOST, { Origin });
+    assert.equal(res.status, 403, `Origin ${Origin}: ${res.text}`);
+  }
+  console.log('no Origin, a foreign one and null: 403');
   for (const [field, over] of [
     ['phone', { phone: '03-1234567' }],
     ['dateId', { dateId: '2020-01-01' }],
@@ -247,6 +255,29 @@ async function paymentRun({ dateId, cap, left }) {
   assert.equal(over.status, 409, JSON.stringify(over.body));
   assert.equal((await seatsFor(dateId)).left, 0);
   console.log(`sign-up ${cap + 1}: 409`);
+}
+
+/** One source, with the salt set: ten sign-up requests a day, then 429. */
+async function limitRun(dateId) {
+  const before = rows().length;
+  const attempt = (i) =>
+    send(
+      'POST',
+      '/api/workshops/checkout',
+      JSON.stringify({ ...signUp, dateId, phone: `050-44444${String(i).padStart(2, '0')}` }),
+      'application/json',
+      HOST,
+      { 'cf-connecting-ip': '203.0.113.7', 'User-Agent': `check/${i}` },
+    );
+  for (let i = 0; i < 10; i += 1) {
+    const res = await attempt(i);
+    assert.equal(res.status, 200, `request ${i + 1}: ${res.text}`);
+  }
+  const over = await attempt(10);
+  assert.equal(over.status, 429, over.text);
+  assert.equal(rows().length, before + 10);
+  assert.equal(query('SELECT COUNT(*) AS n FROM signup_attempts')[0].n, 10);
+  console.log('salt set: the 11th request from one source is 429, no row');
 }
 
 /** A local server standing in for Sasha; keeps what it was sent. */
@@ -347,12 +378,13 @@ try {
   d1(['--file', 'db/registrations-schema.sql']);
   if (list) d1(['--file', 'db/analytics-schema.sql'], 'hih-analytics');
   // Every variable is passed, empty ones too, so a local .dev.vars cannot change the run.
+  // The salt is empty (no limit) because the runs below send more than ten sign-ups.
   const sasha = (url, secret) => [`SASHA_INTAKE_URL=${url}`, `SASHA_INTAKE_SECRET=${secret}`];
   if (!payme) stub = await sashaStub();
   const first = await startServer(
     payme
-      ? ['WORKSHOP_PAYMENT=payme', 'PAYME_ENV=sandbox', `PAYME_SELLER_ID=${sellerId}`]
-      : ['WORKSHOP_PAYMENT=', ...sasha(stub.url, SECRET)],
+      ? ['WORKSHOP_PAYMENT=payme', 'PAYME_ENV=sandbox', `PAYME_SELLER_ID=${sellerId}`, 'ANALYTICS_SALT=']
+      : ['WORKSHOP_PAYMENT=', 'ANALYTICS_SALT=', ...sasha(stub.url, SECRET)],
   );
   console.log(`open date ${first.dateId}: ${first.left} of ${first.cap} left`);
 
@@ -362,13 +394,16 @@ try {
   } else {
     await registrationRun(stub, first);
     await stopServer();
-    await startServer(['WORKSHOP_PAYMENT=', ...sasha('', '')]);
+    await startServer(['WORKSHOP_PAYMENT=', 'ANALYTICS_SALT=', ...sasha('', '')]);
     const calls = stub.received.length;
     await registerOk({ dateId: first.dateId, phone: '050-3333333' });
     const row = await handoffOf('+972503333333', 'skipped');
     assert.equal(row.handoff_reason, 'not-set');
     assert.equal(stub.received.length, calls);
     console.log('restarted without the Sasha variables: handoff skipped (not-set), no call');
+    await stopServer();
+    await startServer(['WORKSHOP_PAYMENT=', 'ANALYTICS_SALT=local-salt', ...sasha('', '')]);
+    await limitRun(first.dateId);
   }
   console.log('OK');
 } catch (error) {
