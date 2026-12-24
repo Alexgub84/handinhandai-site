@@ -20,6 +20,8 @@ interface SignUpRow {
   phone: string;
   email: string;
   status: string;
+  handoff: string;
+  handoff_reason: string | null;
   created_at: number;
 }
 
@@ -37,13 +39,15 @@ const dateSection = (date: string, rows: SignUpRow[]): string => `<section>
   ${
     rows.length
       ? `<div class="scroll"><table>
-    <tr><td><b>Name</b></td><td><b>Phone</b></td><td><b>Email</b></td><td><b>Status</b></td><td><b>Signed up</b></td></tr>
+    <tr><td><b>Name</b></td><td><b>Phone</b></td><td><b>Email</b></td><td><b>Status</b></td><td><b>Hand-off</b></td><td><b>Signed up</b></td></tr>
     ${rows
       .map(
         (row) =>
           `<tr><td dir="auto">${escape(row.name)}</td><td dir="ltr">${escape(row.phone)}</td><td dir="ltr">${escape(
             row.email,
-          )}</td><td>${escape(row.status)}</td><td>${escape(israelTime.format(row.created_at))}</td></tr>`,
+          )}</td><td>${escape(row.status)}</td><td>${escape(
+            row.handoff_reason ? `${row.handoff} (${row.handoff_reason})` : row.handoff,
+          )}</td><td>${escape(israelTime.format(row.created_at))}</td></tr>`,
       )
       .join('')}
   </table></div>`
@@ -63,8 +67,8 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   try {
     const result = await db
       .prepare(
-        `SELECT date_id, name, phone, email, status, created_at FROM registrations
-         WHERE env = 'live' OR ?1 = 1 ORDER BY created_at`,
+        `SELECT date_id, name, phone, email, status, handoff, handoff_reason, created_at FROM registrations
+         WHERE env = 'live' OR ? = 1 ORDER BY created_at`,
       )
       .bind(previewOn ? 1 : 0)
       .all<SignUpRow>();
@@ -88,7 +92,7 @@ ${PAGE_STYLE}
     previewOn ? 'preview rows: shown' : 'preview rows: hidden'
   }</a></nav>
 </header>
-<p class="note">Preview rows are hidden by default. Every status is listed. Times are Israel time.</p>
+<p class="note">Preview rows are hidden by default. Every status is listed. A registered person whose hand-off is not "sent" needs a message by hand. Times are Israel time.</p>
 ${dates.map((date) => dateSection(date, rows.filter((row) => row.date_id === date))).join('\n')}
 <footer>Places sold by hand are not in this list.</footer>
 </div></body></html>`;

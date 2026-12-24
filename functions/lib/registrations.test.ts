@@ -1,9 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { DatabaseSync } from 'node:sqlite';
 
 import { fakeDb } from './fake-d1.ts';
 import { createFakePaymeClient, createPaymeClient, type PaymeClient } from './payme.ts';
+import * as registrations from './registrations.ts';
 import { DEFAULT_SEAT_CAP, HOLD_MS } from './registrations.ts';
+import { onRequestGet as signupsPage } from '../workshops-signups.ts';
 import { handleCheckout } from '../api/workshops/checkout.ts';
 import { handleSeats } from '../api/workshops/seats.ts';
 import { handleCallback } from '../api/payme-callback.ts';
@@ -26,7 +30,12 @@ const settings: Workshop = {
   paymentUrl: null,
 };
 
-const envFor = (d1: D1Database) => ({ REGISTRATIONS_DB: d1, PAYME_ENV: 'sandbox', PAYME_SELLER_ID: 'SELLER-1' });
+const envFor = (d1: D1Database) => ({
+  REGISTRATIONS_DB: d1,
+  WORKSHOP_PAYMENT: 'payme',
+  PAYME_ENV: 'sandbox',
+  PAYME_SELLER_ID: 'SELLER-1',
+});
 
 // A fresh sale id per call, as PayMe does (the column is unique).
 function payme(sale: { status: string; price: number } = { status: 'completed', price: 89000 }) {
@@ -48,6 +57,7 @@ interface Opts {
   now?: number;
   workshop?: Workshop;
   host?: string;
+  sasha?: registrations.SashaClient;
 }
 
 async function checkout(d1: D1Database, body: unknown, opts: Opts = {}): Promise<{ status: number; body: Record<string, unknown> }> {
@@ -56,11 +66,15 @@ async function checkout(d1: D1Database, body: unknown, opts: Opts = {}): Promise
     headers: { 'Content-Type': 'application/json' },
     body: typeof body === 'string' ? body : JSON.stringify(body),
   });
+  const later: Promise<unknown>[] = [];
   const res = await handleCheckout(request, opts.env ?? envFor(d1), {
     client: opts.client ?? payme(),
     now: opts.now ?? NOW,
     workshop: opts.workshop ?? settings,
+    sasha: opts.sasha,
+    waitUntil: (promise: Promise<unknown>) => void later.push(promise),
   });
+  await Promise.all(later);
   return { status: res.status, body: res.status === 501 ? {} : ((await res.json()) as Record<string, unknown>) };
 }
 
@@ -402,4 +416,327 @@ test('refundSale posts the sale id and optional amount to the sandbox API', asyn
   await createPaymeClient({ PAYME_ENV: 'sandbox', PAYME_SELLER_ID: 'SELLER-1' }, fakeFetch).refundSale('S9', 500);
   assert.equal(seen[0].url, 'https://sandbox.payme.io/api/refund-sale');
   assert.deepEqual(seen[0].body, { seller_payme_id: 'SELLER-1', payme_sale_id: 'S9', sale_refund_amount: 500, language: 'he' });
+});
+
+// Sign-up with no payment (issue #306): the switch is off.
+
+const SECRET = 'intake-secret-1';
+const INTAKE = 'https://sasha.example/intake';
+const offEnv = (d1: D1Database, over: Record<string, unknown> = {}) => ({
+  REGISTRATIONS_DB: d1,
+  SASHA_INTAKE_URL: INTAKE,
+  SASHA_INTAKE_SECRET: SECRET,
+  ...over,
+});
+const DONE = { registered: true };
+const phoneNo = (n: number): string => `050-12345${String(n).padStart(2, '0')}`;
+
+/** The real Sasha client over a fake socket. */
+function sashaOver(answer: (init: RequestInit) => Promise<Response>) {
+  const seen: { url: string; init: RequestInit }[] = [];
+  const client = registrations.createSashaClient({ url: INTAKE, secret: SECRET }, (url, init) => {
+    seen.push({ url, init: init! });
+    return answer(init!);
+  });
+  return { client, seen };
+}
+
+test('switch off: the sign-up is saved as registered, with no PayMe call and no PAYME_* set', async () => {
+  for (const flag of [undefined, '', 'PayMe', 'on']) {
+    const { d1, rows } = fakeDb();
+    const client = payme();
+    const res = await checkout(d1, valid, { env: offEnv(d1, { WORKSHOP_PAYMENT: flag }), client, sasha: registrations.createFakeSashaClient?.() });
+    assert.equal(res.status, 200, String(flag));
+    assert.deepEqual(res.body, DONE);
+    const [row] = rows();
+    assert.equal(row.status, 'registered');
+    assert.equal(row.payme_env, 'none');
+    assert.equal(row.env, 'live');
+    assert.equal(row.price_agorot, 89000);
+    assert.equal(client.calls.length, 0);
+  }
+});
+
+test('switch off: the exact body and header reach Sasha once, and the row says sent', async () => {
+  const { d1, rows } = fakeDb();
+  const { client, seen } = sashaOver(async () => new Response(null, { status: 204 }));
+  await checkout(d1, valid, { env: offEnv(d1), sasha: client });
+  assert.equal(seen.length, 1);
+  assert.equal(seen[0].url, INTAKE);
+  assert.equal(seen[0].init.method, 'POST');
+  assert.equal(seen[0].init.redirect, 'manual');
+  assert.deepEqual(seen[0].init.headers, { 'Content-Type': 'application/json', 'x-intake-secret': SECRET });
+  assert.deepEqual(JSON.parse(String(seen[0].init.body)), {
+    signupId: rows()[0].id,
+    name: 'דנה לוי',
+    phone: '+972501234567',
+    email: 'dana@example.com',
+    workshopDate: '2026-12-30',
+  });
+  assert.equal(rows()[0].handoff, 'sent');
+});
+
+test('a repeat (same date and phone) answers the same, adds no row and calls Sasha once', async () => {
+  const { d1, rows } = fakeDb();
+  const sasha = registrations.createFakeSashaClient();
+  const opts = { env: offEnv(d1), sasha };
+  const first = await checkout(d1, valid, opts);
+  const again = await checkout(d1, { ...valid, name: 'Other Name', phone: '+972501234567' }, opts);
+  assert.deepEqual(again, first);
+  assert.equal(rows().length, 1);
+  assert.equal(sasha.calls.length, 1);
+  await checkout(d1, { ...valid, dateId: '2027-01-06' }, opts);
+  await checkout(d1, valid, { ...opts, host: 'localhost:8788' });
+  assert.equal(rows().length, 3);
+});
+
+test('registered rows never take a public seat or close a date', async () => {
+  const { d1, rows } = fakeDb();
+  const env = offEnv(d1);
+  const workshop = { ...settings, seats: 2 };
+  for (let i = 0; i < 5; i += 1) {
+    const res = await checkout(d1, { ...valid, phone: phoneNo(i) }, { env, workshop, sasha: registrations.createFakeSashaClient() });
+    assert.equal(res.status, 200);
+  }
+  assert.equal(rows().length, 5);
+  assert.equal(await left(d1, { env, workshop }), 2);
+  // With payment on they still do not count.
+  assert.equal(await left(d1, { workshop }), 2);
+});
+
+const held = (n: number, seats = 3): Workshop => ({
+  ...settings,
+  seats,
+  evenings: settings.evenings.map((e) => (e.date === '2026-12-30' ? { ...e, heldByHand: n } : e)),
+});
+
+test('heldByHand comes off the public count, and a date full by hand is refused', async () => {
+  const { d1, rows } = fakeDb();
+  const env = offEnv(d1);
+  assert.equal(await left(d1, { env, workshop: held(2) }), 1);
+  assert.equal(await left(d1, { env, workshop: held(9) }), 0);
+  const res = await checkout(d1, valid, { env, workshop: held(3) });
+  assert.equal(res.status, 409);
+  assert.deepEqual(res.body, { error: 'this date is full' });
+  assert.equal(rows().length, 0);
+});
+
+test('payment on: paid rows and heldByHand both count', async () => {
+  const { d1, exec } = fakeDb();
+  const client = payme();
+  const workshop = held(2);
+  assert.equal((await checkout(d1, valid, { client, workshop })).status, 200);
+  exec("UPDATE registrations SET status = 'paid'");
+  assert.equal(await left(d1, { workshop }), 0);
+  assert.equal((await checkout(d1, valid, { client, workshop })).status, 409);
+});
+
+test('past and sold-out dates are refused with the switch off', async () => {
+  for (const dateId of ['2026-12-20', '2026-12-27']) {
+    const { d1, rows } = fakeDb();
+    const res = await checkout(d1, { ...valid, dateId }, { env: offEnv(d1) });
+    assert.equal(res.status, 400);
+    assert.equal(res.body.field, 'dateId');
+    assert.equal(rows().length, 0);
+  }
+});
+
+async function failing(t: { mock: { method: typeof import('node:test').mock.method } }, answer: (init: RequestInit) => Promise<Response>) {
+  const lines: string[] = [];
+  for (const level of ['log', 'warn', 'error'] as const) {
+    t.mock.method(console, level, (...args: unknown[]) => void lines.push(args.map(String).join(' ')));
+  }
+  const { d1, rows } = fakeDb();
+  const { client } = sashaOver(answer);
+  const res = await checkout(d1, valid, { env: offEnv(d1), sasha: client });
+  assert.equal(res.status, 200);
+  assert.deepEqual(res.body, DONE);
+  assert.equal(rows()[0].handoff, 'failed');
+  const logged = lines.join('\n');
+  assert.ok(logged.includes(String(rows()[0].id)), 'the sign-up id is logged');
+  assert.doesNotMatch(logged, /דנה|972501234567|1234567|dana@|intake-secret/);
+  return logged;
+}
+
+test('a 500 from Sasha: the person gets 200, the row says failed, logs carry id and status only', async (t) => {
+  assert.match(await failing(t, async () => new Response('boom', { status: 500 })), /500/);
+});
+
+test('a redirect from Sasha is a failure', async (t) => {
+  await failing(t, async () => new Response(null, { status: 302, headers: { location: 'https://elsewhere.example' } }));
+});
+
+test('a thrown fetch is a failure', async (t) => {
+  await failing(t, () => Promise.reject(new TypeError('network down dana@example.com')));
+});
+
+test('no answer within 5 seconds is a failure', async (t) => {
+  const started = Date.now();
+  await failing(
+    t,
+    (init) =>
+      new Promise((_, reject) => {
+        const keepAlive = setTimeout(() => reject(new Error('never aborted')), 8000);
+        init.signal?.addEventListener('abort', () => {
+          clearTimeout(keepAlive);
+          reject(init.signal?.reason);
+        });
+      }),
+  );
+  const waited = Date.now() - started;
+  assert.ok(waited >= 4900 && waited < 7000, `waited ${waited} ms`);
+});
+
+test('secret or URL unset, or a URL that is not https: skipped with the reason, no call', async () => {
+  const cases: [Record<string, unknown>, string][] = [
+    [{ SASHA_INTAKE_URL: undefined }, 'not-set'],
+    [{ SASHA_INTAKE_SECRET: undefined }, 'not-set'],
+    [{ SASHA_INTAKE_SECRET: '' }, 'not-set'],
+    [{ SASHA_INTAKE_URL: 'http://sasha.example/intake' }, 'url-not-https'],
+    [{ SASHA_INTAKE_URL: 'http://localhost.sasha.example/' }, 'url-not-https'],
+    [{ SASHA_INTAKE_URL: 'not a url' }, 'url-not-https'],
+  ];
+  for (const [over, reason] of cases) {
+    const { d1, rows } = fakeDb();
+    const sasha = registrations.createFakeSashaClient();
+    const res = await checkout(d1, valid, { env: offEnv(d1, over), sasha });
+    assert.equal(res.status, 200);
+    assert.equal(rows()[0].handoff, 'skipped', JSON.stringify(over));
+    assert.equal(rows()[0].handoff_reason, reason, JSON.stringify(over));
+    assert.equal(sasha.calls.length, 0);
+  }
+  for (const url of ['http://127.0.0.1:9/x', 'http://localhost:9/x']) {
+    const { d1, rows } = fakeDb();
+    await checkout(d1, valid, { env: offEnv(d1, { SASHA_INTAKE_URL: url }), sasha: registrations.createFakeSashaClient() });
+    assert.equal(rows()[0].handoff, 'sent', url);
+  }
+});
+
+test('at most 20 hand-offs per rolling hour; past it the sign-up is saved and skipped', async () => {
+  const { d1, rows } = fakeDb();
+  const sasha = registrations.createFakeSashaClient();
+  const env = offEnv(d1);
+  for (let i = 0; i < 21; i += 1) {
+    assert.equal((await checkout(d1, { ...valid, phone: phoneNo(i) }, { env, sasha, now: NOW + i })).status, 200);
+  }
+  assert.equal(sasha.calls.length, 20);
+  assert.equal(rows()[20].handoff, 'skipped');
+  assert.equal(rows()[20].handoff_reason, 'hourly-cap');
+  await checkout(d1, { ...valid, phone: phoneNo(30) }, { env, sasha, now: NOW + 61 * MINUTE });
+  assert.equal(sasha.calls.length, 21);
+  assert.equal(rows()[21].handoff, 'sent');
+});
+
+test('the answer does not wait for Sasha', async () => {
+  const { d1, rows } = fakeDb();
+  let release = (): void => {};
+  const sasha = registrations.createFakeSashaClient(
+    () => new Promise((resolve) => (release = () => resolve({ status: 200 }))),
+  );
+  const later: Promise<unknown>[] = [];
+  const request = new Request('https://handinhandai.com/api/workshops/checkout', {
+    method: 'POST',
+    body: JSON.stringify(valid),
+  });
+  const res = await handleCheckout(request, offEnv(d1), {
+    now: NOW,
+    workshop: settings,
+    sasha,
+    waitUntil: (p: Promise<unknown>) => void later.push(p),
+  });
+  assert.equal(res.status, 200);
+  assert.notEqual(rows()[0].handoff, 'sent');
+  await new Promise((resolve) => setImmediate(resolve));
+  release();
+  await Promise.all(later);
+  assert.equal(rows()[0].handoff, 'sent');
+});
+
+test('invisible direction marks are stripped from name, phone and email', async () => {
+  const { d1, rows } = fakeDb();
+  const res = await checkout(d1, {
+    ...valid,
+    name: '\u200Fדנה לוי\u200E',
+    phone: '\u202A+972 50-123-4567\u202C\u200F',
+    email: '\u2066dana@example.com\u2069',
+  });
+  assert.equal(res.status, 200);
+  assert.equal(rows()[0].name, 'דנה לוי');
+  assert.equal(rows()[0].phone, '+972501234567');
+  assert.equal(rows()[0].email, 'dana@example.com');
+});
+
+test('the private list shows registered rows with their hand-off and reason', async () => {
+  const { d1 } = fakeDb();
+  await checkout(d1, valid, { env: offEnv(d1, { SASHA_INTAKE_URL: undefined }) });
+  await checkout(d1, { ...valid, phone: phoneNo(1) }, { env: offEnv(d1), sasha: registrations.createFakeSashaClient() });
+  const res = await signupsPage({
+    request: new Request('https://handinhandai.com/workshops-signups?k=x'),
+    env: { STATS_TOKEN: 'x', REGISTRATIONS_DB: d1 },
+  } as unknown as Parameters<typeof signupsPage>[0]);
+  const html = await res.text();
+  assert.match(html, /<b>Hand-off<\/b>/);
+  assert.match(html, /<td>registered<\/td><td>skipped \(not-set\)<\/td>/);
+  assert.match(html, /<td>registered<\/td><td>sent<\/td>/);
+});
+
+test('the migration turns the #304 table into the schema file’s table, keeping its rows', () => {
+  const sql = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
+  const shape = (db: DatabaseSync) => ({
+    columns: db.prepare('PRAGMA table_info(registrations)').all(),
+    indexes: db
+      .prepare("SELECT sql FROM sqlite_master WHERE type = 'index' AND sql IS NOT NULL ORDER BY name")
+      .all(),
+    checks: String(db.prepare("SELECT sql FROM sqlite_master WHERE name = 'registrations'").get()?.sql)
+      .replace(/--.*$/gm, '')
+      .match(/CHECK \([^)]*\)+/g),
+  });
+  const fresh = new DatabaseSync(':memory:');
+  fresh.exec(sql('../../db/registrations-schema.sql'));
+  const old = new DatabaseSync(':memory:');
+  old.exec(`CREATE TABLE registrations (
+      id TEXT NOT NULL PRIMARY KEY, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, date_id TEXT NOT NULL,
+      name TEXT NOT NULL, phone TEXT NOT NULL, email TEXT NOT NULL,
+      consent_whatsapp INTEGER NOT NULL CHECK (consent_whatsapp = 1), price_agorot INTEGER NOT NULL,
+      status TEXT NOT NULL CHECK (status IN ('pending','paid','declined','refunded','chargeback')),
+      payme_sale_id TEXT, payme_transaction_id TEXT,
+      env TEXT NOT NULL CHECK (env IN ('live','preview')),
+      payme_env TEXT NOT NULL CHECK (payme_env IN ('sandbox','production')));
+    CREATE UNIQUE INDEX registrations_payme_sale_id ON registrations (payme_sale_id);
+    CREATE INDEX registrations_date_env ON registrations (date_id, env);
+    INSERT INTO registrations VALUES ('a', 1, 2, '2026-12-30', 'n', 'p', 'e', 1, 89000, 'paid', 'S', 'T', 'live', 'sandbox');`);
+  old.exec(sql('../../db/migrations/0002-registrations-without-payment.sql'));
+  assert.deepEqual(shape(old), shape(fresh));
+  const row = old.prepare('SELECT * FROM registrations').get();
+  assert.equal(row?.payme_transaction_id, 'T');
+  assert.equal(row?.payme_env, 'sandbox');
+  assert.equal(row?.handoff, 'none');
+});
+
+test('a phone pasted with invisible or non-breaking characters, or dotted, is accepted', async () => {
+  const phones = [
+    '050\u00A0123\u00A04567',
+    '050\u2011123\u20114567',
+    '050\u200B1234567',
+    '\u061C050-1234567',
+    '050.123.4567',
+  ];
+  for (const phone of phones) {
+    const { d1, rows } = fakeDb();
+    const res = await checkout(d1, { ...valid, phone }, { env: offEnv(d1, { SASHA_INTAKE_URL: undefined }) });
+    assert.equal(res.status, 200, JSON.stringify(phone));
+    assert.equal(rows()[0].phone, '+972501234567', JSON.stringify(phone));
+  }
+});
+
+test('a repeat is answered as before even when heldByHand has since filled the date', async () => {
+  const { d1, rows } = fakeDb();
+  const sasha = registrations.createFakeSashaClient();
+  const env = offEnv(d1);
+  const first = await checkout(d1, valid, { env, sasha, workshop: held(2) });
+  const again = await checkout(d1, valid, { env, sasha, workshop: held(3) });
+  assert.deepEqual(again, first);
+  assert.equal(rows().length, 1);
+  assert.equal(sasha.calls.length, 1);
+  assert.equal((await checkout(d1, { ...valid, phone: phoneNo(1) }, { env, sasha, workshop: held(3) })).status, 409);
 });
