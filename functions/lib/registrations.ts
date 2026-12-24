@@ -10,6 +10,8 @@ export const HOLD_MS = 20 * 60_000;
 /** A public form must not make Sasha message any number of people. */
 export const HANDOFF_CAP_PER_HOUR = 20;
 const HANDOFF_TIMEOUT_MS = 5_000;
+/** Sign-up requests one source may send per UTC day (issue #313). */
+export const SIGNUPS_PER_DAY = 10;
 
 export type Status = 'pending' | 'paid' | 'declined' | 'refunded' | 'chargeback' | 'registered';
 
@@ -36,6 +38,55 @@ export function json(body: unknown, status: number): Response {
     status,
     headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
   });
+}
+
+/** A browser sends `Origin` on every POST, so a missing one is refused too. */
+export function sameOrigin(request: Request): boolean {
+  try {
+    return new URL(request.headers.get('origin') ?? '').host === new URL(request.url).host;
+  } catch {
+    return false;
+  }
+}
+
+/** An IPv6 connection has a whole /64 of addresses, so only that part names it. */
+function network(ip: string): string {
+  if (!ip.includes(':') || ip.includes('.')) return ip;
+  const [head, tail] = ip.split('::');
+  const left = head ? head.split(':') : [];
+  const right = tail ? tail.split(':') : [];
+  const zeros = tail === undefined ? [] : Array<string>(Math.max(0, 8 - left.length - right.length)).fill('0');
+  return [...left, ...zeros, ...right]
+    .slice(0, 4)
+    .map((group) => parseInt(group, 16).toString(16))
+    .join(':');
+}
+
+/**
+ * The sender of a request, without keeping its address: a salted hash that
+ * changes every UTC day. No user agent: the sender chooses it.
+ */
+export async function sourceHash(ip: string, salt: string, now: number): Promise<string> {
+  const day = new Date(now).toISOString().slice(0, 10);
+  const data = new TextEncoder().encode(`signup|${network(ip)}|${salt}|${day}`);
+  const digest = await crypto.subtle.digest('SHA-256', data);
+  return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
+/**
+ * Counts one request against its source. One statement, so parallel requests
+ * cannot pass the cap. False means the source has used up its day.
+ */
+export async function claimAttempt(db: D1Database, hash: string, now: number): Promise<boolean> {
+  await db.prepare('DELETE FROM signup_attempts WHERE created_at <= ?').bind(now - 24 * 60 * 60_000).run();
+  const result = await db
+    .prepare(
+      `INSERT INTO signup_attempts (source_hash, created_at)
+       SELECT ?, ? WHERE (SELECT COUNT(*) FROM signup_attempts WHERE source_hash = ?) < ?`,
+    )
+    .bind(hash, now, hash, SIGNUPS_PER_DAY)
+    .run();
+  return result.meta.changes === 1;
 }
 
 /** Dates that are not past (by the Israel calendar day) and not sold out. */

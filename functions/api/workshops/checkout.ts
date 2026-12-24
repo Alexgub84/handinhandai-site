@@ -2,6 +2,7 @@ import { workshop as settings, type Workshop } from '../../../src/data/workshops
 import { classifyEnvironment } from '../../lib/environment.mjs';
 import { createPaymeClient, type PaymeClient, type PaymeEnv } from '../../lib/payme.ts';
 import {
+  claimAttempt,
   createSashaClient,
   handOff,
   heldByHand,
@@ -11,9 +12,11 @@ import {
   json,
   moveStatus,
   openDates,
+  sameOrigin,
   sashaConfig,
   seatCap,
   setSaleId,
+  sourceHash,
   validateSignUp,
   type SashaClient,
   type SashaEnv,
@@ -23,6 +26,8 @@ interface Env extends PaymeEnv, SashaEnv {
   REGISTRATIONS_DB?: D1Database;
   /** Exactly `payme` takes a payment; anything else only saves the sign-up. */
   WORKSHOP_PAYMENT?: string;
+  /** Salts the hash of the sender's address for the daily limit. */
+  ANALYTICS_SALT?: string;
 }
 
 interface Deps {
@@ -35,6 +40,20 @@ interface Deps {
 }
 
 const MAX_BODY_BYTES = 4 * 1024;
+
+// Once per isolate, like the collector's salt warning.
+let loggedNoLimit = false;
+
+/** A missing salt or address never refuses a sign-up: it goes through unlimited. */
+async function withinLimit(db: D1Database, request: Request, salt: string | undefined, now: number): Promise<boolean> {
+  const ip = request.headers.get('cf-connecting-ip');
+  if (ip && salt) return claimAttempt(db, await sourceHash(ip, salt, now), now);
+  if (!loggedNoLimit) {
+    loggedNoLimit = true;
+    console.error('[WORKSHOP_CHECKOUT] no sign-up limit:', salt ? 'no cf-connecting-ip' : 'ANALYTICS_SALT is not set');
+  }
+  return true;
+}
 
 async function readObject(request: Request): Promise<Record<string, unknown> | null> {
   try {
@@ -49,6 +68,8 @@ async function readObject(request: Request): Promise<Record<string, unknown> | n
 
 // Never throws, and never logs a name, phone or email.
 export async function handleCheckout(request: Request, env: Env, deps: Deps = {}): Promise<Response> {
+  // Another website must not post here from its visitors' browsers.
+  if (!sameOrigin(request)) return json({ error: 'origin not allowed' }, 403);
   const notOpen = () => json({ error: 'payment not open yet' }, 503);
   const pay = env.WORKSHOP_PAYMENT === 'payme';
   let client: PaymeClient | undefined;
@@ -75,6 +96,10 @@ export async function handleCheckout(request: Request, env: Env, deps: Deps = {}
     const signUp = validateSignUp(body, openDates(workshop, now));
     if (!signUp.ok) return json({ error: signUp.error, field: signUp.field }, 400);
     if (workshop.priceIls === null) return json({ error: 'the price is not set yet' }, 409);
+    // Before the repeat lookup, so a refusal says nothing about who is registered.
+    if (!(await withinLimit(db, request, env.ANALYTICS_SALT, now))) {
+      return json({ error: 'too many sign-ups, try again tomorrow' }, 429);
+    }
 
     const id = crypto.randomUUID();
     const url = new URL(request.url);

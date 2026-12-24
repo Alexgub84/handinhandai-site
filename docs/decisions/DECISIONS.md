@@ -377,3 +377,15 @@ Alex, 2026-12-23 22:48, verbatim (voice): "Another thing, so about the payment, 
 Alex, 24 Dec 2026, verbatim: "this page is not published yet, so we can deploy to see it."
 Alex, 24 Dec 2026, verbatim (from his phone): "For now build basic design"
 Ruling: the form, its states and the after-sign-up state are built only from styles the workshops page already has. This one form is exempt from "drawn in Claude Design first"; the drawing is still owed.
+
+## 2026-12-24, limit the workshop sign-up address (issue #313)
+
+Alex, 24 Dec 2026, 11:22, verbatim: "Save everything was done, wanted to complete create issue." Issue #313, to-do 1, asks for an origin check and a request limit on the sign-up address, tests first.
+
+Rulings (manager, 2026-12-24, not his words):
+1. The limit is a counter in the existing sign-up database, keyed by a salted daily hash of the IP alone (IPv6 cut to /64). No IP is stored. The analytics hash is not reused.
+2. 10 valid sign-up requests per source per UTC day (shared mobile-carrier addresses and an office on one Wi-Fi must not be refused). One named constant.
+3. Past the cap: 429, no row. The page and its form are not changed.
+4. `Origin` must be present and match the request's own host, else 403.
+5. Salt or IP missing: accept with no limit and log an error once per isolate. A real sign-up is never refused for a missing setting.
+6. The remote migration waits for Alex's yes. No Cloudflare dashboard change, no secret change, no deploy.
