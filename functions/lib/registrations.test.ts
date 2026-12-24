@@ -472,6 +472,7 @@ test('switch off: the exact body and header reach Sasha once, and the row says s
     phone: '+972501234567',
     email: 'dana@example.com',
     workshopDate: '2026-12-30',
+    consent: true,
   });
   assert.equal(rows()[0].handoff, 'sent');
 });

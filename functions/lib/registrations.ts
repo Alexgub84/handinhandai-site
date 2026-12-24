@@ -260,7 +260,7 @@ export function createSashaClient(config: { url: string; secret: string }, fetch
       const res = await fetchImpl(config.url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-intake-secret': config.secret },
-        body: JSON.stringify({ signupId, name, phone, email, workshopDate }),
+        body: JSON.stringify({ signupId, name, phone, email, workshopDate, consent: true }),
         redirect: 'manual',
         signal: AbortSignal.timeout(HANDOFF_TIMEOUT_MS),
       });

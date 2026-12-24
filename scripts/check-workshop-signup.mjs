@@ -306,6 +306,7 @@ async function registrationRun(stub, { dateId, cap, left }) {
     phone: '+972501234567',
     email: signUp.email,
     workshopDate: dateId,
+    consent: true,
   });
   console.log('registered; Sasha got the body and header once; handoff sent');
 
