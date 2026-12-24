@@ -167,7 +167,7 @@ test.describe("/workshops page", () => {
   test("every pressable control carries its label", async ({ page }) => {
     await open(page);
     const labels = await page
-      .locator(".ws a, .ws button, .ws summary, .ws input, .ws select, .ws video")
+      .locator(".ws a, .ws button, .ws summary, .ws input, .ws video")
       .evaluateAll((els) => els.map((e) => e.getAttribute("data-track")));
     expect(labels).toEqual([
       ...["take", "evening", "teacher", "faq"].map((id) => `workshops-nav-${id}`),
@@ -175,7 +175,7 @@ test.describe("/workshops page", () => {
       "workshop-hero-video",
       ...["2026-12-27", "2026-12-30", "2027-01-06", "2027-01-13"].map((d) => `workshops-date-${d}`),
       "workshop-buy-card-2026-12-30",
-      ...["name", "phone", "email", "date", "consent"].map((f) => `workshop-signup-field-${f}`),
+      ...["name", "phone", "email", "consent"].map((f) => `workshop-signup-field-${f}`),
       "workshop-signup-privacy",
       "workshop-signup-submit-2026-12-30",
       "workshop-ask-card",
@@ -267,6 +267,7 @@ test.describe("/workshops page", () => {
   const error = (page: Page, name: string) => page.locator(`[data-track-section="workshop-signup-error-${name}"]`);
   const success = (page: Page) => page.locator("[data-ws-success]");
   const submit = (page: Page) => page.locator("form[data-ws-signup] button[type=submit]");
+  const dateLine = (page: Page) => page.locator("[data-ws-signup-date]");
   const DONE = { status: 200, json: { registered: true } };
 
   type Answer = Parameters<Route["fulfill"]>[0] | "abort";
@@ -301,8 +302,9 @@ test.describe("/workshops page", () => {
         await buy(page, place).click();
         await expect(field(page, "name")).toBeFocused();
         await expect(field(page, "name")).toBeInViewport({ ratio: 1 });
-        await expect(field(page, "dateId")).toHaveValue("2026-12-30");
+        await expect(dateLine(page)).toContainText("יום רביעי 30.12");
         await expect(buy(page, "card")).toBeHidden();
+        await expect(page.locator(".ws-bar")).toBeHidden();
         await expect(success(page)).toBeHidden();
         expect(context.pages()).toHaveLength(1);
         expect(new URL(page.url()).pathname).toBe("/workshops");
@@ -310,26 +312,42 @@ test.describe("/workshops page", () => {
     }
   }
 
-  test("the form carries the picked date, and the two date controls stay in step", async ({ page }) => {
+  test("the form shows the radio's date as one line above the name, with no select", async ({ page }) => {
     await open(page, 390, 844);
     await page.locator("label.ws-evening").nth(2).click();
     await buy(page, "closing").click();
-    await expect(field(page, "dateId")).toHaveValue("2027-01-06");
-    await expect(field(page, "dateId").locator("option")).toHaveCount(4);
-    await expect(field(page, "dateId").locator('option[value="2026-12-27"]')).toBeDisabled();
-    await field(page, "dateId").selectOption("2027-01-13");
-    await expect(page.locator('input[name="ws-evening"]').nth(3)).toBeChecked();
+    await expect(form(page).locator("select")).toHaveCount(0);
+    await expect(dateLine(page)).toHaveText("תאריך: יום רביעי 6.1, 10:00 עד 14:00");
+    expect((await dateLine(page).boundingBox())!.y).toBeLessThan((await field(page, "name").boundingBox())!.y);
+    await page.locator("label.ws-evening").nth(3).click();
+    await expect(dateLine(page)).toHaveText("תאריך: יום רביעי 13.1, 17:00");
     await expect(submit(page)).toHaveAttribute("data-track", "workshop-signup-submit-2027-01-13");
-    await page.locator("label.ws-evening").nth(1).click();
-    await expect(field(page, "dateId")).toHaveValue("2026-12-30");
   });
 
-  test("past dates are not offered in the form", async ({ page }) => {
-    await page.clock.setFixedTime(new Date("2026-12-31T12:00:00"));
-    await open(page);
+  test("the date sent is the radio's, also after it is changed with the form open", async ({ page }) => {
+    const posted = await mockCheckout(page, DONE);
+    await openForm(page);
+    await page.locator("label.ws-evening").nth(2).click();
+    await submit(page).click();
+    await expect(success(page)).toContainText("ליום רביעי 6.1.");
+    expect(posted).toMatchObject([{ dateId: "2027-01-06" }]);
+  });
+
+  test("with no date picked the date message shows by the line and nothing is sent", async ({ page }) => {
+    const posted = await mockCheckout(page, DONE);
+    await openForm(page);
+    await page.locator('input[name="ws-evening"]:checked').evaluate((r: HTMLInputElement) => (r.checked = false));
+    await submit(page).click();
+    await expect(error(page, "dateId")).toBeVisible();
+    await expect(dateLine(page)).toBeFocused();
+    expect(posted).toEqual([]);
+  });
+
+  test("the bottom bar is hidden while the form is open", async ({ page }) => {
+    await open(page, 390, 844);
+    await expect(page.locator(".ws-bar")).toBeVisible();
     await buy(page, "card").click();
-    await expect(field(page, "dateId").locator("option")).toHaveCount(2);
-    await expect(field(page, "dateId")).toHaveValue("2027-01-06");
+    await expect(page.locator(".ws-bar")).toBeHidden();
   });
 
   test("empty required fields are marked and nothing is sent", async ({ page }) => {
@@ -352,9 +370,10 @@ test.describe("/workshops page", () => {
       await submit(page).click();
       await expect(error(page, name)).toBeVisible();
       await expect(error(page, name)).toBeInViewport();
-      await expect(field(page, name)).toBeFocused();
-      await expect(field(page, name)).toHaveAttribute("aria-invalid", "true");
-      await expect(field(page, name)).toHaveAttribute("aria-describedby", `ws-error-${name}`);
+      const target = name === "dateId" ? dateLine(page) : field(page, name);
+      await expect(target).toBeFocused();
+      if (name !== "dateId") await expect(target).toHaveAttribute("aria-invalid", "true");
+      await expect(target).toHaveAttribute("aria-describedby", `ws-error-${name}`);
       await expect(field(page, "phone")).toHaveValue("050-1234567");
       await expect(success(page)).toBeHidden();
       await expect(submit(page)).toBeEnabled();
@@ -367,9 +386,8 @@ test.describe("/workshops page", () => {
     await submit(page).click();
     await expect(error(page, "full")).toBeVisible();
     await expect(success(page)).toBeHidden();
-    await field(page, "dateId").selectOption("2027-01-06");
+    await page.locator("label.ws-evening").nth(2).click();
     await expect(error(page, "full")).toBeHidden();
-    await expect(field(page, "dateId")).not.toHaveAttribute("aria-invalid", "true");
   });
 
   const FAILURES: [string, Answer][] = [
@@ -453,7 +471,7 @@ test.describe("/workshops page", () => {
       await open(page, width);
       await buy(page, "card").click();
       const found = await form(page)
-        .locator("a, button, input, select, label")
+        .locator("a, button, input, label")
         .evaluateAll((els) =>
           els.map((e) => ({
             name: `${e.tagName} ${e.getAttribute("name")}`,
@@ -463,7 +481,7 @@ test.describe("/workshops page", () => {
             height: (e.getAttribute("type") === "checkbox"
               ? e.closest("label")!
               : e.matches("label[for]")
-                ? e.parentElement!.querySelector("input, select")!
+                ? e.parentElement!.querySelector("input")!
                 : e
             ).getBoundingClientRect().height,
           })),
@@ -644,7 +662,7 @@ test.describe("/workshops page", () => {
     expect(names).toEqual(
       [
         "hero", "seat",
-        ...["name", "phone", "email", "dateId", "full", "consent", "failed"].map((f) => `signup-error-${f}`),
+        ...["dateId", "full", "name", "phone", "email", "consent", "failed"].map((f) => `signup-error-${f}`),
         "signup-success",
         "what", "video", "take", "evening", "why", "teacher", "who", "bring", "faq", "closing",
       ].map((n) => `workshop-${n}`),

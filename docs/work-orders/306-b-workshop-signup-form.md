@@ -163,3 +163,9 @@ B9. Server change in the same branch, tests first: the hand-off body to Sasha ad
 B10. Not in this order: a request limit on the sign-up address, the Sasha URL variable, payment, the Claude Design drawing.
 
 Builder: stop at 150 turns, commit what is done, return what remains. Last instruction: look for other places with the same fault (a button or link on the site that still promises a purchase or shows the old thank-you) and list each as fixed or left with the reason. Report ends with SKIPPED, RISK and a "Not done" line.
+
+## B11 and B12 (manager, 24 Dec 2026, after the screenshots). They override B2 where they disagree.
+
+B11. On phone width the fixed bottom bar covers the consent tick and the submit button and says "to payment" while the form is open. While the form or the success state is open, the bottom bar is hidden (it returns if the form is closed); nothing else about the bar changes.
+
+B12. No date select in the form. The date is the one picked in the radio list directly above the form; changing the radio changes the date the form submits, and the form shows the picked date as one plain line of text above the name field (same style as the page's existing secondary text). If no date is picked the submit shows the existing required-date message next to that line.

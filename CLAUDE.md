@@ -172,7 +172,9 @@ on the site. Its own header and footer.
 - A past date drops off by itself, on the visitor's clock. With no open date
   left there is no purchase button and WhatsApp is the main one.
 - Until `paymentUrl` is set, the purchase buttons open a sign-up form in the
-  card (#306): name, mobile, email, date, WhatsApp consent, posted to
+  card (#306): name, mobile, email, WhatsApp consent, and the date picked in
+  the radio list above (the form names it in one line; the phone bar hides
+  while the form or success is up), posted to
   `/api/workshops/checkout`. Success shows only on `registered: true` (a `url`
   answer is followed); anything else keeps what was typed and says so. The
   success text claims no payment, no reserved seat and no sent message. The

@@ -186,6 +186,12 @@ const videos = {
               <>
                 <form class="ws-signup" novalidate hidden data-ws-signup data-sending={signupText.sending} data-retry={signupText.retry} data-submit={signupText.submit}>
                   <span class="ws-signup-title">{signupText.title}</span>
+                  <div class="ws-field">
+                    <p class="ws-picked" tabindex="-1" data-ws-signup-date>{signupText.labels.date}: <span></span></p>
+                    {(["dateId", "full"] as const).map((k) => (
+                      <p class="ws-error" id={`ws-error-${k}`} role="alert" hidden data-ws-error={k} data-track-section={`workshop-signup-error-${k}`}>{signupText.errors[k]}</p>
+                    ))}
+                  </div>
                   {fields.map((f) => (
                     <div class="ws-field">
                       <label for={`ws-${f.name}`}>{signupText.labels[f.name]}</label>
@@ -193,17 +199,6 @@ const videos = {
                       <p class="ws-error" id={`ws-error-${f.name}`} role="alert" hidden data-ws-error={f.name} data-track-section={`workshop-signup-error-${f.name}`}>{signupText.errors[f.name]}</p>
                     </div>
                   ))}
-                  <div class="ws-field">
-                    <label for="ws-dateId">{signupText.labels.date}</label>
-                    <select id="ws-dateId" name="dateId" autocomplete="off" data-track="workshop-signup-field-date">
-                      {view.evenings.map((e) => (
-                        <option value={e.key} selected={e.picked} disabled={e.soldOut}>{e.day}, {e.hours}</option>
-                      ))}
-                    </select>
-                    {(["dateId", "full"] as const).map((k) => (
-                      <p class="ws-error" id={`ws-error-${k}`} role="alert" hidden data-ws-error={k} data-track-section={`workshop-signup-error-${k}`}>{signupText.errors[k]}</p>
-                    ))}
-                  </div>
                   <div class="ws-field">
                     <label class="ws-consent">
                       <input name="consent" type="checkbox" required data-track="workshop-signup-field-consent" />
@@ -425,8 +420,7 @@ const videos = {
 
   const radios = (): HTMLInputElement[] => all<HTMLInputElement>('input[name="ws-evening"]');
   const form = document.querySelector<HTMLFormElement>("[data-ws-signup]");
-  // Typed as an input: the workers types' Element clashes with HTMLSelectElement.
-  const select = form?.querySelector<HTMLInputElement>('select[name="dateId"]');
+  const dateLine = form?.querySelector<HTMLElement>("[data-ws-signup-date]");
   const submit = form?.querySelector<HTMLButtonElement>('button[type="submit"]');
   let failed = false;
 
@@ -435,17 +429,19 @@ const videos = {
     const key = picked();
     for (const el of buys) el.dataset.track = `workshop-buy-${el.dataset.wsPlace}-${key}`;
     if (submit) submit.dataset.track = `workshop-signup-${failed ? "retry" : "submit"}-${key}`;
+    if (dateLine) {
+      const row = document.querySelector(`[data-ws-date="${key}"]`);
+      dateLine.querySelector("span")!.textContent = row
+        ? `${row.querySelector("b")!.textContent}, ${row.querySelector(".ws-hours")!.textContent}`
+        : "";
+    }
   };
 
   /* The page is static, so past dates are dropped here, on the visitor's clock.
      shortcut: without JavaScript a past date still shows; upgrade if the page goes dynamic. */
   const rows = all("[data-ws-date]").map((row) => ({ date: row.dataset.wsDate!, row }));
   const left = new Set(dropPast(rows, localIsoDate(new Date())).map((r) => r.row));
-  for (const { row, date } of rows) {
-    if (left.has(row)) continue;
-    row.remove();
-    select?.querySelector(`option[value="${date}"]`)?.remove();
-  }
+  for (const { row } of rows) if (!left.has(row)) row.remove();
   const open = radios().find((r) => !r.disabled);
   if (!radios().length) all(".ws-dates").forEach((el) => (el.hidden = true));
   if (open) {
@@ -455,7 +451,6 @@ const videos = {
     for (const el of [...buys, ...all(".ws-bar, .ws-paynote")]) el.hidden = true;
     all(".ws-ask").forEach((el) => el.classList.add("ws-ask--main"));
   }
-  if (select && open) select.value = open.value;
   label();
 
   /* The card is sticky only while it fits the window. */
@@ -469,7 +464,7 @@ const videos = {
 
   /* The sign-up form (issue #306). Success is shown only on the server's
      `registered: true`; anything unexpected keeps what was typed and offers a retry. */
-  if (form && select && submit) {
+  if (form && dateLine && submit) {
     const TIMEOUT_MS = 15_000;
     const done = document.querySelector<HTMLElement>("[data-ws-success]")!;
     const control = (name: string): HTMLInputElement => form.elements.namedItem(name) as HTMLInputElement;
@@ -481,16 +476,18 @@ const videos = {
       el.scrollIntoView({ block: "center", behavior: still ? "instant" : "smooth" });
     };
 
+    // The date has no field of its own: its errors sit by the line that names it.
+    const target = (name: string): HTMLElement => (name === "dateId" ? dateLine : control(name));
     const clear = (name: string): void => {
       for (const key of name === "dateId" ? ["dateId", "full"] : [name]) errorBox(key).hidden = true;
-      control(name).removeAttribute("aria-invalid");
-      control(name).removeAttribute("aria-describedby");
+      target(name).removeAttribute("aria-invalid");
+      target(name).removeAttribute("aria-describedby");
     };
 
     const mark = (name: string, key = name): void => {
       errorBox(key).hidden = false;
-      control(name).setAttribute("aria-invalid", "true");
-      control(name).setAttribute("aria-describedby", `ws-error-${key}`);
+      if (name !== "dateId") target(name).setAttribute("aria-invalid", "true");
+      target(name).setAttribute("aria-describedby", `ws-error-${key}`);
     };
 
     const goTo = (el: HTMLElement): void => {
@@ -498,17 +495,14 @@ const videos = {
       reveal(el);
     };
 
-    const sync = (from: "radio" | "select"): void => {
-      if (from === "select") for (const r of radios()) r.checked = r.value === select.value;
-      else select.value = picked();
-      clear("dateId");
-      label();
-    };
-    radios().forEach((r) => r.addEventListener("change", () => sync("radio")));
-    select.addEventListener("change", () => sync("select"));
+    radios().forEach((r) =>
+      r.addEventListener("change", () => {
+        clear("dateId");
+        label();
+      }),
+    );
     form.addEventListener("input", (event) => {
-      const { name } = event.target as HTMLInputElement;
-      if (name !== "dateId") clear(name);
+      clear((event.target as HTMLInputElement).name);
     });
 
     // Analytics reads data-track before this handler runs, so the label is set above, not here.
@@ -516,6 +510,8 @@ const videos = {
       button.addEventListener("click", () => {
         document.querySelector<HTMLElement>('[data-ws-place="card"]')!.hidden = true;
         form.hidden = false;
+        // The phone bar would cover the form, and it has nothing left to point to.
+        all(".ws-bar").forEach((el) => (el.hidden = true));
         // The card just grew: settle stickiness before measuring where to scroll.
         fit();
         goTo(control("name"));
@@ -527,7 +523,7 @@ const videos = {
       done.querySelector("[data-ws-success-day]")!.textContent = day;
       form.hidden = true;
       done.hidden = false;
-      for (const el of [...buys, ...all(".ws-bar")]) el.hidden = true;
+      for (const el of buys) el.hidden = true;
       const ask = document.querySelector<HTMLElement>(".ws-ask--card")!;
       ask.dataset.track = "workshop-ask-thanks";
       ask.querySelector("[data-ws-ask-text]")!.textContent = "כתבו לי בוואטסאפ";
@@ -548,16 +544,17 @@ const videos = {
       for (const name of [...names, "dateId"]) clear(name);
       errorBox("failed").hidden = true;
       const missing = names.filter((n) => (n === "consent" ? !control(n).checked : !control(n).value.trim()));
+      if (picked() === "none") missing.unshift("dateId");
       if (missing.length) {
         for (const name of missing) mark(name);
-        goTo(control(missing[0]!));
+        goTo(target(missing[0]!));
         return;
       }
       const body = {
         name: control("name").value,
         phone: control("phone").value,
         email: control("email").value,
-        dateId: select.value,
+        dateId: picked(),
         consent: control("consent").checked,
       };
       sending = true;
@@ -591,12 +588,12 @@ const videos = {
       const field = typeof answer.field === "string" && [...names, "dateId"].includes(answer.field) ? answer.field : null;
       if (status === 400 && field) {
         mark(field);
-        goTo(control(field));
+        goTo(target(field));
       } else if (status === 409) {
         // shortcut: every 409 reads as a full date (the other one, no price set, cannot happen
         // while the settings hold a price); read the error text if the server gains a third.
         mark("dateId", "full");
-        goTo(select);
+        goTo(dateLine);
       } else {
         fail();
       }
