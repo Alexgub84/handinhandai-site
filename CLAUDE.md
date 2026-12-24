@@ -182,6 +182,64 @@ on the site. Its own header and footer.
   `docs/work-orders/300-lines.md`) went to the page first and are not in the
   drawing yet.
 
+## Workshop sign-ups and payment (test mode)
+
+Issues #304, #306. **Payment is off by default, and when on it is test mode
+only: PayMe sandbox. Production PayMe is refused in code**
+(`functions/lib/payme.ts` throws unless `PAYME_ENV=sandbox`). No page calls
+these endpoints yet.
+
+- **Switch:** `WORKSHOP_PAYMENT=payme` takes a PayMe payment. Unset or anything
+  else saves the sign-up as `registered` with no payment, answers
+  `{registered:true}` and needs no `PAYME_*` variable. A repeat (same date and
+  phone) gets the same answer, with no new row and no second hand-off.
+- **Hand-off to Sasha** (payment off, after the answer; her endpoint does not
+  exist yet): `POST SASHA_INTAKE_URL` with header `x-intake-secret:
+  SASHA_INTAKE_SECRET` and body `{signupId, name, phone, email, workshopDate}`,
+  phone in E.164. 2xx is `sent`; anything else, a redirect or 5 s of silence is
+  `failed`; no retry. Either variable unset, or a URL that is not https
+  (localhost excepted), or more than 20 attempts in the past hour, is `skipped`
+  with the reason. The sign-up succeeds either way. Sasha must treat a repeated
+  `signupId` as done. **Anything but `sent` means write by hand.** Set the two
+  variables on Production only. Logs carry the sign-up id and HTTP status only.
+- **Endpoints:** `POST /api/workshops/checkout` (name, mobile phone, email,
+  date, WhatsApp consent; saves the sign-up, or with payment on holds a seat and
+  returns the PayMe sale url),
+  `GET /api/workshops/seats`, `POST /api/payme-callback` (every notification is
+  confirmed with PayMe before a row changes).
+- **Private list:** `/workshops-signups?k=<STATS_TOKEN>`. It takes
+  `STATS_TOKEN` only, never a Cloudflare Access header (`/stats` does, and
+  nothing verifies that JWT). Without the token it answers 404. Preview rows are
+  hidden unless `&preview=1`. Lock, escaping and look are shared with `/stats`
+  in `functions/lib/private-page.ts`.
+- **Database:** D1 `hih-registrations`, binding `REGISTRATIONS_DB` (production
+  and preview, `wrangler.toml`), separate from the analytics one. **Schema
+  before deploy**, and pushing a branch already builds a preview:
+  `npx wrangler d1 execute hih-registrations --remote --file db/registrations-schema.sql`
+  for a fresh database. A table made before #306 takes
+  `db/migrations/0002-registrations-without-payment.sql` once instead.
+- **Variables** (`.dev.vars.example` locally): `WORKSHOP_PAYMENT`,
+  `SASHA_INTAKE_URL`, `SASHA_INTAKE_SECRET`, and for payment `PAYME_ENV=sandbox`
+  and `PAYME_SELLER_ID`; with payment on and those unset, checkout answers 503
+  "payment not open yet".
+- **Seats:** the public count is `seats` in `src/data/workshops.ts` (10 if null)
+  minus that date's `heldByHand` (places sold by hand; 0 if not given).
+  `registered` rows never take a seat or close a date, or anyone could fill a
+  date for free. With payment on, paid rows and pending rows younger than 20
+  minutes also count, per `env` (live / preview) and per `payme_env`. Settings
+  are baked into the functions, so a change needs a redeploy.
+- **Checks:** `npm run test:unit`;
+  `npm run build && node scripts/check-workshop-signup.mjs --list` (no payment);
+  add `--payme` with `PAYME_SELLER_ID=<sandbox seller>` for the PayMe path.
+  `--pay` waits for a test-card payment made by hand; `--pay --refund` also
+  refunds it.
+- **Refund (sandbox):**
+  `PAYME_ENV=sandbox PAYME_SELLER_ID=... node --experimental-strip-types scripts/payme-refund.mjs <sale_id> [agorot]`.
+- **Known limits:** a partial chargeback and a reversed chargeback are not
+  handled; the callback signature is not checked (each change relies on asking
+  PayMe); sign-ups have no rate limit (only the hand-off is capped); places sold
+  by hand are not in the database or the private list.
+
 ## Articles (`/articles`)
 
 Long-form Hebrew guides, collection schema in `src/content.config.ts`, layout in

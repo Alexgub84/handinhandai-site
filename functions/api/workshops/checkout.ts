@@ -1,0 +1,135 @@
+import { workshop as settings, type Workshop } from '../../../src/data/workshops.ts';
+import { classifyEnvironment } from '../../lib/environment.mjs';
+import { createPaymeClient, type PaymeClient, type PaymeEnv } from '../../lib/payme.ts';
+import {
+  createSashaClient,
+  handOff,
+  heldByHand,
+  holdSeat,
+  insertRegistered,
+  isRegistered,
+  json,
+  moveStatus,
+  openDates,
+  sashaConfig,
+  seatCap,
+  setSaleId,
+  validateSignUp,
+  type SashaClient,
+  type SashaEnv,
+} from '../../lib/registrations.ts';
+
+interface Env extends PaymeEnv, SashaEnv {
+  REGISTRATIONS_DB?: D1Database;
+  /** Exactly `payme` takes a payment; anything else only saves the sign-up. */
+  WORKSHOP_PAYMENT?: string;
+}
+
+interface Deps {
+  client?: PaymeClient;
+  now?: number;
+  workshop?: Workshop;
+  sasha?: SashaClient;
+  /** Runs the hand-off after the answer. */
+  waitUntil?: (promise: Promise<unknown>) => void;
+}
+
+const MAX_BODY_BYTES = 4 * 1024;
+
+async function readObject(request: Request): Promise<Record<string, unknown> | null> {
+  try {
+    const raw = await request.text();
+    if (new TextEncoder().encode(raw).length > MAX_BODY_BYTES) return null;
+    const body: unknown = JSON.parse(raw);
+    return typeof body === 'object' && body !== null && !Array.isArray(body) ? (body as Record<string, unknown>) : null;
+  } catch {
+    return null;
+  }
+}
+
+// Never throws, and never logs a name, phone or email.
+export async function handleCheckout(request: Request, env: Env, deps: Deps = {}): Promise<Response> {
+  const notOpen = () => json({ error: 'payment not open yet' }, 503);
+  const pay = env.WORKSHOP_PAYMENT === 'payme';
+  let client: PaymeClient | undefined;
+  if (pay) {
+    if (!env.PAYME_ENV || !env.PAYME_SELLER_ID) return notOpen();
+    try {
+      // Built even when a client is injected: it is what refuses a non-sandbox PAYME_ENV.
+      const real = createPaymeClient(env);
+      client = deps.client ?? real;
+    } catch (err) {
+      console.error('[WORKSHOP_CHECKOUT]', err instanceof Error ? err.message : err);
+      return notOpen();
+    }
+  }
+
+  try {
+    const db = env.REGISTRATIONS_DB;
+    if (!db) throw new Error('REGISTRATIONS_DB is not bound');
+    const now = deps.now ?? Date.now();
+    const workshop = deps.workshop ?? settings;
+
+    const body = await readObject(request);
+    if (!body) return json({ error: 'the request must be a small JSON object', field: 'body' }, 400);
+    const signUp = validateSignUp(body, openDates(workshop, now));
+    if (!signUp.ok) return json({ error: signUp.error, field: signUp.field }, 400);
+    if (workshop.priceIls === null) return json({ error: 'the price is not set yet' }, 409);
+
+    const id = crypto.randomUUID();
+    const url = new URL(request.url);
+    const priceAgorot = workshop.priceIls * 100;
+    const full = () => json({ error: 'this date is full' }, 409);
+    const free = seatCap(workshop) - heldByHand(workshop, signUp.value.dateId);
+    const scopeEnv = classifyEnvironment(url.host);
+
+    if (!client) {
+      // Registered rows take no seat: without payment anyone could fill a date.
+      // A repeat is answered first: the date may have filled since that person registered.
+      if (free <= 0 && !(await isRegistered(db, signUp.value.dateId, signUp.value.phone, scopeEnv))) return full();
+      const added = free > 0 && (await insertRegistered(db, { ...signUp.value, id, priceAgorot, env: scopeEnv }, now));
+      if (added) {
+        const config = sashaConfig(env);
+        const sasha = typeof config === 'string' ? config : (deps.sasha ?? createSashaClient(config));
+        const { name, phone, email, dateId } = signUp.value;
+        const sending = handOff(db, sasha, { signupId: id, name, phone, email, workshopDate: dateId }, now);
+        if (deps.waitUntil) deps.waitUntil(sending);
+        else await sending;
+      }
+      // A repeat gets the same answer, so it says nothing about who is registered.
+      return json({ registered: true }, 200);
+    }
+
+    const held = await holdSeat(
+      db,
+      { ...signUp.value, id, priceAgorot, env: scopeEnv, paymeEnv: env.PAYME_ENV ?? '' },
+      free,
+      now,
+    );
+    if (!held) return full();
+
+    let sale: { url: string; paymeSaleId: string };
+    try {
+      sale = await client.generateSale({
+        price: priceAgorot,
+        productName: `Claude Code workshop ${signUp.value.dateId}`,
+        orderId: id,
+        installments: 1,
+        callbackUrl: `${url.origin}/api/payme-callback`,
+        returnUrl: `${url.origin}/workshops/?signup=return`,
+      });
+    } catch (err) {
+      console.error('[WORKSHOP_CHECKOUT] generate-sale failed', id, err instanceof Error ? err.message : err);
+      await moveStatus(db, id, ['pending'], 'declined', now);
+      return json({ error: 'payment provider error' }, 502);
+    }
+    await setSaleId(db, id, sale.paymeSaleId, now);
+    return json({ url: sale.url }, 200);
+  } catch (err) {
+    console.error('[WORKSHOP_CHECKOUT]', err instanceof Error ? err.message : err);
+    return json({ error: 'sign-up is unavailable, try again later' }, 503);
+  }
+}
+
+export const onRequestPost: PagesFunction<Env> = (context) =>
+  handleCheckout(context.request, context.env, { waitUntil: (promise) => context.waitUntil(promise) });

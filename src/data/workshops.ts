@@ -14,6 +14,8 @@ export interface Evening {
   /** Short line under the hours; null: no line. */
   note: string | null;
   soldOut: boolean;
+  /** Places sold outside the site; taken off the server's seat count. None if not given. */
+  heldByHand?: number;
 }
 
 export interface Workshop {
