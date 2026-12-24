@@ -60,6 +60,37 @@ export const takeHome = {
   after: "עם מה שלמדתם והתקנתם אתם ממשיכים לבד, ובונים לעסק מערכות שעובדות באמת מול לקוחות.",
 };
 
+/** The words of the sign-up form and its states (issue #306). Not in the drawing yet. */
+export const signupText = {
+  title: "פרטים להרשמה",
+  labels: {
+    name: "שם מלא",
+    phone: "טלפון נייד",
+    email: "אימייל",
+    date: "תאריך",
+    consent: "אפשר לשלוח לי הודעות וואטסאפ על הסדנה",
+  },
+  privacy: "מה נשמר ולמה",
+  submit: "שליחת ההרשמה",
+  sending: "שולח...",
+  retry: "לנסות שוב",
+  errors: {
+    name: "כתבו שם מלא, באותיות בלבד",
+    phone: "כתבו מספר נייד ישראלי, למשל 0501234567",
+    email: "כתובת האימייל לא תקינה",
+    dateId: "התאריך הזה לא פתוח להרשמה. בחרו תאריך אחר",
+    full: "התאריך הזה מלא. בחרו תאריך אחר",
+    consent: "כדי להירשם צריך לאשר הודעות וואטסאפ",
+    failed: "ההרשמה לא נשלחה. הפרטים שכתבתם נשארו בטופס.",
+  },
+  success: {
+    title: "ההרשמה נקלטה",
+    /* The picked day follows the last letter: "ל" + "יום רביעי 30.12". */
+    lead: "קיבלתי את ההרשמה שלכם ל",
+    next: "אכתוב לכם בוואטסאפ עם ההמשך.",
+  },
+};
+
 /** Invented example clients shown on the CRM figure. */
 export const exampleClients = [
   { name: "סטודיו לעיצוב", next: "לשלוח הצעת מחיר", status: "לחזור היום", tone: "today" },

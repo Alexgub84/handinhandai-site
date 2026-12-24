@@ -7,7 +7,7 @@
 import "@styles/home/workshops.css";
 import HomeDocumentShell from "@/components/home/HomeDocumentShell.astro";
 import WhoAnswersNote from "@/components/home/WhoAnswersNote.astro";
-import { exampleClients, workshop } from "@/data/workshops";
+import { exampleClients, signupText, workshop } from "@/data/workshops";
 import { buildWorkshopView } from "../lib/workshops-view";
 import { homeProfile } from "@/data/home-profile";
 import { buildOrganizationSchema, resolveSite } from "@/data/organization-schema";
@@ -18,7 +18,7 @@ const whatsapp = waLink("היי אלכס, יש לי שאלה על סדנת קל�
 const description = "סדנת AI פרונטלית לבעלי עסקים קטנים, עד 10 בקבוצה. אתם מסבירים לקלוד קוד מה העסק צריך, הוא בונה לכם אפליקציה לניהול לקוחות בלי שתכתבו קוד, ואני איתכם בחדר.";
 const organization = buildOrganizationSchema(resolveSite(Astro.site).toString());
 
-/* One purchase control, two states: a button that shows the thank-you, or a link. */
+/* One purchase control, two states: a button that opens the sign-up form, or a link. */
 const Buy = view.paymentUrl ? "a" : "button";
 const firstKey = view.evenings.find((e) => e.picked)?.key ?? "none";
 const buyProps = (place: string) => ({
@@ -53,6 +53,11 @@ const svg = (size: number, stroke: number) => ({
   "stroke-linejoin": "round" as const,
 });
 
+const fields = [
+  { name: "name", type: "text", inputmode: "text" as const, autocomplete: "name", dir: undefined },
+  { name: "phone", type: "tel", inputmode: "tel" as const, autocomplete: "tel", dir: "ltr" },
+  { name: "email", type: "email", inputmode: "email" as const, autocomplete: "email", dir: "ltr" },
+] as const;
 const facts = [
   { label: "מחיר", value: view.price },
   { label: "איפה", value: view.venue },
@@ -178,12 +183,44 @@ const videos = {
             {view.paymentUrl ? (
               <span class="ws-paynote">תשלום בכרטיס או בביט.</span>
             ) : (
-              <div class="ws-thanks" role="status" tabindex="-1" data-ws-thanks hidden>
-                <span class="ws-thanks-title"><span class="ws-thanks-tick"><svg {...svg(20, 3)} set:html={icons.tick} /></span>תודה</span>
-                <span class="ws-thanks-lead">רשמתי שאתם רוצים מקום בתאריך הזה.</span>
-                <span>התשלום עוד לא פתוח, אז לא שילמתם כלום.</span>
-                <span>כתבו לי, ואעדכן אתכם כשהתשלום נפתח.</span>
-              </div>
+              <>
+                <form class="ws-signup" novalidate hidden data-ws-signup data-sending={signupText.sending} data-retry={signupText.retry} data-submit={signupText.submit}>
+                  <span class="ws-signup-title">{signupText.title}</span>
+                  {fields.map((f) => (
+                    <div class="ws-field">
+                      <label for={`ws-${f.name}`}>{signupText.labels[f.name]}</label>
+                      <input id={`ws-${f.name}`} name={f.name} type={f.type} inputmode={f.inputmode} autocomplete={f.autocomplete} dir={f.dir} required data-track={`workshop-signup-field-${f.name}`} />
+                      <p class="ws-error" id={`ws-error-${f.name}`} role="alert" hidden data-ws-error={f.name} data-track-section={`workshop-signup-error-${f.name}`}>{signupText.errors[f.name]}</p>
+                    </div>
+                  ))}
+                  <div class="ws-field">
+                    <label for="ws-dateId">{signupText.labels.date}</label>
+                    <select id="ws-dateId" name="dateId" autocomplete="off" data-track="workshop-signup-field-date">
+                      {view.evenings.map((e) => (
+                        <option value={e.key} selected={e.picked} disabled={e.soldOut}>{e.day}, {e.hours}</option>
+                      ))}
+                    </select>
+                    {(["dateId", "full"] as const).map((k) => (
+                      <p class="ws-error" id={`ws-error-${k}`} role="alert" hidden data-ws-error={k} data-track-section={`workshop-signup-error-${k}`}>{signupText.errors[k]}</p>
+                    ))}
+                  </div>
+                  <div class="ws-field">
+                    <label class="ws-consent">
+                      <input name="consent" type="checkbox" required data-track="workshop-signup-field-consent" />
+                      <span>{signupText.labels.consent}</span>
+                    </label>
+                    <p class="ws-error" id="ws-error-consent" role="alert" hidden data-ws-error="consent" data-track-section="workshop-signup-error-consent">{signupText.errors.consent}</p>
+                  </div>
+                  <a class="ws-privacy" href="/privacy-sasha#workshop-signup" target="_blank" rel="noopener" data-track="workshop-signup-privacy">{signupText.privacy}</a>
+                  <p class="ws-error" role="alert" hidden data-ws-error="failed" data-track-section="workshop-signup-error-failed">{signupText.errors.failed}</p>
+                  <button type="submit" class="ws-btn ws-btn--green ws-btn--wide" data-track={`workshop-signup-submit-${firstKey}`}>{signupText.submit}</button>
+                </form>
+                <div class="ws-thanks" role="status" tabindex="-1" data-ws-success data-track-section="workshop-signup-success" hidden>
+                  <span class="ws-thanks-title"><span class="ws-thanks-tick"><svg {...svg(20, 3)} set:html={icons.tick} /></span>{signupText.success.title}</span>
+                  <span class="ws-thanks-lead">{signupText.success.lead}<span data-ws-success-day></span>.</span>
+                  <span>{signupText.success.next}</span>
+                </div>
+              </>
             )}
             <a href={whatsapp} class="ws-ask ws-ask--card" target="_blank" rel="noopener noreferrer" data-track="workshop-ask-card"><svg {...svg(20, 2)} set:html={icons.wa} /><span data-ws-ask-text>יש שאלה לפני שנרשמים? כתבו לי בוואטסאפ</span></a>
             <WhoAnswersNote />
@@ -386,19 +423,31 @@ const videos = {
   const all = <T extends HTMLElement>(selector: string): T[] => [...document.querySelectorAll<T>(selector)];
   const buys = all("[data-ws-place]");
 
+  const radios = (): HTMLInputElement[] => all<HTMLInputElement>('input[name="ws-evening"]');
+  const form = document.querySelector<HTMLFormElement>("[data-ws-signup]");
+  // Typed as an input: the workers types' Element clashes with HTMLSelectElement.
+  const select = form?.querySelector<HTMLInputElement>('select[name="dateId"]');
+  const submit = form?.querySelector<HTMLButtonElement>('button[type="submit"]');
+  let failed = false;
+
+  const picked = (): string => radios().find((r) => r.checked)?.value ?? "none";
   const label = (): void => {
-    const key = document.querySelector<HTMLInputElement>('input[name="ws-evening"]:checked')?.value ?? "none";
+    const key = picked();
     for (const el of buys) el.dataset.track = `workshop-buy-${el.dataset.wsPlace}-${key}`;
+    if (submit) submit.dataset.track = `workshop-signup-${failed ? "retry" : "submit"}-${key}`;
   };
 
   /* The page is static, so past dates are dropped here, on the visitor's clock.
      shortcut: without JavaScript a past date still shows; upgrade if the page goes dynamic. */
   const rows = all("[data-ws-date]").map((row) => ({ date: row.dataset.wsDate!, row }));
   const left = new Set(dropPast(rows, localIsoDate(new Date())).map((r) => r.row));
-  for (const { row } of rows) if (!left.has(row)) row.remove();
-  const radios = all<HTMLInputElement>('input[name="ws-evening"]');
-  const open = radios.find((r) => !r.disabled);
-  if (!radios.length) all(".ws-dates").forEach((el) => (el.hidden = true));
+  for (const { row, date } of rows) {
+    if (left.has(row)) continue;
+    row.remove();
+    select?.querySelector(`option[value="${date}"]`)?.remove();
+  }
+  const open = radios().find((r) => !r.disabled);
+  if (!radios().length) all(".ws-dates").forEach((el) => (el.hidden = true));
   if (open) {
     open.checked = true;
   } else {
@@ -406,7 +455,7 @@ const videos = {
     for (const el of [...buys, ...all(".ws-bar, .ws-paynote")]) el.hidden = true;
     all(".ws-ask").forEach((el) => el.classList.add("ws-ask--main"));
   }
-  radios.forEach((r) => r.addEventListener("change", label));
+  if (select && open) select.value = open.value;
   label();
 
   /* The card is sticky only while it fits the window. */
@@ -418,21 +467,141 @@ const videos = {
   addEventListener("resize", fit);
   fit();
 
-  // Analytics reads data-track before this handler runs, so the label is set above, not here.
-  for (const button of all("[data-ws-buy]")) {
-    button.addEventListener("click", () => {
-      // Every purchase control goes: a second one would seem to do nothing.
+  /* The sign-up form (issue #306). Success is shown only on the server's
+     `registered: true`; anything unexpected keeps what was typed and offers a retry. */
+  if (form && select && submit) {
+    const TIMEOUT_MS = 15_000;
+    const done = document.querySelector<HTMLElement>("[data-ws-success]")!;
+    const control = (name: string): HTMLInputElement => form.elements.namedItem(name) as HTMLInputElement;
+    const errorBox = (key: string): HTMLElement => form.querySelector<HTMLElement>(`[data-ws-error="${key}"]`)!;
+    let sending = false;
+
+    const reveal = (el: HTMLElement): void => {
+      const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      el.scrollIntoView({ block: "center", behavior: still ? "instant" : "smooth" });
+    };
+
+    const clear = (name: string): void => {
+      for (const key of name === "dateId" ? ["dateId", "full"] : [name]) errorBox(key).hidden = true;
+      control(name).removeAttribute("aria-invalid");
+      control(name).removeAttribute("aria-describedby");
+    };
+
+    const mark = (name: string, key = name): void => {
+      errorBox(key).hidden = false;
+      control(name).setAttribute("aria-invalid", "true");
+      control(name).setAttribute("aria-describedby", `ws-error-${key}`);
+    };
+
+    const goTo = (el: HTMLElement): void => {
+      el.focus({ preventScroll: true });
+      reveal(el);
+    };
+
+    const sync = (from: "radio" | "select"): void => {
+      if (from === "select") for (const r of radios()) r.checked = r.value === select.value;
+      else select.value = picked();
+      clear("dateId");
+      label();
+    };
+    radios().forEach((r) => r.addEventListener("change", () => sync("radio")));
+    select.addEventListener("change", () => sync("select"));
+    form.addEventListener("input", (event) => {
+      const { name } = event.target as HTMLInputElement;
+      if (name !== "dateId") clear(name);
+    });
+
+    // Analytics reads data-track before this handler runs, so the label is set above, not here.
+    for (const button of all("[data-ws-buy]")) {
+      button.addEventListener("click", () => {
+        document.querySelector<HTMLElement>('[data-ws-place="card"]')!.hidden = true;
+        form.hidden = false;
+        // The card just grew: settle stickiness before measuring where to scroll.
+        fit();
+        goTo(control("name"));
+      });
+    }
+
+    const succeed = (dateId: string): void => {
+      const day = document.querySelector(`[data-ws-date="${dateId}"] b`)!.textContent;
+      done.querySelector("[data-ws-success-day]")!.textContent = day;
+      form.hidden = true;
+      done.hidden = false;
       for (const el of [...buys, ...all(".ws-bar")]) el.hidden = true;
-      const thanks = document.querySelector<HTMLElement>("[data-ws-thanks]")!;
-      thanks.hidden = false;
       const ask = document.querySelector<HTMLElement>(".ws-ask--card")!;
       ask.dataset.track = "workshop-ask-thanks";
       ask.querySelector("[data-ws-ask-text]")!.textContent = "כתבו לי בוואטסאפ";
-      // The card just grew: settle stickiness before measuring where to scroll.
       fit();
-      thanks.focus({ preventScroll: true });
-      const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-      thanks.scrollIntoView({ block: "center", behavior: still ? "instant" : "smooth" });
+      goTo(done);
+    };
+
+    const fail = (): void => {
+      failed = true;
+      errorBox("failed").hidden = false;
+      reveal(errorBox("failed"));
+    };
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (sending) return;
+      const names = ["name", "phone", "email", "consent"];
+      for (const name of [...names, "dateId"]) clear(name);
+      errorBox("failed").hidden = true;
+      const missing = names.filter((n) => (n === "consent" ? !control(n).checked : !control(n).value.trim()));
+      if (missing.length) {
+        for (const name of missing) mark(name);
+        goTo(control(missing[0]!));
+        return;
+      }
+      const body = {
+        name: control("name").value,
+        phone: control("phone").value,
+        email: control("email").value,
+        dateId: select.value,
+        consent: control("consent").checked,
+      };
+      sending = true;
+      submit.disabled = true;
+      submit.textContent = form.dataset.sending!;
+      let status = 0;
+      let answer: { registered?: unknown; url?: unknown; field?: unknown } = {};
+      try {
+        const res = await fetch("/api/workshops/checkout", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+          signal: AbortSignal.timeout?.(TIMEOUT_MS),
+        });
+        status = res.status;
+        answer = (await res.json()) ?? {};
+      } catch {
+        // No network, a timeout or a body that is not JSON: the status decides below.
+      }
+      if (status === 200 && typeof answer.url === "string" && answer.url.startsWith("https://")) {
+        location.assign(answer.url);
+        return;
+      }
+      sending = false;
+      submit.disabled = false;
+      if (status === 200 && answer.registered === true) {
+        succeed(body.dateId);
+        return;
+      }
+      failed = false;
+      const field = typeof answer.field === "string" && [...names, "dateId"].includes(answer.field) ? answer.field : null;
+      if (status === 400 && field) {
+        mark(field);
+        goTo(control(field));
+      } else if (status === 409) {
+        // shortcut: every 409 reads as a full date (the other one, no price set, cannot happen
+        // while the settings hold a price); read the error text if the server gains a third.
+        mark("dateId", "full");
+        goTo(select);
+      } else {
+        fail();
+      }
+      submit.textContent = failed ? form.dataset.retry! : form.dataset.submit!;
+      label();
     });
   }
 </script>

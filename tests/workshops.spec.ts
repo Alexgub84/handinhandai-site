@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Page, type Route } from "@playwright/test";
 import { exampleClients, workshop, type Workshop } from "../src/data/workshops";
 import { buildWorkshopView, dropPast, localIsoDate } from "../src/lib/workshops-view";
 
@@ -115,8 +115,8 @@ const open = async (page: Page, width = 1440, height = 900): Promise<void> => {
 
 const buy = (page: Page, place: string) => page.locator(`[data-ws-place="${place}"]`);
 
-/** Records the click labels the real analytics script sends. */
-const recordClicks = async (page: Page): Promise<() => Promise<string[]>> => {
+/** Records the events the real analytics script sends. */
+const recordEvents = async (page: Page): Promise<() => Promise<{ t: string; k?: string }[]>> => {
   await page.addInitScript(() => {
     const sent: Promise<string>[] = [];
     (window as unknown as { __sent: Promise<string>[] }).__sent = sent;
@@ -130,10 +130,13 @@ const recordClicks = async (page: Page): Promise<() => Promise<string[]>> => {
       dispatchEvent(new Event("pagehide"));
       const bodies = await Promise.all((window as unknown as { __sent: Promise<string>[] }).__sent);
       return bodies
-        .flatMap((b) => (JSON.parse(b) as { e: { t: string; k?: string }[] }).e)
-        .filter((e) => e.t === "click")
-        .map((e) => e.k!);
+        .flatMap((b) => (JSON.parse(b) as { e: { t: string; k?: string }[] }).e);
     });
+};
+
+const recordClicks = async (page: Page): Promise<() => Promise<string[]>> => {
+  const events = await recordEvents(page);
+  return async () => (await events()).filter((e) => e.t === "click").map((e) => e.k!);
 };
 
 test.describe("/workshops page", () => {
@@ -164,7 +167,7 @@ test.describe("/workshops page", () => {
   test("every pressable control carries its label", async ({ page }) => {
     await open(page);
     const labels = await page
-      .locator(".ws a, .ws button, .ws summary, .ws input, .ws video")
+      .locator(".ws a, .ws button, .ws summary, .ws input, .ws select, .ws video")
       .evaluateAll((els) => els.map((e) => e.getAttribute("data-track")));
     expect(labels).toEqual([
       ...["take", "evening", "teacher", "faq"].map((id) => `workshops-nav-${id}`),
@@ -172,6 +175,9 @@ test.describe("/workshops page", () => {
       "workshop-hero-video",
       ...["2026-12-27", "2026-12-30", "2027-01-06", "2027-01-13"].map((d) => `workshops-date-${d}`),
       "workshop-buy-card-2026-12-30",
+      ...["name", "phone", "email", "date", "consent"].map((f) => `workshop-signup-field-${f}`),
+      "workshop-signup-privacy",
+      "workshop-signup-submit-2026-12-30",
       "workshop-ask-card",
       "workshops-examples",
       ...["no-code", "claude-code", "not-finished", "real-customers", "ready-made", "running-cost", "cancel"].map((s) => `workshops-faq-${s}`),
@@ -256,45 +262,264 @@ test.describe("/workshops page", () => {
     await expect(card).not.toHaveCSS("position", "sticky");
   });
 
+  const form = (page: Page) => page.locator("form[data-ws-signup]");
+  const field = (page: Page, name: string) => page.locator(`form[data-ws-signup] [name="${name}"]`);
+  const error = (page: Page, name: string) => page.locator(`[data-track-section="workshop-signup-error-${name}"]`);
+  const success = (page: Page) => page.locator("[data-ws-success]");
+  const submit = (page: Page) => page.locator("form[data-ws-signup] button[type=submit]");
+  const DONE = { status: 200, json: { registered: true } };
+
+  type Answer = Parameters<Route["fulfill"]>[0] | "abort";
+  /** Answers the checkout endpoint with each entry in turn (the last one repeats) and keeps what was posted. */
+  const mockCheckout = async (page: Page, ...answers: Answer[]): Promise<unknown[]> => {
+    const posted: unknown[] = [];
+    await page.route("**/api/workshops/checkout", async (route) => {
+      posted.push(route.request().postDataJSON());
+      const answer = answers[Math.min(posted.length, answers.length) - 1]!;
+      await (answer === "abort" ? route.abort() : route.fulfill(answer));
+    });
+    return posted;
+  };
+  const fill = async (page: Page): Promise<void> => {
+    await field(page, "name").fill("Test Person");
+    await field(page, "phone").fill("050-1234567");
+    await field(page, "email").fill("test@example.com");
+    await field(page, "consent").check();
+  };
+  const openForm = async (page: Page, width = 390, height = 844): Promise<void> => {
+    await open(page, width, height);
+    await buy(page, "card").click();
+    await fill(page);
+  };
+
   for (const [width, height] of [[390, 710], [1440, 672]] as const) {
     for (const place of ["card", "closing"]) {
-      test(`purchase in the ${place} at ${width}x${height} shows the whole thank-you and goes nowhere`, async ({ page, context }) => {
-        const outside: string[] = [];
-        context.on("request", (r) => {
-          if (r.url().includes("wa.me")) outside.push(r.url());
-        });
+      test(`purchase in the ${place} at ${width}x${height} opens the form in the page`, async ({ page, context }) => {
         await open(page, width, height);
-        const thanks = page.locator("[data-ws-thanks]");
-        await expect(thanks).toBeHidden();
+        await expect(form(page)).toBeHidden();
         await expect(buy(page, place)).toHaveAttribute("type", "button");
         await buy(page, place).click();
-        await expect(thanks).toBeInViewport({ ratio: 1 });
-        await expect(thanks).toBeFocused();
-        await expect(thanks).toHaveAttribute("role", "status");
-        await expect(thanks).toContainText("התשלום עוד לא פתוח, אז לא שילמתם כלום.");
+        await expect(field(page, "name")).toBeFocused();
+        await expect(field(page, "name")).toBeInViewport({ ratio: 1 });
+        await expect(field(page, "dateId")).toHaveValue("2026-12-30");
         await expect(buy(page, "card")).toBeHidden();
-        await expect(buy(page, "closing")).toBeHidden();
-        await expect(page.locator(".ws-bar")).toBeHidden();
-        const wa = page.locator('#seat a[href*="wa.me"]');
-        await expect(wa).toHaveText("כתבו לי בוואטסאפ");
-        await expect(wa).toHaveAttribute("data-track", "workshop-ask-thanks");
-        await expect(page.locator("#seat dl")).toBeVisible();
-        await expect(page.locator("#seat fieldset")).toBeVisible();
+        await expect(success(page)).toBeHidden();
         expect(context.pages()).toHaveLength(1);
         expect(new URL(page.url()).pathname).toBe("/workshops");
-        expect(outside).toEqual([]);
       });
     }
   }
 
-  test("with reduced motion the page jumps to the thank-you", async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await open(page, 390, 710);
+  test("the form carries the picked date, and the two date controls stay in step", async ({ page }) => {
+    await open(page, 390, 844);
+    await page.locator("label.ws-evening").nth(2).click();
     await buy(page, "closing").click();
+    await expect(field(page, "dateId")).toHaveValue("2027-01-06");
+    await expect(field(page, "dateId").locator("option")).toHaveCount(4);
+    await expect(field(page, "dateId").locator('option[value="2026-12-27"]')).toBeDisabled();
+    await field(page, "dateId").selectOption("2027-01-13");
+    await expect(page.locator('input[name="ws-evening"]').nth(3)).toBeChecked();
+    await expect(submit(page)).toHaveAttribute("data-track", "workshop-signup-submit-2027-01-13");
+    await page.locator("label.ws-evening").nth(1).click();
+    await expect(field(page, "dateId")).toHaveValue("2026-12-30");
+  });
+
+  test("past dates are not offered in the form", async ({ page }) => {
+    await page.clock.setFixedTime(new Date("2026-12-31T12:00:00"));
+    await open(page);
+    await buy(page, "card").click();
+    await expect(field(page, "dateId").locator("option")).toHaveCount(2);
+    await expect(field(page, "dateId")).toHaveValue("2027-01-06");
+  });
+
+  test("empty required fields are marked and nothing is sent", async ({ page }) => {
+    const posted = await mockCheckout(page, DONE);
+    await open(page, 390, 844);
+    await buy(page, "card").click();
+    await submit(page).click();
+    for (const name of ["name", "phone", "email", "consent"]) {
+      await expect(error(page, name)).toBeVisible();
+      await expect(field(page, name)).toHaveAttribute("aria-invalid", "true");
+    }
+    await expect(field(page, "name")).toBeFocused();
+    expect(posted).toEqual([]);
+  });
+
+  for (const name of ["name", "phone", "email", "dateId", "consent"]) {
+    test(`a 400 on ${name} shows the error by that field and keeps what was typed`, async ({ page }) => {
+      await mockCheckout(page, { status: 400, json: { error: "refused", field: name } });
+      await openForm(page);
+      await submit(page).click();
+      await expect(error(page, name)).toBeVisible();
+      await expect(error(page, name)).toBeInViewport();
+      await expect(field(page, name)).toBeFocused();
+      await expect(field(page, name)).toHaveAttribute("aria-invalid", "true");
+      await expect(field(page, name)).toHaveAttribute("aria-describedby", `ws-error-${name}`);
+      await expect(field(page, "phone")).toHaveValue("050-1234567");
+      await expect(success(page)).toBeHidden();
+      await expect(submit(page)).toBeEnabled();
+    });
+  }
+
+  test("a full date says so by the date, and choosing another clears it", async ({ page }) => {
+    await mockCheckout(page, { status: 409, json: { error: "this date is full" } });
+    await openForm(page);
+    await submit(page).click();
+    await expect(error(page, "full")).toBeVisible();
+    await expect(success(page)).toBeHidden();
+    await field(page, "dateId").selectOption("2027-01-06");
+    await expect(error(page, "full")).toBeHidden();
+    await expect(field(page, "dateId")).not.toHaveAttribute("aria-invalid", "true");
+  });
+
+  const FAILURES: [string, Answer][] = [
+    ["503", { status: 503, json: { error: "payment not open yet" } }],
+    ["404", { status: 404, body: "not found" }],
+    ["405", { status: 405, body: "" }],
+    ["200 without registered", { status: 200, json: {} }],
+    ["200 that is not JSON", { status: 200, contentType: "text/html", body: "<p>hi</p>" }],
+    ["400 on body", { status: 400, json: { error: "bad", field: "body" } }],
+    ["no network", "abort"],
+  ];
+  for (const [what, answer] of FAILURES) {
+    test(`${what} is a failure with a retry, never success`, async ({ page }) => {
+      const posted = await mockCheckout(page, answer, DONE);
+      await openForm(page);
+      await submit(page).click();
+      await expect(error(page, "failed")).toBeVisible();
+      await expect(success(page)).toBeHidden();
+      await expect(field(page, "name")).toHaveValue("Test Person");
+      await expect(submit(page)).toHaveText("לנסות שוב");
+      await expect(submit(page)).toHaveAttribute("data-track", "workshop-signup-retry-2026-12-30");
+      await expect(page.locator(".ws-ask--card")).toBeVisible();
+      await submit(page).click();
+      await expect(success(page)).toBeVisible();
+      expect(posted).toHaveLength(2);
+    });
+  }
+
+  test("success: the exact body is posted once and nothing claims a payment or a seat", async ({ page }) => {
+    const posted = await mockCheckout(page, DONE);
+    await openForm(page);
+    await submit(page).click();
+    await expect(success(page)).toBeVisible();
+    await expect(success(page)).toBeInViewport({ ratio: 1 });
+    await expect(success(page)).toBeFocused();
+    await expect(success(page)).toHaveAttribute("role", "status");
+    await expect(success(page)).toContainText("קיבלתי את ההרשמה שלכם ליום רביעי 30.12.");
+    await expect(success(page)).toContainText("אכתוב לכם בוואטסאפ");
+    expect(await success(page).innerText()).not.toMatch(/שילמתם|שולם|תשלום|שמור|מובטח|שלחתי|נשלח/);
+    expect(posted).toEqual([
+      { name: "Test Person", phone: "050-1234567", email: "test@example.com", dateId: "2026-12-30", consent: true },
+    ]);
+    await expect(form(page)).toBeHidden();
+    for (const place of ["card", "closing"]) await expect(buy(page, place)).toBeHidden();
+    await expect(page.locator(".ws-bar")).toBeHidden();
+    const wa = page.locator('#seat a[href*="wa.me"]');
+    await expect(wa).toHaveText("כתבו לי בוואטסאפ");
+    await expect(wa).toHaveAttribute("data-track", "workshop-ask-thanks");
+  });
+
+  test("while sending the button is off and a second press sends nothing", async ({ page }) => {
+    let release = (): void => {};
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    let count = 0;
+    await page.route("**/api/workshops/checkout", async (route) => {
+      count += 1;
+      await gate;
+      await route.fulfill(DONE);
+    });
+    await openForm(page);
+    await submit(page).dblclick();
+    await expect(submit(page)).toBeDisabled();
+    await expect(submit(page)).toHaveText("שולח...");
+    await field(page, "name").press("Enter");
+    await form(page).evaluate((f: HTMLFormElement) => f.requestSubmit());
+    release();
+    await expect(success(page)).toBeVisible();
+    expect(count).toBe(1);
+  });
+
+  test("a payment url in the answer is followed", async ({ page }) => {
+    await mockCheckout(page, { status: 200, json: { url: "https://sandbox.payme.example/sale" } });
+    await page.route("https://sandbox.payme.example/**", (route) => route.fulfill({ body: "pay here" }));
+    await openForm(page);
+    await submit(page).click();
+    await page.waitForURL("https://sandbox.payme.example/sale");
+  });
+
+  for (const width of [390, 1440]) {
+    test(`the open form at ${width}: manipulation, 16px, 44px, the right keyboards`, async ({ page }) => {
+      await open(page, width);
+      await buy(page, "card").click();
+      const found = await form(page)
+        .locator("a, button, input, select, label")
+        .evaluateAll((els) =>
+          els.map((e) => ({
+            name: `${e.tagName} ${e.getAttribute("name")}`,
+            touch: getComputedStyle(e).touchAction,
+            font: parseFloat(getComputedStyle(e).fontSize),
+            // a checkbox's tap target is its label; a caption's is the field under it
+            height: (e.getAttribute("type") === "checkbox"
+              ? e.closest("label")!
+              : e.matches("label[for]")
+                ? e.parentElement!.querySelector("input, select")!
+                : e
+            ).getBoundingClientRect().height,
+          })),
+        );
+      expect(found.length).toBeGreaterThan(8);
+      expect(found.filter((f) => f.touch !== "manipulation" || f.font < 16 || f.height < 44)).toEqual([]);
+      for (const [name, type, mode, complete] of [
+        ["name", "text", "text", "name"],
+        ["phone", "tel", "tel", "tel"],
+        ["email", "email", "email", "email"],
+      ]) {
+        await expect(field(page, name!)).toHaveAttribute("type", type!);
+        await expect(field(page, name!)).toHaveAttribute("inputmode", mode!);
+        await expect(field(page, name!)).toHaveAttribute("autocomplete", complete!);
+      }
+      await expect(field(page, "phone")).toHaveAttribute("dir", "ltr");
+      await expect(field(page, "email")).toHaveAttribute("dir", "ltr");
+      const [scroll, client] = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
+      expect(scroll).toBe(client);
+    });
+  }
+
+  test("the form links to the privacy section about the sign-up", async ({ page }) => {
+    await open(page);
+    await buy(page, "card").click();
+    await expect(form(page).locator("a")).toHaveAttribute("href", "/privacy-sasha#workshop-signup");
+    await page.goto("/privacy-sasha");
+    await expect(page.locator("#workshop-signup + p")).toContainText("טלפון");
+    await expect(page.locator("#workshop-signup-en + p")).toContainText("phone");
+  });
+
+  test("with reduced motion the page jumps to the success state", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await mockCheckout(page, DONE);
+    await openForm(page, 390, 710);
+    await submit(page).click();
+    await expect(success(page)).toBeVisible();
     // read once, no polling: a smooth scroll would not have arrived yet
-    const box = (await page.locator("[data-ws-thanks]").boundingBox())!;
+    const box = (await success(page).boundingBox())!;
     expect(box.y).toBeGreaterThanOrEqual(0);
     expect(box.y + box.height).toBeLessThanOrEqual(710);
+  });
+
+  test("open, submit and success are recorded", async ({ page }) => {
+    await mockCheckout(page, DONE);
+    const events = await recordEvents(page);
+    await openForm(page);
+    await submit(page).click();
+    await expect(success(page)).toBeVisible();
+    await expect.poll(() => success(page).isVisible()).toBe(true);
+    await page.waitForTimeout(700);
+    const sent = await events();
+    expect(sent.filter((e) => e.t === "click").map((e) => e.k)).toEqual(
+      expect.arrayContaining(["workshop-buy-card-2026-12-30", "workshop-signup-submit-2026-12-30"]),
+    );
+    expect(sent.filter((e) => e.t === "section").map((e) => e.k)).toContain("workshop-signup-success");
   });
 
   test("the bar button scrolls to the dates and is not a purchase press", async ({ page }) => {
@@ -303,7 +528,7 @@ test.describe("/workshops page", () => {
     const legend = page.locator("#seat legend");
     await expect(legend).toBeInViewport({ ratio: 1 });
     await expect.poll(async () => (await legend.boundingBox())!.y).toBeLessThan(80);
-    await expect(page.locator("[data-ws-thanks]")).toBeHidden();
+    await expect(page.locator("form[data-ws-signup]")).toBeHidden();
     await expect(buy(page, "card")).toBeVisible();
     await expect(page.locator(".ws-bar")).toBeVisible();
   });
@@ -417,9 +642,12 @@ test.describe("/workshops page", () => {
     await expect(page.locator(".ws section:not([data-track-section])")).toHaveCount(0);
     const names = await page.locator(".ws [data-track-section]").evaluateAll((els) => els.map((e) => e.getAttribute("data-track-section")));
     expect(names).toEqual(
-      ["hero", "seat", "what", "video", "take", "evening", "why", "teacher", "who", "bring", "faq", "closing"].map(
-        (n) => `workshop-${n}`,
-      ),
+      [
+        "hero", "seat",
+        ...["name", "phone", "email", "dateId", "full", "consent", "failed"].map((f) => `signup-error-${f}`),
+        "signup-success",
+        "what", "video", "take", "evening", "why", "teacher", "who", "bring", "faq", "closing",
+      ].map((n) => `workshop-${n}`),
     );
   });
 
