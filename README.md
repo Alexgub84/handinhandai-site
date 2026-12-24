@@ -85,7 +85,7 @@ Hebrew-only marketing site for Hand in Hand AI, built with Astro 5.
 | `/workshops` | `src/pages/workshops.astro` → `HomeDocumentShell` (site footer and floating button hidden). Open to Google and in the sitemap (#298), linked from nowhere on the site (#288, #292). Sections under Page structure. |
 | `/about`, `/terms`, `/privacy-sasha` | Legal pages |
 | `/workshops-signups` | `functions/workshops-signups.ts`: private list of workshop sign-ups, `?k=<STATS_TOKEN>`, 404 without it |
-| `POST /api/workshops/checkout` | Workshop sign-up and PayMe sandbox sale (no page calls it yet) |
+| `POST /api/workshops/checkout` | Workshop sign-up, posted by the form on `/workshops`: saves it, or a PayMe sandbox sale when `WORKSHOP_PAYMENT=payme` |
 | `GET /api/workshops/seats` | Seats left per open workshop date |
 | `POST /api/payme-callback` | PayMe's payment notifications |
 
@@ -107,7 +107,7 @@ Each page's sections in render order. Update this table whenever a page is creat
 | `/404` | `src/pages/404.astro` | Not-found page (Hebrew copy, `noindex`, link back to `/`). Astro builds this to `dist/404.html`, served by Cloudflare Pages for any unmatched route. |
 | `/plumbing` | `src/pages/plumbing.astro` → `HomeDocumentShell.astro` | Two-chapter product page for a plumbing company's management system (work order `wo-landing-page-v6-build.md`, issue #250), ported from an approved Claude Design specimen: PageHeader (logo + WhatsApp CTA) · Hero (H1 + primary WhatsApp CTA with who-answers disclosure + secondary button scrolling to the first chapter's film) · Chapter "ניהול הזמנות ואימות אספקה" (heading, three real screenshots each with a label + caption, phone-framed film) · Chapter "בקרת התקנות באתרי בנייה" (same shape) · ClosingCta (closing line + WhatsApp CTA + who-answers disclosure) · Footer · FloatingWhatsApp. Hebrew-only, RTL. |
 | `/app-publishing` | `src/pages/app-publishing.astro` | **On hold, `noindex, nofollow`, not in the sitemap or footer** (`.claude/work-orders/82-hold-page.md`) — PageHeader (logo + WhatsApp CTA, not the homepage nav) · Hero (H1 + byline + soft link down the page) · Google explainer (the 12-testers/14-days rule) · Apple explainer (why you open your own account) · Rejection (what a rejection looks like, and what we do) · WhatWeDo (the process, a diagram, and this page's first WhatsApp CTA) · WhoForNot (who it fits, who it doesn't) · Ownership (ownership/agreement terms) · About (about-Alex, reused homepage copy, background-free portrait cutout, the one dark band on the page) · Pricing (table ≥768px / cards <768px, add-ons, exclusions, a WhatsApp CTA) · Faq (accordion) · ClosingCta (the final WhatsApp CTA) · Footer · FloatingWhatsApp. Content-led ("advertorial") order settled in `docs/specs/app-publishing/landing-best-practices.md`; render order comes entirely from the `sections` array in `src/data/app-publishing.ts`, not from this file's import list. Hebrew-only, RTL. |
-| `/workshops` | `src/pages/workshops.astro` → `HomeDocumentShell.astro` | Own header (section links + seat button) · Hero (headline + portrait) · Sign-up card (facts, dates, purchase button, WhatsApp, what is included; beside the content on desktop, above it on a phone) · What you end up with (example CRM) · Talk video · Takeaways · How it works (timeline) · Why come and not watch videos · Who teaches (+ build video) · Who it fits · What to bring · Questions · Closing call · Own footer · Phone bottom bar. Hebrew-only, RTL. |
+| `/workshops` | `src/pages/workshops.astro` → `HomeDocumentShell.astro` | Own header (section links + seat button) · Hero (headline + portrait) · Sign-up card (facts, dates, purchase button that opens the sign-up form (name, phone, email, date, consent) and its success state, WhatsApp, what is included; beside the content on desktop, above it on a phone) · What you end up with (example CRM) · Talk video · Takeaways · How it works (timeline) · Why come and not watch videos · Who teaches (+ build video) · Who it fits · What to bring · Questions · Closing call · Own footer · Phone bottom bar. Hebrew-only, RTL. |
 
 ---
 
@@ -159,6 +159,7 @@ Configure in **Cloudflare → Pages → Project → Settings → Environment var
 - `GITHUB_TOKEN` — PAT with `read:packages` so the build can install `@alexgub84/*`
 - `PAYME_ENV` — `sandbox` only (anything else is refused); unset means workshop checkout answers "payment not open yet"
 - `PAYME_SELLER_ID` — PayMe sandbox seller id
+- `WORKSHOP_PAYMENT`, `SASHA_INTAKE_URL`, `SASHA_INTAKE_SECRET` — see "Workshop sign-ups and payment" in `CLAUDE.md`
 
 ---
 

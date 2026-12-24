@@ -171,9 +171,20 @@ on the site. Its own header and footer.
   placeholder (`src/lib/workshops-view.ts`); never invent a value.
 - A past date drops off by itself, on the visitor's clock. With no open date
   left there is no purchase button and WhatsApp is the main one.
-- Until `paymentUrl` is set, the purchase button shows a thank-you and no
-  payment happens; the press is recorded with its place and the picked date.
-  Once set, the card and closing buttons link to it.
+- Until `paymentUrl` is set, the purchase buttons open a sign-up form in the
+  card (#306): name, mobile, email, WhatsApp consent, and the date picked in
+  the radio list above (the form names it in one line; the phone bar hides
+  while the form or success is up), posted to
+  `/api/workshops/checkout`. Success shows only on `registered: true` (a `url`
+  answer is followed); anything else keeps what was typed and says so. The
+  success text claims no payment, no reserved seat and no sent message. The
+  press that opens the form keeps the `workshop-buy-*` label; the rest are
+  `workshop-signup-*` (submit, retry, fields, and `success` / `error-*`
+  sections). Once `paymentUrl` is set, the card and closing buttons link to it
+  and there is no form.
+- The form and its states are a basic design from the page's own styles, on
+  Alex's word of 24 Dec 2026; the drawing is still owed. Its words are
+  `signupText` in `src/data/workshops.ts`.
 - The phone bar button is not a purchase press: it only scrolls to the date
   list (`workshop-bar-to-dates`).
 - **The Hebrew comes from the Claude Design drawing**
@@ -186,8 +197,8 @@ on the site. Its own header and footer.
 
 Issues #304, #306. **Payment is off by default, and when on it is test mode
 only: PayMe sandbox. Production PayMe is refused in code**
-(`functions/lib/payme.ts` throws unless `PAYME_ENV=sandbox`). No page calls
-these endpoints yet.
+(`functions/lib/payme.ts` throws unless `PAYME_ENV=sandbox`). The form on
+`/workshops` calls checkout.
 
 - **Switch:** `WORKSHOP_PAYMENT=payme` takes a PayMe payment. Unset or anything
   else saves the sign-up as `registered` with no payment, answers
@@ -195,8 +206,8 @@ these endpoints yet.
   phone) gets the same answer, with no new row and no second hand-off.
 - **Hand-off to Sasha** (payment off, after the answer; her endpoint does not
   exist yet): `POST SASHA_INTAKE_URL` with header `x-intake-secret:
-  SASHA_INTAKE_SECRET` and body `{signupId, name, phone, email, workshopDate}`,
-  phone in E.164. 2xx is `sent`; anything else, a redirect or 5 s of silence is
+  SASHA_INTAKE_SECRET` and body
+  `{signupId, name, phone, email, workshopDate, consent: true}`, phone in E.164. 2xx is `sent`; anything else, a redirect or 5 s of silence is
   `failed`; no retry. Either variable unset, or a URL that is not https
   (localhost excepted), or more than 20 attempts in the past hour, is `skipped`
   with the reason. The sign-up succeeds either way. Sasha must treat a repeated

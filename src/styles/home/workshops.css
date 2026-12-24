@@ -110,6 +110,24 @@
 .ws .ws-included { border-top: 1px solid #d9dbe4; padding-top: 16px; display: flex; flex-direction: column; gap: 12px; }
 .ws .ws-included > span { font-size: 17px; font-weight: 800; color: #12152a; }
 
+/* sign-up form (issue #306): basic, from the card's own values, not drawn yet */
+.ws .ws-signup { display: flex; flex-direction: column; gap: 12px; }
+.ws .ws-signup-title { font-size: 17px; font-weight: 800; color: #12152a; }
+.ws .ws-field { display: flex; flex-direction: column; gap: 6px; font-size: 16px; }
+.ws .ws-field > label:not(.ws-consent) { font-weight: 700; color: #12152a; }
+.ws .ws-picked { font-size: 16px; color: #5f6480; }
+.ws .ws-field input:not([type="checkbox"]) { box-sizing: border-box; width: 100%; min-height: 48px; margin: 0; padding: 10px 14px; border: 1.5px solid #d9dbe4; border-radius: 12px; background: #fff; color: #12152a; font-family: inherit; font-size: 17px; }
+.ws .ws-field input[type="email"],
+.ws .ws-field input[type="tel"] { text-align: end; }
+.ws .ws-field [aria-invalid="true"] { border-color: #b3372b; }
+.ws .ws-field input[type="checkbox"][aria-invalid="true"] { outline: 2px solid #b3372b; }
+.ws .ws-consent { display: flex; align-items: center; gap: 12px; min-height: 44px; line-height: 1.5; cursor: pointer; }
+.ws .ws-consent input { flex: none; margin: 0; width: 20px; height: 20px; accent-color: #25823a; font-size: 16px; }
+.ws .ws-picked:focus-visible { outline: 3px solid #12152a; outline-offset: 2px; }
+.ws .ws-privacy { align-self: flex-start; display: inline-flex; align-items: center; min-height: 44px; font-size: 16px; color: #1d6b2f; text-decoration: underline; }
+.ws .ws-error { color: #b3372b; font-size: 16px; font-weight: 700; line-height: 1.45; }
+.ws .ws-btn:disabled { opacity: 0.6; cursor: default; }
+
 /* buttons */
 .ws .ws-btn,
 .ws .ws-ask { display: inline-flex; align-items: center; justify-content: center; gap: 10px; box-sizing: border-box; padding: 12px 24px; border-radius: 12px; font-family: inherit; line-height: normal; text-decoration: none; cursor: pointer; }

@@ -33,6 +33,15 @@ mergedAt`.
 
 ---
 
+## 2026-12-24: /workshops takes sign-ups (#306)
+
+The purchase buttons open a sign-up form instead of the thank-you that saved
+nothing. A submitted sign-up is stored (no payment). The privacy page says so.
+
+**Numbers it should move:** `workshop-buy-*` now means "form opened". New:
+clicks `workshop-signup-submit-*`, `-retry-*`, `-field-*`, `-privacy`;
+sections `workshop-signup-success` and `workshop-signup-error-*`.
+
 ## 2026-12-23 — /workshops new question about running costs (#302)
 
 One question added, before the cancellation one: what it costs to keep the
