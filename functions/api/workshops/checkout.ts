@@ -44,13 +44,20 @@ const MAX_BODY_BYTES = 4 * 1024;
 // Once per isolate, like the collector's salt warning.
 let loggedNoLimit = false;
 
-/** A missing salt or address never refuses a sign-up: it goes through unlimited. */
+/** The limiter never refuses a sign-up by its own failure: it goes through unlimited. */
 async function withinLimit(db: D1Database, request: Request, salt: string | undefined, now: number): Promise<boolean> {
   const ip = request.headers.get('cf-connecting-ip');
-  if (ip && salt) return claimAttempt(db, await sourceHash(ip, salt, now), now);
+  let reason = salt ? 'no cf-connecting-ip' : 'ANALYTICS_SALT is not set';
+  if (ip && salt) {
+    try {
+      return await claimAttempt(db, await sourceHash(ip, salt, now), now);
+    } catch (err) {
+      reason = err instanceof Error ? err.message : String(err);
+    }
+  }
   if (!loggedNoLimit) {
     loggedNoLimit = true;
-    console.error('[WORKSHOP_CHECKOUT] no sign-up limit:', salt ? 'no cf-connecting-ip' : 'ANALYTICS_SALT is not set');
+    console.error('[WORKSHOP_CHECKOUT] no sign-up limit:', reason);
   }
   return true;
 }

@@ -223,8 +223,9 @@ only: PayMe sandbox. Production PayMe is refused in code**
   gets `SIGNUPS_PER_DAY` (10) valid requests per UTC day, repeats included, else
   429, with no row and no hand-off; the page shows its general failure. A source
   is a hash of the IP alone (IPv6 cut to /64), `ANALYTICS_SALT` and the day, kept
-  24 h in `signup_attempts`; no IP is stored. With no salt or no IP the sign-up
-  is accepted unlimited and one error is logged per isolate. A sender with many
+  24 h in `signup_attempts`; no IP is stored. With no salt, no IP, or a failing
+  `signup_attempts` read or write, the sign-up is accepted unlimited and one
+  error is logged per isolate. A sender with many
   addresses is not stopped.
 - **Private list:** `/workshops-signups?k=<STATS_TOKEN>`. It takes
   `STATS_TOKEN` only, never a Cloudflare Access header (`/stats` does, and
@@ -237,8 +238,8 @@ only: PayMe sandbox. Production PayMe is refused in code**
   `npx wrangler d1 execute hih-registrations --remote --file db/registrations-schema.sql`
   for a fresh database. A table made before #306 takes
   `db/migrations/0002-registrations-without-payment.sql` once instead. A
-  database made before #313 also takes `db/migrations/0003-signup-attempts.sql`
-  before the code is pushed, or valid sign-ups answer 503.
+  database made before #313 also takes `db/migrations/0003-signup-attempts.sql`;
+  until then sign-ups are accepted with no limit.
 - **Variables** (`.dev.vars.example` locally): `WORKSHOP_PAYMENT`,
   `SASHA_INTAKE_URL`, `SASHA_INTAKE_SECRET`, and for payment `PAYME_ENV=sandbox`
   and `PAYME_SELLER_ID`; with payment on and those unset, checkout answers 503

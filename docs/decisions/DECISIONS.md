@@ -389,3 +389,4 @@ Rulings (manager, 2026-12-24, not his words):
 4. `Origin` must be present and match the request's own host, else 403.
 5. Salt or IP missing: accept with no limit and log an error once per isolate. A real sign-up is never refused for a missing setting.
 6. The remote migration waits for Alex's yes. No Cloudflare dashboard change, no secret change, no deploy.
+7. The limiter never refuses a real sign-up because of its own failure: if the attempts table is missing or D1 throws, accept with no limit and log one error per isolate.

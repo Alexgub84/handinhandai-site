@@ -905,3 +905,17 @@ test('migration 0003 makes the schema file’s attempts table, and can be run tw
   assert.equal(columns(fresh).length, 2);
   assert.deepEqual(columns(migrated), columns(fresh));
 });
+
+test('a limiter that fails (table missing, D1 error) accepts and saves the sign-up, one error per isolate', async (t) => {
+  const errors: string[] = [];
+  t.mock.method(console, 'error', (...args: unknown[]) => void errors.push(args.map(String).join(' ')));
+  const fresh = (await import(`../api/workshops/checkout.ts?${'broken-limiter'}`)) as { handleCheckout: typeof handleCheckout };
+  const { d1, rows, exec } = fakeDb();
+  exec('DROP TABLE signup_attempts');
+  const opts = { env: limited(d1), ip: IP, handler: fresh.handleCheckout, sasha: registrations.createFakeSashaClient() };
+  for (let i = 0; i < 2; i += 1) assert.equal((await checkout(d1, { ...valid, phone: phoneNo(i) }, opts)).status, 200);
+  assert.equal(rows().length, 2);
+  const unlimited = errors.filter((line) => line.includes('no sign-up limit'));
+  assert.equal(unlimited.length, 1);
+  assert.doesNotMatch(unlimited[0], /203\.0\.113|972/);
+});
