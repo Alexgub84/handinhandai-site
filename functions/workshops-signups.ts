@@ -68,7 +68,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
     const result = await db
       .prepare(
         `SELECT date_id, name, phone, email, status, handoff, handoff_reason, created_at FROM registrations
-         WHERE env = 'live' OR ?1 = 1 ORDER BY created_at`,
+         WHERE env = 'live' OR ? = 1 ORDER BY created_at`,
       )
       .bind(previewOn ? 1 : 0)
       .all<SignUpRow>();
