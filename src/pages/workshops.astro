@@ -27,7 +27,8 @@ import { waLink } from "@/data/site-contact";
 
 const view = buildWorkshopView(workshop);
 const whatsapp = waLink("היי אלכס, יש לי שאלה על סדנת קלוד קוד לבעלי עסקים");
-const description = "סדנת AI פרונטלית לבעלי עסקים קטנים, עד 10 בקבוצה. אתם מסבירים לקלוד קוד מה העסק צריך, הוא בונה לכם אפליקציה לניהול לקוחות בלי שתכתבו קוד, ואני איתכם בחדר.";
+const groupSize = workshop.seats === null ? "" : `, עד ${workshop.seats} בקבוצה`;
+const description = `סדנת AI פרונטלית לבעלי עסקים קטנים${groupSize}. אתם מסבירים לקלוד קוד מה העסק צריך, הוא בונה לכם אפליקציה לניהול לקוחות בלי שתכתבו קוד, ואני איתכם בחדר.`;
 const organization = buildOrganizationSchema(resolveSite(Astro.site).toString());
 
 /* One purchase control, two states: a button that opens the sign-up form, or a link. */

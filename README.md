@@ -88,7 +88,7 @@ Hebrew-only marketing site for Hand in Hand AI, built with Astro 5.
 | `POST /api/workshops/checkout` | Workshop sign-up, posted by the form on `/workshops`: saves it, or a PayMe sandbox sale when `WORKSHOP_PAYMENT=payme` |
 | `GET /api/workshops/seats` | Seats left per open workshop date |
 | `POST /api/payme-callback` | PayMe's payment notifications |
-| `GET /api/workshops/facts` | Public workshop facts and process text from `src/data/workshops.ts`, read by Sasha |
+| `GET /api/workshops/facts` | Public workshop facts and process text from `src/data/workshops.ts` (dates, price, seats, place and terms from `workshop-dates.generated.ts`, fetched from Sasha on a production build), read by Sasha |
 | `GET`, `POST /api/workshops/unsent` | Sasha pulls sign-ups that did not reach her and acknowledges them; 404 without the intake secret |
 
 ---

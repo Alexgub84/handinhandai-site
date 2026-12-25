@@ -33,6 +33,13 @@ mergedAt`.
 
 ---
 
+## 2026-12-25: /workshops reads its date details from Sasha (#325)
+
+No visible change on the day it ships. From then on the dates, hours, price,
+seats, place, cancellation terms and online meetings on `/workshops` come from
+Sasha at each production build, so they can change with no PR and no line here:
+check Sasha's records before reading a step in the workshop numbers.
+
 ## 2026-12-25: homepage shows the registered legal name under the top bar (#321)
 
 One small text line under the navigation on the homepage: the registered legal

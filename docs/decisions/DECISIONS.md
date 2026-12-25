@@ -390,3 +390,8 @@ Rulings (manager, 2026-12-24, not his words):
 5. Salt or IP missing: accept with no limit and log an error once per isolate. A real sign-up is never refused for a missing setting.
 6. The remote migration waits for Alex's yes. No Cloudflare dashboard change, no secret change, no deploy.
 7. The limiter never refuses a real sign-up because of its own failure: if the attempts table is missing or D1 throws, accept with no limit and log one error per isolate.
+
+## 2026-12-25, the workshop page reads its date details from Sasha (issue #325)
+
+Alex, 25 Dec 2026, verbatim: "Build"
+Read as: build the production build step that takes the dates, hours, price, seats, place, cancellation terms and online meeting times from Sasha. Design and rulings: `docs/work-orders/325-site-reads-workshop-dates.md`.
