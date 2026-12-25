@@ -16,13 +16,11 @@
  */
 
 import assert from 'node:assert/strict';
-import { execFileSync, spawn } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
-import { createServer as createHttpServer, request } from 'node:http';
-import { createServer } from 'node:net';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { request } from 'node:http';
 import { setTimeout as sleep } from 'node:timers/promises';
+
+import { SECRET, sashaStub, signupServer } from './lib/signup-server.mjs';
 
 const sellerId = process.env.PAYME_SELLER_ID;
 const pay = process.argv.includes('--pay');
@@ -37,28 +35,10 @@ if (refund && !pay) {
   console.error('--refund needs --pay: only a paid sale can be refunded');
   process.exit(1);
 }
-const WRANGLER = 'wrangler@4.176.2';
-const SECRET = 'local-intake-secret';
 // The sandbox refuses localhost return URLs, so the requests carry the public host.
 const HOST = 'handinhandai.com';
-const persist = mkdtempSync(join(tmpdir(), 'workshop-signup-'));
-
-function d1(args, database = 'hih-registrations') {
-  return execFileSync(
-    'npx',
-    ['--yes', WRANGLER, 'd1', 'execute', database, '--local', '--persist-to', persist, ...args],
-    { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] },
-  );
-}
-const query = (sql) => JSON.parse(d1(['--json', '--command', sql]))[0].results;
-
-const freePort = () =>
-  new Promise((resolve) => {
-    const server = createServer().listen(0, () => {
-      const { port } = server.address();
-      server.close(() => resolve(port));
-    });
-  });
+const local = signupServer();
+const { query } = local;
 
 let port;
 function send(method, path, body, type = 'application/json', host = HOST, extra = {}) {
@@ -100,7 +80,7 @@ async function notify(row, type) {
   assert.equal(res.status, 200);
 }
 
-const rowNow = () => query('SELECT * FROM registrations ORDER BY rowid LIMIT 1')[0];
+const rowNow = async () => (await query('SELECT * FROM registrations ORDER BY rowid LIMIT 1'))[0];
 
 async function paidSaleStatus(saleId) {
   const res = await fetch('https://sandbox.payme.io/api/get-sales', {
@@ -135,7 +115,7 @@ async function checkList(dateId, status) {
 async function checkPreviewHidden(dateId) {
   const name = 'Preview Sandbox';
   await checkout({ dateId, name }, 'handinhandai-site.pages.dev');
-  assert.equal(query(`SELECT env FROM registrations WHERE name = '${name}'`)[0]?.env, 'preview');
+  assert.equal((await query(`SELECT env FROM registrations WHERE name = '${name}'`))[0]?.env, 'preview');
   assert.ok(!(await listed(dateId)).includes(name), 'a preview row is shown by default');
   assert.ok((await listed(dateId, '?k=x&preview=1')).includes(name), '?preview=1 does not show the preview row');
   console.log('preview row: hidden by default, shown with ?preview=1 (the other rows of this run are live)');
@@ -148,42 +128,14 @@ async function checkRefund(row, dateId) {
     stdio: 'inherit',
   });
   await notify(row, 'refund');
-  assert.equal(rowNow().status, 'refunded');
+  assert.equal((await rowNow()).status, 'refunded');
   assert.equal((await seatsFor(dateId)).left, before + 1);
   console.log('refunded; the seat is free again');
 }
 
-let server;
-let log = '';
-
 async function startServer(bindings) {
-  port = await freePort();
-  server = spawn(
-    'npx',
-    [
-      '--yes', WRANGLER, 'pages', 'dev', 'dist',
-      '--port', String(port), '--inspector-port', String(await freePort()), '--persist-to', persist,
-      '--binding', 'STATS_TOKEN=x', ...bindings,
-    ],
-    { detached: true, stdio: ['ignore', 'pipe', 'pipe'] },
-  );
-  server.stdout.on('data', (chunk) => (log += chunk));
-  server.stderr.on('data', (chunk) => (log += chunk));
-
-  let first;
-  for (let i = 0; !first; i += 1) {
-    assert.ok(i < 90 && server.exitCode === null, 'wrangler pages dev did not start');
-    await sleep(1000);
-    first = await send('GET', '/api/workshops/seats').then(() => seatsFor(), () => undefined);
-  }
-  return first;
-}
-
-async function stopServer() {
-  if (!server?.pid || server.exitCode !== null) return;
-  const gone = new Promise((resolve) => server.once('exit', resolve));
-  process.kill(-server.pid, 'SIGTERM');
-  await gone;
+  port = await local.start(bindings);
+  return seatsFor();
 }
 
 async function checkRefusals(dateId) {
@@ -209,7 +161,7 @@ async function paymentRun({ dateId, cap, left }) {
   const sale = await checkout({ dateId });
   assert.equal(sale.status, 200, JSON.stringify(sale.body));
   assert.match(sale.body.url, /^https:\/\/sandbox\.payme\.io\//);
-  const row = rowNow();
+  const row = await rowNow();
   assert.equal(row.status, 'pending');
   assert.equal(row.env, 'live');
   assert.equal(row.price_agorot, 89000);
@@ -218,9 +170,9 @@ async function paymentRun({ dateId, cap, left }) {
   console.log('sale created, row pending, one seat held');
 
   await notify(row, 'sale-complete');
-  assert.equal(rowNow().status, 'pending');
+  assert.equal((await rowNow()).status, 'pending');
   // Pending alone could also mean the check never reached PayMe.
-  for (let i = 0; !log.includes('"event":"unconfirmed"'); i += 1) {
+  for (let i = 0; !local.log().includes('"event":"unconfirmed"'); i += 1) {
     assert.ok(i < 20, 'the callback did not log PayMe refusing to confirm the sale');
     await sleep(500);
   }
@@ -238,10 +190,10 @@ async function paymentRun({ dateId, cap, left }) {
       await sleep(5000);
     }
     await notify(row, 'sale-complete');
-    const paid = rowNow();
+    const paid = await rowNow();
     assert.equal(paid.status, 'paid');
     await notify(row, 'sale-complete');
-    assert.equal(rowNow().updated_at, paid.updated_at);
+    assert.equal((await rowNow()).updated_at, paid.updated_at);
     console.log('paid once; the repeat changed nothing');
     if (list) await checkList(dateId, 'paid');
     if (refund) await checkRefund(row, dateId);
@@ -259,7 +211,7 @@ async function paymentRun({ dateId, cap, left }) {
 
 /** One source, with the salt set: ten sign-up requests a day, then 429. */
 async function limitRun(dateId) {
-  const before = rows().length;
+  const before = (await rows()).length;
   const attempt = (i) =>
     send(
       'POST',
@@ -275,27 +227,9 @@ async function limitRun(dateId) {
   }
   const over = await attempt(10);
   assert.equal(over.status, 429, over.text);
-  assert.equal(rows().length, before + 10);
-  assert.equal(query('SELECT COUNT(*) AS n FROM signup_attempts')[0].n, 10);
+  assert.equal((await rows()).length, before + 10);
+  assert.equal((await query('SELECT COUNT(*) AS n FROM signup_attempts'))[0].n, 10);
   console.log('salt set: the 11th request from one source is 429, no row');
-}
-
-/** A local server standing in for Sasha; keeps what it was sent. */
-async function sashaStub() {
-  const stub = { received: [], status: 200 };
-  const listener = createHttpServer((req, res) => {
-    let text = '';
-    req.setEncoding('utf8');
-    req.on('data', (chunk) => (text += chunk));
-    req.on('end', () => {
-      stub.received.push({ method: req.method, path: req.url, secret: req.headers['x-intake-secret'], body: text });
-      res.writeHead(stub.status).end();
-    });
-  });
-  await new Promise((resolve) => listener.listen(0, '127.0.0.1', resolve));
-  stub.url = `http://127.0.0.1:${listener.address().port}/intake`;
-  stub.close = () => listener.close();
-  return stub;
 }
 
 const rows = () => query('SELECT * FROM registrations ORDER BY rowid');
@@ -304,7 +238,7 @@ const rows = () => query('SELECT * FROM registrations ORDER BY rowid');
 async function handoffOf(phone, expected) {
   let row;
   for (let i = 0; i < 20; i += 1) {
-    row = query(`SELECT * FROM registrations WHERE phone = '${phone}' AND env = 'live'`)[0];
+    row = (await query(`SELECT * FROM registrations WHERE phone = '${phone}' AND env = 'live'`))[0];
     if (row?.handoff === expected) return row;
     await sleep(500);
   }
@@ -342,7 +276,7 @@ async function registrationRun(stub, { dateId, cap, left }) {
   console.log('registered; Sasha got the body and header once; handoff sent');
 
   await registerOk({ dateId });
-  assert.equal(rows().length, 1);
+  assert.equal((await rows()).length, 1);
   assert.equal(stub.received.length, 1);
   console.log('repeat: same answer, no new row, no second call');
 
@@ -356,14 +290,15 @@ async function registrationRun(stub, { dateId, cap, left }) {
   for (let i = 0; i < 19; i += 1) await registerOk({ dateId, phone: `050-22222${String(i).padStart(2, '0')}` });
   await handoffOf('+972502222218', 'skipped');
   // The other hand-offs run after their answers: wait until the 19 good ones are recorded.
-  for (let i = 0; query("SELECT COUNT(*) AS n FROM registrations WHERE handoff = 'sent'")[0].n < 19; i += 1) {
+  for (let i = 0; (await query("SELECT COUNT(*) AS n FROM registrations WHERE handoff = 'sent'"))[0].n < 19; i += 1) {
     assert.ok(i < 20, 'the hand-offs did not finish');
     await sleep(500);
   }
-  assert.equal(query("SELECT handoff_reason FROM registrations WHERE phone = '+972502222218'")[0].handoff_reason, 'hourly-cap');
+  const [capped] = await query("SELECT handoff_reason FROM registrations WHERE phone = '+972502222218'");
+  assert.equal(capped.handoff_reason, 'hourly-cap');
   assert.equal(stub.received.length, 20);
-  assert.equal(rows().length, 21);
-  assert.ok(rows().length > cap);
+  assert.equal((await rows()).length, 21);
+  assert.ok((await rows()).length > cap);
   assert.equal((await seatsFor(dateId)).left, left);
   console.log(`21 registered for ${cap} seats, ${left} still shown left; the 21st hand-off skipped (hourly-cap)`);
 
@@ -375,8 +310,8 @@ async function registrationRun(stub, { dateId, cap, left }) {
 
 let stub;
 try {
-  d1(['--file', 'db/registrations-schema.sql']);
-  if (list) d1(['--file', 'db/analytics-schema.sql'], 'hih-analytics');
+  await local.d1(['--file', 'db/registrations-schema.sql']);
+  if (list) await local.d1(['--file', 'db/analytics-schema.sql'], 'hih-analytics');
   // Every variable is passed, empty ones too, so a local .dev.vars cannot change the run.
   // The salt is empty (no limit) because the runs below send more than ten sign-ups.
   const sasha = (url, secret) => [`SASHA_INTAKE_URL=${url}`, `SASHA_INTAKE_SECRET=${secret}`];
@@ -393,7 +328,7 @@ try {
     await paymentRun(first);
   } else {
     await registrationRun(stub, first);
-    await stopServer();
+    await local.stop();
     await startServer(['WORKSHOP_PAYMENT=', 'ANALYTICS_SALT=', ...sasha('', '')]);
     const calls = stub.received.length;
     await registerOk({ dateId: first.dateId, phone: '050-3333333' });
@@ -401,17 +336,16 @@ try {
     assert.equal(row.handoff_reason, 'not-set');
     assert.equal(stub.received.length, calls);
     console.log('restarted without the Sasha variables: handoff skipped (not-set), no call');
-    await stopServer();
+    await local.stop();
     await startServer(['WORKSHOP_PAYMENT=', 'ANALYTICS_SALT=local-salt', ...sasha('', '')]);
     await limitRun(first.dateId);
   }
   console.log('OK');
 } catch (error) {
   console.error(error);
-  console.error(log.slice(-3000));
+  console.error(local.log().slice(-3000));
   process.exitCode = 1;
 } finally {
-  await stopServer();
   stub?.close();
-  rmSync(persist, { recursive: true, force: true });
+  await local.close();
 }

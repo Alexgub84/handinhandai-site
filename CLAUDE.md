@@ -272,7 +272,10 @@ only: PayMe sandbox. Production PayMe is refused in code**
   `npm run build && node scripts/check-workshop-signup.mjs --list` (no payment);
   add `--payme` with `PAYME_SELLER_ID=<sandbox seller>` for the PayMe path.
   `--pay` waits for a test-card payment made by hand; `--pay --refund` also
-  refunds it.
+  refunds it. The browser flows against the real functions are
+  `tests/signup-flow.e2e.spec.ts` (`npm run build`, then
+  `npx playwright test -c playwright.signup.config.ts`; runs on every PR). The
+  body Sasha gets is fixed by `tests/fixtures/sasha/`; her repo carries copies.
 - **Refund (sandbox):**
   `PAYME_ENV=sandbox PAYME_SELLER_ID=... node --experimental-strip-types scripts/payme-refund.mjs <sale_id> [agorot]`.
 - **Known limits:** a partial chargeback and a reversed chargeback are not
