@@ -166,6 +166,10 @@ The Claude Code workshop for business owners (issues #288, #292). Open to
 Google and in the sitemap since 23 Dec 2026 (#298); still linked from nowhere
 on the site. Its own header and footer.
 
+- **The process text (before, during, after), the questions, what is included,
+  what to bring, the takeaways and the workshop's name** are in
+  `src/data/workshops.ts`, shared by the page and `/api/workshops/facts`.
+  `takes`, `help`, `fits` and the headings stay in the page.
 - **Dates, price, place, seats, cancellation terms, videos and the payment
   link are all set in `src/data/workshops.ts`.** A `null` fact shows a marked
   placeholder (`src/lib/workshops-view.ts`); never invent a value.
@@ -227,6 +231,20 @@ only: PayMe sandbox. Production PayMe is refused in code**
   `signup_attempts` read or write, the sign-up is accepted unlimited and one
   error is logged per isolate. A sender with many
   addresses is not stopped.
+- **Facts for Sasha (issue #319):** `GET /api/workshops/facts`, public, no
+  personal data: `{version:1, name, pageUrl, priceIls, priceIncludesVat,
+  groupSize, venue, cancellation, workshops:[{date, startTime, endTime,
+  soldOut, prep}], included, takeHome, before, during, after, bring, faqs}`.
+  Past dates stay; `null` means not decided. Baked in at deploy.
+- **Pull (issue #319):** `GET /api/workshops/unsent` answers `{signups:[...]}`
+  in the hand-off's body shape: live `registered` rows not `sent`, at least 2
+  minutes old, date today (Israel) or later, sold out included, oldest first,
+  at most 20. `POST` `{signupIds:[...]}` (at most 20) marks them `sent` with
+  reason `pulled` and answers `{marked:n}`; a repeat marks 0. Both take header
+  `x-intake-secret` (`SASHA_INTAKE_SECRET`) over https (http on localhost) and
+  answer **404** without it, so a wrong secret looks like a missing route.
+  The pull is outside the 20 per hour hand-off cap, and `pulled` rows do not
+  count against it.
 - **Private list:** `/workshops-signups?k=<STATS_TOKEN>`. It takes
   `STATS_TOKEN` only, never a Cloudflare Access header (`/stats` does, and
   nothing verifies that JWT). Without the token it answers 404. Preview rows are
