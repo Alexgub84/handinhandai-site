@@ -216,17 +216,22 @@ only: PayMe sandbox. Production PayMe is refused in code**
 
 - **Switch:** `WORKSHOP_PAYMENT=payme` takes a PayMe payment. Unset or anything
   else saves the sign-up as `registered` with no payment, answers
-  `{registered:true}` and needs no `PAYME_*` variable. A repeat (same date and
-  phone) gets the same answer, with no new row and no second hand-off.
-- **Hand-off to Sasha** (payment off, after the answer; her endpoint does not
-  exist yet): `POST SASHA_INTAKE_URL` with header `x-intake-secret:
-  SASHA_INTAKE_SECRET` and body
-  `{signupId, name, phone, email, workshopDate, consent: true}`, phone in E.164. 2xx is `sent`; anything else, a redirect or 5 s of silence is
-  `failed`; no retry. Either variable unset, or a URL that is not https
-  (localhost excepted), or more than 20 attempts in the past hour, is `skipped`
-  with the reason. The sign-up succeeds either way. Sasha must treat a repeated
-  `signupId` as done. **Anything but `sent` means write by hand.** Set the two
-  variables on Production only. Logs carry the sign-up id and HTTP status only.
+  `{registered:true}` (or "full", when Sasha says so) and needs no `PAYME_*`
+  variable.
+- **Sasha is asked before the answer** (payment off, issue #327): the row is
+  saved, then `POST SASHA_INTAKE_URL` with headers `x-intake-secret:
+  SASHA_INTAKE_SECRET` and `x-signup-answer: 1`, and body
+  `{signupId, name, phone, email, workshopDate, consent: true}`, phone in E.164.
+  2xx is `sent`. **409 with `result:"full"`** is the only refusal: a row this
+  request added is deleted (an older row stays as it was) and checkout answers
+  409 "this date is full". Anything else (a redirect, 4 s of silence, either
+  variable unset, a URL that is not https with localhost excepted, or more than
+  20 attempts in the past hour) is `failed` or `skipped`: the person is
+  registered and Sasha pulls the row. A repeat (same date and phone) adds no row
+  and is sent again with the stored `signupId`; unanswered, its row gets a new id
+  and is offered to the pull again. Sasha must treat a repeated `signupId` as
+  done. **Anything but `sent` means write by hand.** Set the two variables on
+  Production only. Logs carry the sign-up id and HTTP status only.
 - **Endpoints:** `POST /api/workshops/checkout` (name, mobile phone, email,
   date, WhatsApp consent; saves the sign-up, or with payment on holds a seat and
   returns the PayMe sale url),
@@ -272,12 +277,18 @@ only: PayMe sandbox. Production PayMe is refused in code**
   `SASHA_INTAKE_URL`, `SASHA_INTAKE_SECRET`, and for payment `PAYME_ENV=sandbox`
   and `PAYME_SELLER_ID`; with payment on and those unset, checkout answers 503
   "payment not open yet".
-- **Seats:** the public count is `workshop.seats` (from Sasha; 10 if null)
-  minus that date's `heldByHand` (places sold by hand; 0 if not given).
-  `registered` rows never take a seat or close a date, or anyone could fill a
-  date for free. With payment on, paid rows and pending rows younger than 20
-  minutes also count, per `env` (live / preview) and per `payme_env`. Settings
-  are baked into the functions, so a change needs a redeploy.
+- **Seats, payment off (issue #327):** Sasha counts. `GET /api/workshops/seats`
+  answers `{dates:[{dateId, cap, left, state}]}` with `left` and `state`
+  (`open`, `last`, `full`) read from `/api/public/workshop-places` on the origin
+  of `SASHA_INTAKE_URL` (no secret sent, 2 s, good answers kept 30 s;
+  `functions/lib/sasha-places.ts`). With no good answer, or a date she does not
+  list, it is `left:null, state:"open"`. The page asks after load: `last` adds
+  the note, `full` closes the date. A date stays picked, marked, once the form
+  was opened. `registered` rows never take a seat here.
+- **Seats, payment on:** `workshop.seats` (10 if null) minus `heldByHand`, paid
+  rows and pending rows younger than 20 minutes, per `env` (live / preview) and
+  per `payme_env`; no `state`. Settings are baked into the functions, so a
+  change needs a redeploy.
 - **Checks:** `npm run test:unit`;
   `npm run build && node scripts/check-workshop-signup.mjs --list` (no payment);
   add `--payme` with `PAYME_SELLER_ID=<sandbox seller>` for the PayMe path.
@@ -286,6 +297,13 @@ only: PayMe sandbox. Production PayMe is refused in code**
   `tests/signup-flow.e2e.spec.ts` (`npm run build`, then
   `npx playwright test -c playwright.signup.config.ts`; runs on every PR). The
   body Sasha gets is fixed by `tests/fixtures/sasha/`; her repo carries copies.
+  **Filling a date against a real local Sasha** (issue #327):
+  `DATABASE_URL=postgresql://bot:bot@127.0.0.1:<port>/bot node scripts/simulate-workshop-places.mjs --sasha-dir <her checkout> [--shots <dir>]`,
+  with a throwaway Postgres and her checkout installed and its `@hih/db` and
+  `@hih/business-config` packages built. It builds the site with fixture dates,
+  prints page, form, rows and notices at each step and exits 1 on the first
+  wrong cell. Her WhatsApp and model are fakes, and a cancellation calls her
+  roster directly. Not run by CI.
 - **Refund (sandbox):**
   `PAYME_ENV=sandbox PAYME_SELLER_ID=... node --experimental-strip-types scripts/payme-refund.mjs <sale_id> [agorot]`.
 - **Known limits:** a partial chargeback and a reversed chargeback are not

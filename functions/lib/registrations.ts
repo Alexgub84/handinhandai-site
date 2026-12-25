@@ -10,7 +10,8 @@ export const DEFAULT_SEAT_CAP = 10;
 export const HOLD_MS = 20 * 60_000;
 /** A public form must not make Sasha message any number of people. */
 export const HANDOFF_CAP_PER_HOUR = 20;
-const HANDOFF_TIMEOUT_MS = 5_000;
+/** The sign-up's answer waits for Sasha, and the page gives up after 15 s. */
+const HANDOFF_TIMEOUT_MS = 4_000;
 /** Sign-up requests one source may send per UTC day (issue #313). */
 export const SIGNUPS_PER_DAY = 10;
 
@@ -172,17 +173,54 @@ export const seatCap = (workshop: Workshop): number => workshop.seats ?? DEFAULT
 export const heldByHand = (workshop: Workshop, dateId: string): number =>
   workshop.evenings.find((e) => e.date === dateId)?.heldByHand ?? 0;
 
-export async function isRegistered(
+export interface Registered {
+  id: string;
+  handoff: string;
+  handoff_reason: string | null;
+}
+
+export async function findRegistered(
   db: D1Database,
   dateId: string,
   phone: string,
   env: Scope['env'],
-): Promise<boolean> {
-  const row = await db
-    .prepare("SELECT 1 FROM registrations WHERE date_id = ? AND phone = ? AND env = ? AND status = 'registered'")
+): Promise<Registered | null> {
+  return db
+    .prepare(
+      `SELECT id, handoff, handoff_reason FROM registrations
+       WHERE date_id = ? AND phone = ? AND env = ? AND status = 'registered'`,
+    )
     .bind(dateId, phone, env)
-    .first();
-  return row !== null;
+    .first<Registered>();
+}
+
+/** Removes a row this request added, for a date Sasha says is full. */
+export async function deleteRegistered(db: D1Database, id: string): Promise<void> {
+  await db.prepare("DELETE FROM registrations WHERE id = ? AND status = 'registered'").bind(id).run();
+}
+
+/** A repeat answered full: the row's hand-off goes back to what it was. */
+export async function restoreHandoff(db: D1Database, row: Registered): Promise<void> {
+  await db
+    .prepare('UPDATE registrations SET handoff = ?, handoff_reason = ? WHERE id = ?')
+    .bind(row.handoff, row.handoff_reason, row.id)
+    .run();
+}
+
+/**
+ * A new id for a repeat Sasha did not answer. She may hold the old id as
+ * cancelled, so the pull must offer this one as a new sign-up. False means the
+ * row is no longer there.
+ */
+export async function renewId(db: D1Database, id: string, newId: string): Promise<boolean> {
+  const result = await db
+    .prepare(
+      `UPDATE registrations SET id = ?, handoff = CASE handoff WHEN 'sent' THEN 'failed' ELSE handoff END
+       WHERE id = ?`,
+    )
+    .bind(newId, id)
+    .run();
+  return result.meta.changes === 1;
 }
 
 /**
@@ -284,8 +322,8 @@ export interface SashaSignUp {
 }
 
 export interface SashaClient {
-  /** Rejects on a network error or a timeout. */
-  send(signUp: SashaSignUp): Promise<{ status: number }>;
+  /** Rejects on a network error or a timeout. `result` is read from a 409 only. */
+  send(signUp: SashaSignUp): Promise<{ status: number; result?: unknown }>;
 }
 
 export interface SashaEnv {
@@ -316,12 +354,15 @@ export function createSashaClient(config: { url: string; secret: string }, fetch
     async send({ signupId, name, phone, email, workshopDate }) {
       const res = await fetchImpl(config.url, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-intake-secret': config.secret },
+        // Asks Sasha to say whether the date has room; without it she never refuses.
+        headers: { 'Content-Type': 'application/json', 'x-intake-secret': config.secret, 'x-signup-answer': '1' },
         body: JSON.stringify({ signupId, name, phone, email, workshopDate, consent: true }),
         redirect: 'manual',
         signal: AbortSignal.timeout(HANDOFF_TIMEOUT_MS),
       });
-      return { status: res.status };
+      if (res.status !== 409) return { status: res.status };
+      const body = (await res.json().catch(() => null)) as { result?: unknown } | null;
+      return { status: res.status, result: body?.result };
     },
   };
 }
@@ -340,8 +381,11 @@ export function createFakeSashaClient(
   };
 }
 
+export type HandOffAnswer = 'accepted' | 'full' | 'unanswered';
+
 /**
- * Sends one new sign-up to Sasha and records the outcome on its row. Never
+ * Sends one sign-up to Sasha, records the outcome on its row and returns her
+ * answer. On `full` the row is left for the caller to remove or restore. Never
  * throws, and logs the sign-up id and HTTP status only. `updated_at` of a
  * registered row is the time of its attempt, which is what the hourly cap counts.
  */
@@ -350,14 +394,15 @@ export async function handOff(
   sasha: SashaClient | SkipReason,
   signUp: SashaSignUp,
   now: number,
-): Promise<void> {
+): Promise<HandOffAnswer> {
   const id = signUp.signupId;
+  let answer: HandOffAnswer = 'unanswered';
   const record = (handoff: 'sent' | 'skipped', reason: string | null) =>
     db.prepare('UPDATE registrations SET handoff = ?, handoff_reason = ? WHERE id = ?').bind(handoff, reason, id).run();
   try {
     if (typeof sasha === 'string') {
       await record('skipped', sasha);
-      return;
+      return answer;
     }
     // One statement takes a slot under the cap, so parallel sign-ups cannot pass
     // it. It says `failed` until Sasha answers 2xx.
@@ -372,15 +417,19 @@ export async function handOff(
     if (claim.meta.changes !== 1) {
       console.warn('[WORKSHOP_HANDOFF] hourly cap reached', id);
       await record('skipped', 'hourly-cap');
-      return;
+      return answer;
     }
-    const { status } = await sasha.send(signUp);
-    if (status >= 200 && status < 300) await record('sent', null);
+    const { status, result } = await sasha.send(signUp);
+    if (status >= 200 && status < 300) {
+      answer = 'accepted';
+      await record('sent', null);
+    } else if (status === 409 && result === 'full') answer = 'full';
     else console.error('[WORKSHOP_HANDOFF] failed', id, status);
   } catch {
     // The error text is not logged: it can quote the request.
     console.error('[WORKSHOP_HANDOFF] failed, no status', id);
   }
+  return answer;
 }
 
 // The pull: sign-ups whose hand-off did not arrive, which Sasha asks for (issue #319).

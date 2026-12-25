@@ -33,6 +33,12 @@ mergedAt`.
 
 ---
 
+## 2026-12-25: /workshops shows each date's real places, and refuses a full date (#327)
+
+A date now reads "last places" or full (not pickable) from Sasha's live count of
+sign-ups, and the hand-written "last places" note is out of the committed dates.
+A sign-up to a full date, saved until now, is refused with the full-date line.
+
 ## 2026-12-25: /workshops reads its date details from Sasha (#325)
 
 No visible change on the day it ships. From then on the dates, hours, price,

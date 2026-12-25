@@ -234,7 +234,7 @@ async function limitRun(dateId) {
 
 const rows = () => query('SELECT * FROM registrations ORDER BY rowid');
 
-/** The hand-off runs after the answer, so the row is polled. */
+/** The local database is read through wrangler, so the row is polled. */
 async function handoffOf(phone, expected) {
   let row;
   for (let i = 0; i < 20; i += 1) {
@@ -277,8 +277,9 @@ async function registrationRun(stub, { dateId, cap, left }) {
 
   await registerOk({ dateId });
   assert.equal((await rows()).length, 1);
-  assert.equal(stub.received.length, 1);
-  console.log('repeat: same answer, no new row, no second call');
+  assert.equal(stub.received.length, 2);
+  assert.equal(JSON.parse(stub.received[1].body).signupId, row.id);
+  console.log('repeat: same answer, no new row, the same id sent again');
 
   stub.status = 500;
   await registerOk({ dateId, phone: '050-7654321' });
@@ -286,7 +287,16 @@ async function registrationRun(stub, { dateId, cap, left }) {
   stub.status = 200;
   console.log('Sasha answers 500: the person still gets 200, handoff failed');
 
-  // Two attempts so far; 19 more make 21, one past the hourly cap of 20.
+  stub.status = 409;
+  stub.body = JSON.stringify({ ok: false, result: 'full' });
+  const refused = await checkout({ dateId, phone: '050-8888888' });
+  assert.equal(refused.status, 409, JSON.stringify(refused.body));
+  assert.equal((await rows()).length, 2);
+  stub.status = 200;
+  stub.body = '';
+  console.log('Sasha says full: 409, no row');
+
+  // Two rows hold an attempt so far; 19 more make 21, one past the hourly cap of 20.
   for (let i = 0; i < 19; i += 1) await registerOk({ dateId, phone: `050-22222${String(i).padStart(2, '0')}` });
   await handoffOf('+972502222218', 'skipped');
   // The other hand-offs run after their answers: wait until the 19 good ones are recorded.
@@ -296,11 +306,12 @@ async function registrationRun(stub, { dateId, cap, left }) {
   }
   const [capped] = await query("SELECT handoff_reason FROM registrations WHERE phone = '+972502222218'");
   assert.equal(capped.handoff_reason, 'hourly-cap');
-  assert.equal(stub.received.length, 20);
+  // 20 rows' attempts, plus the repeat and the refused one.
+  assert.equal(stub.received.length, 22);
   assert.equal((await rows()).length, 21);
   assert.ok((await rows()).length > cap);
   assert.equal((await seatsFor(dateId)).left, left);
-  console.log(`21 registered for ${cap} seats, ${left} still shown left; the 21st hand-off skipped (hourly-cap)`);
+  console.log(`21 registered for ${cap} seats, the public count unchanged; the 21st hand-off skipped (hourly-cap)`);
 
   if (list) {
     await checkList(dateId, 'registered');
@@ -321,7 +332,7 @@ try {
       ? ['WORKSHOP_PAYMENT=payme', 'PAYME_ENV=sandbox', `PAYME_SELLER_ID=${sellerId}`, 'ANALYTICS_SALT=']
       : ['WORKSHOP_PAYMENT=', 'ANALYTICS_SALT=', ...sasha(stub.url, SECRET)],
   );
-  console.log(`open date ${first.dateId}: ${first.left} of ${first.cap} left`);
+  console.log(`open date ${first.dateId}: ${first.left ?? 'uncounted'} of ${first.cap} left`);
 
   if (payme) {
     await checkRefusals(first.dateId);

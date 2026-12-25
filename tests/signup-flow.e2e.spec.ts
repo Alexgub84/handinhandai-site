@@ -4,15 +4,11 @@
  * Nothing here answers for /api/workshops/*.
  */
 
-import { execFileSync } from "node:child_process";
-import { cpSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
-import { createServer, request, type Server } from "node:http";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { readFileSync, rmSync } from "node:fs";
 import { test, expect, type Page } from "@playwright/test";
-import { SECRET, sashaStub, signupServer } from "../scripts/lib/signup-server.mjs";
+import { buildFixtureSite, SECRET, sashaStub, signupServer, startEdge } from "../scripts/lib/signup-server.mjs";
 import { israelDay } from "../functions/lib/registrations";
-import { workshop, type Evening } from "../src/data/workshops";
+import { placesText, workshop, type Evening } from "../src/data/workshops";
 
 // The shipped dates, while they give two open ones and a sold-out one still to
 // come. After that the run builds a copy of the site with dates of its own.
@@ -27,53 +23,17 @@ const evenings = useShipped ? ahead : [evening(7, true), evening(14, false), eve
 const [first, second] = evenings.filter((e) => !e.soldOut).map((e) => e.date) as [string, string];
 const soldOut = evenings.find((e) => e.soldOut)!.date;
 
-/** A copy of the site built with the fixture dates; the checkout is not touched. */
-function buildFixtureSite(): string {
-  const site = mkdtempSync(join(tmpdir(), "signup-site-"));
-  for (const part of ["src", "functions", "public", "db", "astro.config.mjs", "tsconfig.json", "package.json", "wrangler.toml"]) {
-    cpSync(part, join(site, part), { recursive: true });
-  }
-  symlinkSync(join(process.cwd(), "node_modules"), join(site, "node_modules"));
-  const file = join(site, "src/data/workshop-dates.generated.ts");
-  const data = readFileSync(file, "utf8");
-  const changed = data.replace(/(export const evenings: Evening\[\] = )\[[\s\S]*?\n\];/, (_, head: string) => `${head}${JSON.stringify(evenings)};`);
-  if (changed === data) throw new Error("the dates were not found in src/data/workshop-dates.generated.ts");
-  writeFileSync(file, changed);
-  execFileSync("npx", ["astro", "build"], { cwd: site, stdio: "pipe" });
-  return site;
-}
-
 let site: string | undefined;
 let server: ReturnType<typeof signupServer>;
 let stub: Awaited<ReturnType<typeof sashaStub>>;
-let edge: Server;
+let edge: Awaited<ReturnType<typeof startEdge>>;
 let port: number;
 let base: string;
-
-/**
- * Stands where Cloudflare stands: the functions see the live host (rows are
- * `live`, as the pull and the private list need) and the sender's address. A
- * foreign Origin passes unchanged.
- */
-async function startEdge(): Promise<string> {
-  edge = createServer((req, res) => {
-    const headers = { ...req.headers, host: "handinhandai.com", "cf-connecting-ip": "203.0.113.7" };
-    if (headers.origin === base) headers.origin = "https://handinhandai.com";
-    const onward = request({ host: "127.0.0.1", port, method: req.method, path: req.url, headers }, (answer) => {
-      res.writeHead(answer.statusCode!, answer.headers);
-      answer.pipe(res);
-    });
-    onward.on("error", () => res.writeHead(502).end());
-    req.pipe(onward);
-  });
-  await new Promise<void>((resolve) => edge.listen(0, "127.0.0.1", resolve));
-  return `http://127.0.0.1:${(edge.address() as { port: number }).port}`;
-}
 
 test.beforeAll(async () => {
   test.setTimeout(240_000);
   console.log(useShipped ? "dates: the shipped ones, dist/" : `dates: fixture ${soldOut} (sold out), ${first}, ${second}`);
-  if (!useShipped) site = buildFixtureSite();
+  if (!useShipped) site = buildFixtureSite(evenings);
   server = signupServer(site);
   stub = await sashaStub();
   await server.d1(["--file", "db/registrations-schema.sql"]);
@@ -81,12 +41,13 @@ test.beforeAll(async () => {
   // Every variable is passed, so a local .dev.vars cannot change the run.
   port = await server.start([
     "WORKSHOP_PAYMENT=", "ANALYTICS_SALT=local-salt", `SASHA_INTAKE_URL=${stub.url}`, `SASHA_INTAKE_SECRET=${SECRET}`,
+    "SASHA_PLACES_CACHE_MS=0",
   ]);
-  base = await startEdge();
+  edge = await startEdge(port);
+  base = edge.base;
 });
 
 test.afterAll(async () => {
-  edge?.closeAllConnections();
   edge?.close();
   stub?.close();
   await server?.close();
@@ -97,6 +58,8 @@ test.beforeEach(async () => {
   await server.d1(["--command", "DELETE FROM registrations; DELETE FROM signup_attempts"]);
   stub.received.length = 0;
   stub.status = 200;
+  stub.body = "";
+  stub.places = { version: 1, dates: [] };
 });
 
 interface Row {
@@ -183,21 +146,21 @@ for (const [width, height] of [[1440, 900], [390, 844]] as const) {
     expect(row).toMatchObject({ date_id: first, name: person.name, phone: E164, email: person.email, status: "registered", env: "live" });
     await received(1);
     const [sent] = stub.received;
-    expect(sent).toMatchObject({ method: "POST", path: "/intake", secret: SECRET });
+    expect(sent).toMatchObject({ method: "POST", path: "/intake", secret: SECRET, answer: "1" });
     const body: unknown = JSON.parse(sent!.body);
     expect(body).toStrictEqual({ signupId: row!.id, name: person.name, phone: E164, email: person.email, workshopDate: first, consent: true });
     expect(shape(body)).toEqual(shape(fixture("intake")));
   });
 }
 
-test("(b) the same person and date again: same success, one row, one hand-off", async ({ page }) => {
+test("(b) the same person and date again: same success, one row, the same id to Sasha again", async ({ page }) => {
   await signUp(page);
   await handoffs(["sent"]);
   await signUp(page);
-  // A second hand-off would start after the answer.
-  await page.waitForTimeout(1500);
-  expect(await rows()).toHaveLength(1);
-  expect(stub.received).toHaveLength(1);
+  await received(2);
+  const saved = await rows();
+  expect(saved).toHaveLength(1);
+  expect(stub.received.map((call) => JSON.parse(call.body).signupId)).toEqual([saved[0]!.id, saved[0]!.id]);
 });
 
 test("(c) the same person, another date: a second row and hand-off", async ({ page }) => {
@@ -214,7 +177,7 @@ test("(d) three ways of typing a phone number are one number", async ({ page }) 
   for (const phone of ["050-1234567", "0501234567", "+972 50 123 4567"]) await signUp(page, first, { phone });
   await handoffs(["sent"]);
   expect((await rows()).map((row) => row.phone)).toEqual([E164]);
-  expect(stub.received.map((call) => JSON.parse(call.body).phone)).toEqual([E164]);
+  expect(stub.received.map((call) => JSON.parse(call.body).phone)).toEqual([E164, E164, E164]);
 });
 
 const REFUSED: [string, string, Partial<Person>, boolean][] = [
@@ -279,9 +242,39 @@ test("(h) Sasha is silent: the person still sees success and the row is failed",
   await signUp(page);
   await received(1);
   const [row] = await rows();
-  // Logged when the hand-off gives up, after its 5 seconds.
+  // Logged when the hand-off gives up, after its 4 seconds.
   await expect.poll(logged, { timeout: 20_000 }).toContain(`failed, no status ${row!.id}`);
   await handoffs(["failed"]);
+  await server.d1(["--command", "UPDATE registrations SET created_at = created_at - 180000"]);
+  const pulled = await fetch(`http://127.0.0.1:${port}/api/workshops/unsent`, { headers: { "x-intake-secret": SECRET } });
+  expect(await pulled.json()).toStrictEqual({ signups: [JSON.parse(stub.received[0]!.body)] });
+});
+
+test("(m) Sasha says the date is full: the form says so and no row is kept", async ({ page }) => {
+  stub.status = 409;
+  stub.body = JSON.stringify({ ok: false, result: "full" });
+  await fillForm(page);
+  await submit(page).click();
+  await expect(error(page, "full")).toBeVisible();
+  await expect(success(page)).toBeHidden();
+  await expect(field(page, "name")).toHaveValue(person.name);
+  await received(1);
+  expect(await rows()).toEqual([]);
+});
+
+test("(n) Sasha counts a date full: the page shows it and picks the next one", async ({ page }) => {
+  stub.places = { version: 1, dates: [{ date: first, places: 10, left: 0, state: "full" }] };
+  await page.goto(`${base}/workshops/`);
+  await expect(page.locator(`input[name="ws-evening"][value="${first}"]`)).toBeDisabled();
+  await expect(page.locator(`input[name="ws-evening"][value="${second}"]`)).toBeChecked();
+  expect(stub.received).toEqual([]);
+});
+
+test("(o) Sasha counts a date as nearly full: the page says so and it stays open", async ({ page }) => {
+  stub.places = { version: 1, dates: [{ date: first, places: 10, left: 4, state: "last" }] };
+  await page.goto(`${base}/workshops/`);
+  await expect(page.locator(`[data-ws-date="${first}"] .ws-note`).last()).toHaveText(placesText.last);
+  await expect(page.locator(`input[name="ws-evening"][value="${first}"]`)).toBeChecked();
 });
 
 test("(i) the 11th request of the day fails, keeps what was typed and saves no row", async ({ page }) => {

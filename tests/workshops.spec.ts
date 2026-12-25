@@ -565,12 +565,10 @@ test.describe("/workshops page", () => {
     await expect(rows.nth(3).locator(".ws-chip")).toHaveCount(0);
   });
 
-  test("a date with a note renders it, a date without renders nothing extra", async ({ page }) => {
+  test("the shipped dates carry no hand-written note", async ({ page }) => {
     await open(page);
-    const rows = page.locator("label.ws-evening");
-    await expect(rows.nth(1).locator(".ws-note")).toHaveText("מקומות אחרונים");
-    await expect(page.locator(".ws-note")).toHaveCount(1);
-    await expect(rows.nth(2).locator(".ws-evening-text > *")).toHaveCount(2);
+    await expect(page.locator("label.ws-evening")).toHaveCount(4);
+    await expect(page.locator(".ws-note")).toHaveCount(0);
   });
 
   test("past dates are not shown and the default pick moves on", async ({ page }) => {
@@ -729,6 +727,166 @@ test.describe("/workshops page", () => {
       );
       expect(found.length).toBeGreaterThan(12);
       expect(found.filter((f) => f.touch !== "manipulation" || f.font < 16 || f.height < 44)).toEqual([]);
+    });
+  }
+});
+
+/* Issue #327: the page shows Sasha's count. Without an answer it stays as built. */
+test.describe("/workshops live places", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.clock.setFixedTime(new Date("2026-12-23T12:00:00"));
+  });
+
+  type State = "open" | "last" | "full";
+  const answer = (states: Record<string, State>) => ({
+    dates: Object.entries(states).map(([dateId, state]) => ({ dateId, cap: 10, left: state === "full" ? 0 : 3, state })),
+  });
+  const OPEN_DATES = ["2026-12-30", "2027-01-06", "2027-01-13"];
+  const all = (state: State) => Object.fromEntries(OPEN_DATES.map((d) => [d, state]));
+
+  const row = (page: Page, date: string) => page.locator(`[data-ws-date="${date}"]`);
+  const radio = (page: Page, date: string) => row(page, date).locator("input");
+
+  /** Holds the seats answer until `send` is called. */
+  const holdSeats = async (page: Page, json: unknown): Promise<() => Promise<void>> => {
+    let send!: () => void;
+    const held = new Promise<void>((resolve) => (send = resolve));
+    await page.route("**/api/workshops/seats", async (route) => {
+      await held;
+      await route.fulfill({ json });
+    });
+    return async () => {
+      const arrived = page.waitForResponse("**/api/workshops/seats");
+      send();
+      await (await arrived).finished();
+    };
+  };
+
+  const openWith = async (page: Page, states: Record<string, State>, width = 1440, height = 900): Promise<void> => {
+    await page.route("**/api/workshops/seats", (route) => route.fulfill({ json: answer(states) }));
+    const arrived = page.waitForResponse("**/api/workshops/seats");
+    await open(page, width, height);
+    await arrived;
+  };
+
+  test("last places shows one note on that date only, also when the date already says it", async ({ page }) => {
+    await openWith(page, { "2026-12-30": "last", "2027-01-06": "open" });
+    await expect(row(page, "2026-12-30").locator(".ws-note")).toHaveText("מקומות אחרונים");
+    await expect(page.locator(".ws-note")).toHaveCount(1);
+    await expect(radio(page, "2026-12-30")).toBeChecked();
+  });
+
+  test("open says nothing", async ({ page }) => {
+    await openWith(page, all("open"));
+    await expect(page.locator(".ws-note")).toHaveCount(0);
+    await expect(page.locator(".ws-evening--sold")).toHaveCount(1);
+  });
+
+  test("a full date cannot be picked and the next one is picked", async ({ page }) => {
+    await openWith(page, { "2026-12-30": "full" });
+    await expect(row(page, "2026-12-30")).toHaveClass(/ws-evening--sold/);
+    await expect(row(page, "2026-12-30").locator(".ws-chip")).toHaveText("נגמרו המקומות");
+    await expect(radio(page, "2026-12-30")).toBeDisabled();
+    await expect(radio(page, "2027-01-06")).toBeChecked();
+    await expect(buy(page, "card")).toHaveAttribute("data-track", "workshop-buy-card-2027-01-06");
+  });
+
+  test("with every date full there is nothing to buy and WhatsApp is the main one", async ({ page }) => {
+    await openWith(page, all("full"), 390, 844);
+    await expect(page.locator('input[name="ws-evening"]:checked')).toHaveCount(0);
+    for (const place of ["card", "closing"]) await expect(buy(page, place)).toBeHidden();
+    await expect(page.locator(".ws-bar")).toBeHidden();
+    for (const label of ["workshop-ask-card", "workshop-ask-closing"]) {
+      await expect(page.locator(`[data-track="${label}"]`)).toHaveClass(/ws-ask--main/);
+    }
+  });
+
+  for (const [what, fulfill] of [
+    ["503", { status: 503, json: { error: "seats are unavailable" } }],
+    ["a page instead of an answer", { status: 200, contentType: "text/html", body: "<p>hi</p>" }],
+    ["an answer with no states (payment on)", { json: { dates: [{ dateId: "2026-12-30", cap: 10, left: 0 }] } }],
+  ] as const) {
+    test(`${what} leaves the page as built`, async ({ page }) => {
+      const errors: Error[] = [];
+      page.on("pageerror", (e) => errors.push(e));
+      await page.route("**/api/workshops/seats", (route) => route.fulfill(fulfill));
+      const arrived = page.waitForResponse("**/api/workshops/seats");
+      await open(page);
+      await arrived;
+      await expect(radio(page, "2026-12-30")).toBeChecked();
+      await expect(page.locator(".ws-evening--sold")).toHaveCount(1);
+      await expect(page.locator(".ws-note")).toHaveCount(0);
+      expect(errors).toEqual([]);
+    });
+  }
+
+  for (const [width, height] of [[390, 844], [1440, 900]] as const) {
+    test(`a late answer at ${width} leaves the open form, its date and its place alone`, async ({ page }) => {
+      const posted: { dateId?: string }[] = [];
+      await page.route("**/api/workshops/checkout", async (route) => {
+        posted.push(route.request().postDataJSON() as { dateId?: string });
+        await route.fulfill({ status: 409, json: { error: "this date is full" } });
+      });
+      const send = await holdSeats(page, answer({ "2026-12-30": "full", "2027-01-06": "last" }));
+      await open(page, width, height);
+      await buy(page, "card").click();
+      const name = page.locator('form[data-ws-signup] [name="name"]');
+      await name.fill("Test Person");
+      await expect(name).toBeInViewport();
+      // The page scrolls smoothly to the form: wait until it rests.
+      let y = -1;
+      await expect
+        .poll(async () => {
+          const before = y;
+          y = (await name.boundingBox())!.y;
+          return y - before;
+        }, { intervals: [300] })
+        .toBe(0);
+
+      await send();
+      await expect(row(page, "2026-12-30")).toHaveClass(/ws-evening--sold/);
+      await expect(row(page, "2026-12-30").locator(".ws-chip")).toHaveText("נגמרו המקומות");
+      await expect(radio(page, "2026-12-30")).toBeChecked();
+      await expect(radio(page, "2026-12-30")).toBeEnabled();
+      await expect(page.locator("[data-ws-signup-date]")).toContainText("30.12");
+      await expect(name).toBeFocused();
+      await expect(name).toHaveValue("Test Person");
+      expect((await name.boundingBox())!.y).toBe(y);
+
+      await page.locator('form[data-ws-signup] [name="phone"]').fill("050-1234567");
+      await page.locator('form[data-ws-signup] [name="email"]').fill("test@example.com");
+      await page.locator('form[data-ws-signup] [name="consent"]').check();
+      await page.locator("form[data-ws-signup] button[type=submit]").click();
+      await expect(page.locator('[data-track-section="workshop-signup-error-full"]')).toBeVisible();
+      expect(posted).toMatchObject([{ dateId: "2026-12-30" }]);
+
+      // Once they leave it, a full date cannot be picked again.
+      await row(page, "2027-01-06").click();
+      await expect(radio(page, "2026-12-30")).toBeDisabled();
+    });
+  }
+
+  test("a 409 on send turns the date sold and shows the full line", async ({ page }) => {
+    await page.route("**/api/workshops/checkout", (route) =>
+      route.fulfill({ status: 409, json: { error: "this date is full" } }),
+    );
+    await open(page, 390, 844);
+    await buy(page, "card").click();
+    for (const [name, value] of [["name", "Test Person"], ["phone", "050-1234567"], ["email", "test@example.com"]]) {
+      await page.locator(`form[data-ws-signup] [name="${name}"]`).fill(value!);
+    }
+    await page.locator('form[data-ws-signup] [name="consent"]').check();
+    await page.locator("form[data-ws-signup] button[type=submit]").click();
+    await expect(page.locator('[data-track-section="workshop-signup-error-full"]')).toBeVisible();
+    await expect(row(page, "2026-12-30")).toHaveClass(/ws-evening--sold/);
+    await expect(row(page, "2026-12-30").locator(".ws-chip")).toHaveText("נגמרו המקומות");
+  });
+
+  for (const width of [390, 1440]) {
+    test(`no sideways scroll with a last and a full date at ${width}`, async ({ page }) => {
+      await openWith(page, { "2026-12-30": "full", "2027-01-06": "last" }, width);
+      await expect(row(page, "2027-01-06").locator(".ws-note")).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
     });
   }
 });

@@ -16,6 +16,7 @@ import {
   exampleClients,
   faqs as sharedFaqs,
   included,
+  placesText,
   signupText,
   workshop,
   workshopName,
@@ -165,7 +166,7 @@ const videos = {
                 </div>
               ))}
             </dl>
-            <fieldset id="dates" class="ws-dates">
+            <fieldset id="dates" class="ws-dates" data-last={placesText.last} data-full={placesText.full}>
               <legend>התאריכים הקרובים, בחרו אחד</legend>
               {view.evenings.map((e) => (
                 <label class:list={["ws-evening", { "ws-evening--sold": e.soldOut }]} data-ws-date={e.key}>
@@ -175,7 +176,7 @@ const videos = {
                     <span class="ws-hours">{e.hours}</span>
                     {e.note && <span class="ws-note">{e.note}</span>}
                   </span>
-                  {e.soldOut ? <span class="ws-chip ws-chip--sold">נגמרו המקומות</span> : e.label && <span class="ws-chip">{e.label}</span>}
+                  {e.soldOut ? <span class="ws-chip ws-chip--sold">{placesText.full}</span> : e.label && <span class="ws-chip">{e.label}</span>}
                 </label>
               ))}
             </fieldset>
@@ -444,14 +445,58 @@ const videos = {
   for (const { row } of rows) if (!left.has(row)) row.remove();
   const open = radios().find((r) => !r.disabled);
   if (!radios().length) all(".ws-dates").forEach((el) => (el.hidden = true));
-  if (open) {
-    open.checked = true;
-  } else {
-    // Nothing left to buy: no purchase button anywhere, WhatsApp takes its place.
+  const nothingToBuy = (): void => {
+    // No purchase button anywhere, WhatsApp takes its place.
     for (const el of [...buys, ...all(".ws-bar, .ws-paynote")]) el.hidden = true;
     all(".ws-ask").forEach((el) => el.classList.add("ws-ask--main"));
-  }
+  };
+  if (open) open.checked = true;
+  else nothingToBuy();
   label();
+
+  /* The live count (issue #327). Once the form was opened the date is theirs:
+     it is marked but stays picked, and the send gets the server's answer. */
+  let opened = false;
+  const texts = document.querySelector<HTMLElement>(".ws-dates")!.dataset;
+  const markFull = (date: string): void => {
+    const row = document.querySelector(`[data-ws-date="${date}"]`);
+    if (!row || row.classList.contains("ws-evening--sold")) return;
+    row.classList.add("ws-evening--sold");
+    const chip = row.querySelector(".ws-chip") ?? row.appendChild(document.createElement("span"));
+    chip.className = "ws-chip ws-chip--sold";
+    chip.textContent = texts.full!;
+    const radio = row.querySelector("input")!;
+    radio.disabled = !(opened && radio.checked);
+  };
+  const markLast = (date: string): void => {
+    const text = document.querySelector(`[data-ws-date="${date}"] .ws-evening-text`);
+    // Not under an open form: the new line would push it down while they type.
+    if (!text || opened || [...text.querySelectorAll(".ws-note")].some((n) => n.textContent === texts.last)) return;
+    const note = text.appendChild(document.createElement("span"));
+    note.className = "ws-note";
+    note.textContent = texts.last!;
+  };
+  const showPlaces = async (): Promise<void> => {
+    const res = await fetch("/api/workshops/seats");
+    if (!res.ok) return;
+    const { dates } = (await res.json()) as { dates: { dateId: string; state?: string }[] };
+    for (const { dateId, state } of dates) {
+      if (state === "full") markFull(dateId);
+      else if (state === "last") markLast(dateId);
+    }
+    if (opened) return;
+    if (radios().some((r) => r.checked && r.disabled)) {
+      const next = radios().find((r) => !r.disabled);
+      if (next) next.checked = true;
+      else {
+        for (const r of radios()) r.checked = false;
+        nothingToBuy();
+      }
+      label();
+    }
+  };
+  // No answer, or a bad one: the page stays as built.
+  showPlaces().catch(() => {});
 
   /* The card is sticky only while it fits the window. */
   const card = document.querySelector<HTMLElement>(".ws-stick")!;
@@ -497,6 +542,10 @@ const videos = {
 
     radios().forEach((r) =>
       r.addEventListener("change", () => {
+        // A full date that stayed picked under the form cannot be picked again.
+        for (const other of radios()) {
+          if (!other.checked && other.closest(".ws-evening--sold")) other.disabled = true;
+        }
         clear("dateId");
         label();
       }),
@@ -508,6 +557,7 @@ const videos = {
     // Analytics reads data-track before this handler runs, so the label is set above, not here.
     for (const button of all("[data-ws-buy]")) {
       button.addEventListener("click", () => {
+        opened = true;
         document.querySelector<HTMLElement>('[data-ws-place="card"]')!.hidden = true;
         form.hidden = false;
         // The phone bar would cover the form, and it has nothing left to point to.
@@ -592,6 +642,7 @@ const videos = {
       } else if (status === 409) {
         // shortcut: every 409 reads as a full date (the other one, no price set, cannot happen
         // while the settings hold a price); read the error text if the server gains a third.
+        markFull(body.dateId);
         mark("dateId", "full");
         goTo(dateLine);
       } else {

@@ -4,14 +4,17 @@ import { createPaymeClient, type PaymeClient, type PaymeEnv } from '../../lib/pa
 import {
   claimAttempt,
   createSashaClient,
+  deleteRegistered,
+  findRegistered,
   handOff,
   heldByHand,
   holdSeat,
   insertRegistered,
-  isRegistered,
   json,
   moveStatus,
   openDates,
+  renewId,
+  restoreHandoff,
   sameOrigin,
   sashaConfig,
   seatCap,
@@ -35,8 +38,6 @@ interface Deps {
   now?: number;
   workshop?: Workshop;
   sasha?: SashaClient;
-  /** Runs the hand-off after the answer. */
-  waitUntil?: (promise: Promise<unknown>) => void;
 }
 
 const MAX_BODY_BYTES = 4 * 1024;
@@ -117,18 +118,32 @@ export async function handleCheckout(request: Request, env: Env, deps: Deps = {}
 
     if (!client) {
       // Registered rows take no seat: without payment anyone could fill a date.
-      // A repeat is answered first: the date may have filled since that person registered.
-      if (free <= 0 && !(await isRegistered(db, signUp.value.dateId, signUp.value.phone, scopeEnv))) return full();
-      const added = free > 0 && (await insertRegistered(db, { ...signUp.value, id, priceAgorot, env: scopeEnv }, now));
-      if (added) {
-        const config = sashaConfig(env);
-        const sasha = typeof config === 'string' ? config : (deps.sasha ?? createSashaClient(config));
-        const { name, phone, email, dateId } = signUp.value;
-        const sending = handOff(db, sasha, { signupId: id, name, phone, email, workshopDate: dateId }, now);
-        if (deps.waitUntil) deps.waitUntil(sending);
-        else await sending;
+      // A repeat is looked up first: the date may have filled since that person registered.
+      const { name, phone, email, dateId } = signUp.value;
+      const find = () => findRegistered(db, dateId, phone, scopeEnv);
+      let repeat = free <= 0 ? await find() : null;
+      if (free <= 0 && !repeat) return full();
+      const row = { ...signUp.value, id, priceAgorot, env: scopeEnv };
+      if (!repeat && !(await insertRegistered(db, row, now))) {
+        repeat = await find();
+        // Gone between the two statements: nothing is saved, so no success.
+        if (!repeat) throw new Error('the sign-up was neither added nor found');
       }
-      // A repeat gets the same answer, so it says nothing about who is registered.
+      const signupId = repeat?.id ?? id;
+
+      // Sasha counts the places, so the answer waits for hers. With no clear
+      // answer the person is registered and she pulls the row later.
+      const config = sashaConfig(env);
+      const sasha = typeof config === 'string' ? config : (deps.sasha ?? createSashaClient(config));
+      const answer = await handOff(db, sasha, { signupId, name, phone, email, workshopDate: dateId }, now);
+      if (answer === 'full') {
+        if (repeat) await restoreHandoff(db, repeat);
+        else await deleteRegistered(db, id);
+        return full();
+      }
+      // Another request of the same person may have removed the row after "full":
+      // save it again, so success is never shown without a row.
+      if (answer === 'unanswered' && repeat && !(await renewId(db, repeat.id, id))) await insertRegistered(db, row, now);
       return json({ registered: true }, 200);
     }
 
@@ -163,5 +178,4 @@ export async function handleCheckout(request: Request, env: Env, deps: Deps = {}
   }
 }
 
-export const onRequestPost: PagesFunction<Env> = (context) =>
-  handleCheckout(context.request, context.env, { waitUntil: (promise) => context.waitUntil(promise) });
+export const onRequestPost: PagesFunction<Env> = (context) => handleCheckout(context.request, context.env);
