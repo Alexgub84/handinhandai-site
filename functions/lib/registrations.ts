@@ -3,6 +3,7 @@
 
 import { parsePhoneNumberFromString } from 'libphonenumber-js';
 import type { Workshop } from '../../src/data/workshops.ts';
+import { sameToken } from './private-page.ts';
 
 export const DEFAULT_SEAT_CAP = 10;
 /** How long an unpaid sign-up keeps its seat. */
@@ -89,14 +90,19 @@ export async function claimAttempt(db: D1Database, hash: string, now: number): P
   return result.meta.changes === 1;
 }
 
-/** Dates that are not past (by the Israel calendar day) and not sold out. */
-export function openDates(workshop: Workshop, now: number): string[] {
-  const today = new Intl.DateTimeFormat('en-CA', {
+/** The calendar day in Israel, as `YYYY-MM-DD`. */
+export function israelDay(now: number): string {
+  return new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Asia/Jerusalem',
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
   }).format(now);
+}
+
+/** Dates that are not past (by the Israel calendar day) and not sold out. */
+export function openDates(workshop: Workshop, now: number): string[] {
+  const today = israelDay(now);
   return workshop.evenings.filter((e) => e.date >= today && !e.soldOut).map((e) => e.date);
 }
 
@@ -358,7 +364,8 @@ export async function handOff(
     const claim = await db
       .prepare(
         `UPDATE registrations SET handoff = 'failed', updated_at = ?
-         WHERE id = ? AND (SELECT COUNT(*) FROM registrations WHERE handoff IN ('sent','failed') AND updated_at > ?) < ?`,
+         WHERE id = ? AND (SELECT COUNT(*) FROM registrations
+           WHERE handoff IN ('sent','failed') AND handoff_reason IS NOT 'pulled' AND updated_at > ?) < ?`,
       )
       .bind(now, id, now - 60 * 60_000, HANDOFF_CAP_PER_HOUR)
       .run();
@@ -374,4 +381,43 @@ export async function handOff(
     // The error text is not logged: it can quote the request.
     console.error('[WORKSHOP_HANDOFF] failed, no status', id);
   }
+}
+
+// The pull: sign-ups whose hand-off did not arrive, which Sasha asks for (issue #319).
+
+/** A younger row may still have its push on the way. */
+const PULL_AFTER_MS = 2 * 60_000;
+const PULL_LIMIT = 20;
+
+/** Both sides are hashed first, so the comparison does not tell the secret's length. */
+export async function secretMatches(given: string, secret: string): Promise<boolean> {
+  const hash = async (value: string): Promise<string> =>
+    [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value)))].join(',');
+  return sameToken(await hash(given), await hash(secret));
+}
+
+export async function unsentSignUps(db: D1Database, now: number): Promise<SashaSignUp[]> {
+  // shortcut: 20 rows that always fail hold back newer ones until their date passes; add an attempt count (migration) if that happens.
+  const { results } = await db
+    .prepare(
+      `SELECT id, name, phone, email, date_id FROM registrations
+       WHERE env = 'live' AND status = 'registered' AND handoff <> 'sent' AND created_at <= ? AND date_id >= ?
+       ORDER BY created_at LIMIT ?`,
+    )
+    .bind(now - PULL_AFTER_MS, israelDay(now), PULL_LIMIT)
+    .all<{ id: string; name: string; phone: string; email: string; date_id: string }>();
+  return results.map(({ id, name, phone, email, date_id }) => ({ signupId: id, name, phone, email, workshopDate: date_id }));
+}
+
+/** Marks pulled rows as sent and says how many changed. `updated_at` stays. */
+export async function markPulled(db: D1Database, ids: string[]): Promise<number> {
+  if (ids.length === 0) return 0;
+  const result = await db
+    .prepare(
+      `UPDATE registrations SET handoff = 'sent', handoff_reason = 'pulled'
+       WHERE id IN (${ids.map(() => '?').join(', ')}) AND env = 'live' AND status = 'registered' AND handoff <> 'sent'`,
+    )
+    .bind(...ids)
+    .run();
+  return result.meta.changes;
 }

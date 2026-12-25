@@ -7,7 +7,19 @@
 import "@styles/home/workshops.css";
 import HomeDocumentShell from "@/components/home/HomeDocumentShell.astro";
 import WhoAnswersNote from "@/components/home/WhoAnswersNote.astro";
-import { exampleClients, signupText, workshop } from "@/data/workshops";
+import {
+  after,
+  before,
+  bring,
+  cancelQuestion,
+  during,
+  exampleClients,
+  faqs as sharedFaqs,
+  included,
+  signupText,
+  workshop,
+  workshopName,
+} from "@/data/workshops";
 import { buildWorkshopView } from "../lib/workshops-view";
 import { homeProfile } from "@/data/home-profile";
 import { buildOrganizationSchema, resolveSite } from "@/data/organization-schema";
@@ -69,7 +81,6 @@ const nav = [
   ["teacher", "מי מלמד"],
   ["faq", "שאלות"],
 ];
-const included = ["מפגש הכנה אונליין, שעה (חובה)", "אפיון למערכת שלכם, שאני עובר עליו", "הסדנה עצמה", "ההוראות לכל שלב", "שעה איתי אחד על אחד, אונליין", "קבוצת וואטסאפ של המשתתפים, ואני עונה שם"];
 const takes = [
   { icon: icons.screen, title: "CRM שעובד", text: "נפתח מהטלפון ומהמחשב, בכתובת משלכם" },
   { icon: icons.lock, title: "כניסה רק שלכם", text: "נכנסים למערכת רק עם המייל שלכם" },
@@ -79,14 +90,9 @@ const takes = [
   { icon: icons.loop, title: "יודעים לבנות גם את הדבר הבא", text: "בפעם הבאה שהעסק צריך משהו, אתם כבר יודעים איך להתחיל" },
 ];
 const agenda = [
-  { tag: "לפני הסדנה", title: "מפגש הכנה אונליין, שעה", text: "המפגש הזה חובה. נרשמים ביחד לשירותים הבסיסיים, מתקינים הכול ובודקים שזה עובד אצלכם. ככה בסדנה מתחילים ישר לבנות", out: true },
-  { title: "כותבים אפיון, ואני עובר עליו", text: "אני נותן הוראות איך לכתוב אפיון, מסמך שמתאר מה המערכת שלכם צריכה לעשות. אתם כותבים ושולחים לי, ואני מחזיר עם שאלות או עם תיקונים, כדי שההוראות שתתנו לקלוד קוד בסדנה יהיו מדויקות", out: true },
-  { tag: "בסדנה", title: "מספרים לקלוד על העסק", text: "הוא שואל, אתם עונים. מאיפה מגיעים לקוחות, מה קורה איתם ואיפה הם הולכים לאיבוד" },
-  { title: "מחליטים מה בונים", text: "מאשרים תוכנית קצרה. מה נכנס עכשיו ומה מחכה לפעם אחרת" },
-  { title: "בונים", text: "קלוד כותב את הקוד, ואתם רואים את המערכת נבנית על המסך שלכם" },
-  { title: "בודקים", text: "מוסיפים לקוח, משנים, מוחקים. מה שלא עובד מתקנים במקום" },
-  { title: "מעלים לאוויר", text: "המערכת מקבלת כתובת, ואתם נכנסים אליה מהטלפון" },
-  { tag: "אחרי הסדנה", title: "שעה איתי אחד על אחד, אונליין", text: "עוברים ביחד על המערכת שלכם, סוגרים מה שנשאר ומכניסים לקוחות אמיתיים. ובקבוצת הוואטסאפ של המשתתפים אני ממשיך לענות ולשלוח עוד מידע", out: true },
+  ...before.map((s, n) => ({ ...s, tag: n === 0 ? "לפני הסדנה" : undefined, out: true })),
+  ...during.map((s, n) => ({ ...s, tag: n === 0 ? "בסדנה" : undefined, out: false })),
+  ...after.map((s, n) => ({ ...s, tag: n === 0 ? "אחרי הסדנה" : undefined, out: true })),
 ];
 const help = [
   { title: "לפני", text: "אני עובר על האפיון שלכם ומחזיר אותו עם שאלות או מתוקן" },
@@ -100,16 +106,9 @@ const fits = [
   { title: "אף פעם לא כתבתם קוד", text: "מספיק שאתם יודעים להסביר מה העסק צריך" },
 ];
 const notFor = ["אתם כבר עובדים עם קלוד קוד כל יום", "אתם מחפשים הרצאה על AI", "אתם צריכים מערכת גדולה, עם חשבוניות ומלאי"];
-// The subscription price (Pro, monthly billing) was read on claude.com on 2026-12-23.
-const bring = ["לפטופ ומטען. על הלפטופ כבר מותקן מה שהתקנו במפגש ההכנה", "מנוי בתשלום לקלוד. המנוי הבסיסי, פרו, עולה 59 שקלים בחודש. הוא לא כלול במחיר ומשלמים עליו ישירות לאנתרופיק."];
-const faqs = [
-  { slug: "no-code", q: "אפשר לבנות אפליקציה בלי לדעת קוד?", a: "בשביל זה הסדנה. את הקוד כותב קלוד קוד. אתם עונים על שאלות, מאשרים תוכנית ובודקים שהמערכת עושה מה שצריך." },
-  { slug: "claude-code", q: "מה זה קלוד קוד?", a: "כלי בינה מלאכותית של חברת אנתרופיק. כותבים לו בעברית רגילה מה צריך, והוא כותב את הקוד ובונה. בסדנה אתם עובדים איתו על הלפטופ שלכם." },
-  { slug: "not-finished", q: "מה אם לא אספיק לסיים בסדנה?", a: "יש עוד שעה איתי, אחד על אחד, ויש קבוצה. סוגרים ביחד מה שנשאר." },
-  { slug: "real-customers", q: "אפשר להכניס את הלקוחות האמיתיים שלי?", a: "בסדנה עובדים עם לקוחות לדוגמה. בשעה שלנו אחד על אחד עוברים על המערכת ביחד, ואז מכניסים את הלקוחות שלכם." },
-  { slug: "ready-made", q: "למה לא לקנות מערכת מוכנה?", a: "יש מערכות מוכנות טובות, ואם צריך חשבוניות ומלאי עדיף לקחת אחת כזאת. בסדנה אתם בונים לפי איך שהעסק שלכם עובד, ויודעים לשנות את זה אחר כך." },
-  { slug: "running-cost", q: "כמה עולה להחזיק את המערכת אחרי הסדנה?", a: "המערכת יושבת על אחסון ועל כמה שירותים, והם בתשלום חודשי. משלמים אותו ישירות לספקים, והוא לא כלול במחיר הסדנה. את הסכומים המדויקים אני נותן לכם לפני הסדנה." },
-  { slug: "cancel", q: "ואם אצטרך לבטל?", a: view.cancellation.text, todo: view.cancellation.placeholder },
+const faqs: { slug: string; q: string; a: string; todo?: boolean }[] = [
+  ...sharedFaqs,
+  { slug: "cancel", q: cancelQuestion, a: view.cancellation.text, todo: view.cancellation.placeholder },
 ];
 const videos = {
   build: { src: workshop.videos.build, label: "בונים CRM מאפס", note: "כמה דקות מהמסך שלי, ואני לא כותב שורת קוד. בלי קול, אפשר להגדיל למסך מלא" },
@@ -401,7 +400,7 @@ const videos = {
     <footer class="ws-footer">
       <div class="ws-wrap">
         <span dir="ltr" class="ws-footer-brand">HandInHandAI</span>
-        <span>סדנת קלוד קוד לבעלי עסקים</span>
+        <span>{workshopName}</span>
       </div>
     </footer>
 
