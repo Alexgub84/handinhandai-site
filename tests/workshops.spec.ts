@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { test, expect, type Page, type Route } from "@playwright/test";
-import { exampleClients, workshop, type Workshop } from "../src/data/workshops";
+import { exampleClients, type Workshop } from "../src/data/workshops";
 import { buildWorkshopView, dropPast, localIsoDate } from "../src/lib/workshops-view";
 
 const DATES: Workshop["evenings"] = [
@@ -21,12 +21,8 @@ const EMPTY: Workshop = {
 const missing = { text: "עוד לא נקבע", placeholder: true };
 
 test.describe("workshop view model", () => {
-  test("shipped data: the four dates, ten seats and the price, every other fact unset", () => {
-    expect(workshop).toEqual({ ...EMPTY, seats: 10, priceIls: 890 });
-  });
-
   test("the price reads with VAT, and there are six take-home items", () => {
-    const v = buildWorkshopView(workshop);
+    const v = buildWorkshopView({ ...EMPTY, priceIls: 890 });
     expect(v.price).toEqual({ text: "890 שקלים, כולל מע״מ", placeholder: false });
     expect(v.takeHome.items.map((i) => i.title)).toEqual(["התקנה מסודרת", "הסקילים שלי", "סטרטר מוכן", "שיטות העבודה שלי", "השירותים שאני ממליץ עליהם", "איך בונים אפליקציה"]);
   });

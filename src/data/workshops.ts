@@ -1,9 +1,13 @@
 /**
- * The workshop on /workshops (issues #288, #292). The dates are Alex's (23 Dec
- * 2026). Every fact he has not decided is `null` and the page shows it as a
- * marked placeholder; nothing here is invented. `date` is ISO `YYYY-MM-DD`,
- * times `HH:MM`. Edit this file and rebuild; there is no live data.
+ * The workshop on /workshops (issues #288, #292). The dates, hours, price, seats,
+ * place, cancellation terms and online meetings are kept in Sasha and reach the
+ * site through `workshop-dates.generated.ts`, rewritten by each production build
+ * (issue #325): change them there, not here. Every fact not decided is `null`
+ * and the page shows it as a marked placeholder; nothing here is invented.
+ * `date` is ISO `YYYY-MM-DD`, times `HH:MM`. The rest is edited in this file.
  */
+import { cancellation, evenings, priceIls, seats, venue } from "./workshop-dates.generated.ts";
+
 export interface Evening {
   date: string;
   startTime: string;
@@ -34,17 +38,12 @@ export interface Workshop {
 }
 
 export const workshop: Workshop = {
-  evenings: [
-    { date: "2026-12-27", startTime: "17:00", endTime: null, label: null, note: null, soldOut: true },
-    { date: "2026-12-30", startTime: "17:00", endTime: "21:00", label: "evening", note: "מקומות אחרונים", soldOut: false },
-    { date: "2027-01-06", startTime: "10:00", endTime: "14:00", label: "morning", note: null, soldOut: false },
-    { date: "2027-01-13", startTime: "17:00", endTime: null, label: null, note: null, soldOut: false },
-  ],
+  evenings,
   videos: { build: null, talk: null },
-  venue: null,
-  seats: 10,
-  priceIls: 890,
-  cancellation: null,
+  venue,
+  seats,
+  priceIls,
+  cancellation,
   paymentUrl: null,
 };
 
@@ -104,7 +103,7 @@ export const exampleClients = [
 // The process, what is included, what to bring and the questions: one source
 // for the page and for `/api/workshops/facts`, which Sasha reads (issue #319).
 export const workshopName = "סדנת קלוד קוד לבעלי עסקים";
-export const priceIncludesVat = true;
+export { priceIncludesVat } from "./workshop-dates.generated.ts";
 export const included = ["מפגש הכנה אונליין, שעה (חובה)", "אפיון למערכת שלכם, שאני עובר עליו", "הסדנה עצמה", "ההוראות לכל שלב", "שעה איתי אחד על אחד, אונליין", "קבוצת וואטסאפ של המשתתפים, ואני עונה שם"];
 
 /** The timeline, before the evening. */

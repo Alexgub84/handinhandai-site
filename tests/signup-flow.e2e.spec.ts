@@ -34,10 +34,10 @@ function buildFixtureSite(): string {
     cpSync(part, join(site, part), { recursive: true });
   }
   symlinkSync(join(process.cwd(), "node_modules"), join(site, "node_modules"));
-  const file = join(site, "src/data/workshops.ts");
+  const file = join(site, "src/data/workshop-dates.generated.ts");
   const data = readFileSync(file, "utf8");
-  const changed = data.replace(/evenings: \[\n[\s\S]*?\n  \],/, () => `evenings: ${JSON.stringify(evenings)},`);
-  if (changed === data) throw new Error("the dates were not found in src/data/workshops.ts");
+  const changed = data.replace(/(export const evenings: Evening\[\] = )\[[\s\S]*?\n\];/, (_, head: string) => `${head}${JSON.stringify(evenings)};`);
+  if (changed === data) throw new Error("the dates were not found in src/data/workshop-dates.generated.ts");
   writeFileSync(file, changed);
   execFileSync("npx", ["astro", "build"], { cwd: site, stdio: "pipe" });
   return site;

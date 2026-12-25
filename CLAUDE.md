@@ -170,9 +170,19 @@ on the site. Its own header and footer.
   what to bring, the takeaways and the workshop's name** are in
   `src/data/workshops.ts`, shared by the page and `/api/workshops/facts`.
   `takes`, `help`, `fits` and the headings stay in the page.
-- **Dates, price, place, seats, cancellation terms, videos and the payment
-  link are all set in `src/data/workshops.ts`.** A `null` fact shows a marked
-  placeholder (`src/lib/workshops-view.ts`); never invent a value.
+- **Dates, hours, price, place, seats, cancellation terms and online meetings
+  are kept in Sasha (issue #325), not here.** `scripts/fetch-workshop-dates.mjs`,
+  the first step of `npm run build`, acts only when `CF_PAGES_BRANCH` is
+  `main`: it reads `WORKSHOP_DATES_URL` (the full address, https) and rewrites
+  `src/data/workshop-dates.generated.ts`, which `workshops.ts` reads. A missing
+  variable or a bad answer fails the build, so the live page stays, **and no
+  change of any kind deploys until Sasha answers.** Upcoming dates must agree on
+  price, VAT, place, cancellation terms and seats, and a price must include VAT,
+  or the build fails. A change in Sasha shows only after a rebuild.
+- **The committed `workshop-dates.generated.ts` is a frozen snapshot** for
+  local, CI and preview builds and for the tests; never refresh it.
+- Videos and the payment link are set in `src/data/workshops.ts`. A `null` fact
+  shows a marked placeholder (`src/lib/workshops-view.ts`); never invent a value.
 - A past date drops off by itself, on the visitor's clock. With no open date
   left there is no purchase button and WhatsApp is the main one.
 - Until `paymentUrl` is set, the purchase buttons open a sign-up form in the
@@ -262,7 +272,7 @@ only: PayMe sandbox. Production PayMe is refused in code**
   `SASHA_INTAKE_URL`, `SASHA_INTAKE_SECRET`, and for payment `PAYME_ENV=sandbox`
   and `PAYME_SELLER_ID`; with payment on and those unset, checkout answers 503
   "payment not open yet".
-- **Seats:** the public count is `seats` in `src/data/workshops.ts` (10 if null)
+- **Seats:** the public count is `workshop.seats` (from Sasha; 10 if null)
   minus that date's `heldByHand` (places sold by hand; 0 if not given).
   `registered` rows never take a seat or close a date, or anyone could fill a
   date for free. With payment on, paid rows and pending rows younger than 20
