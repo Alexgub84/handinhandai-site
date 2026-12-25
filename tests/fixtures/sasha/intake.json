@@ -1,0 +1,8 @@
+{
+  "signupId": "00000000-0000-4000-8000-000000000000",
+  "name": "Test Person",
+  "phone": "+972501234567",
+  "email": "test@example.com",
+  "workshopDate": "2026-12-30",
+  "consent": true
+}

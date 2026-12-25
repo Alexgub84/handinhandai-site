@@ -36,3 +36,6 @@ jobs:
 
       - name: Run tests
         run: npm run test
+
+      - name: Sign-up flow tests (built site, real functions, local D1)
+        run: npx playwright test -c playwright.signup.config.ts
