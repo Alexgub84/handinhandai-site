@@ -43,6 +43,9 @@ export const legal = {
   businessPhoneTel: "+972545053620",
 } as const;
 
+/** The registered-name line shown in the homepage footer and at the top of the hero (issue #321). */
+export const legalLine = `${legal.legalNameReversed.he} (${legal.legalName.he}), ${legal.osekType.he} ${legal.osekNumber}`;
+
 export const siteContact = {
   email: "alexg@handinhandai.com",
   phoneDisplay: PHONE_DISPLAY,
