@@ -33,6 +33,15 @@ mergedAt`.
 
 ---
 
+## 2026-12-25: homepage shows the registered legal name under the top bar (#321)
+
+One small text line under the navigation on the homepage: the registered legal
+name and sole proprietor number, the same wording as the footer. Added for
+Meta business verification, on Alex's word that it is temporary and will be
+restyled. On desktop the headline sits slightly lower.
+
+**Numbers it should move:** none expected.
+
 ## 2026-12-24: /workshops takes sign-ups (#306)
 
 The purchase buttons open a sign-up form instead of the thank-you that saved
