@@ -765,6 +765,22 @@ test('a repeat answered full keeps the existing row as it was', async (t) => {
   }
 });
 
+test('an unanswered repeat whose row was removed meanwhile is saved again', async (t) => {
+  t.mock.method(console, 'error', () => {});
+  const { d1, rows, exec } = fakeDb();
+  await checkout(d1, valid, { env: offEnv(d1), sasha: silent() });
+  // The first request of the same person is told "full" while this one still waits.
+  const gone = registrations.createFakeSashaClient(() => {
+    exec('DELETE FROM registrations');
+    return Promise.reject(new Error('timeout'));
+  });
+  const res = await checkout(d1, valid, { env: offEnv(d1), sasha: gone });
+  assert.equal(res.status, 200);
+  assert.deepEqual(res.body, DONE);
+  assert.equal(rows().length, 1);
+  assert.deepEqual(await offered(d1), [rows()[0].id]);
+});
+
 test('invisible direction marks are stripped from name, phone and email', async () => {
   const { d1, rows } = fakeDb();
   const res = await checkout(d1, {

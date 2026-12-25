@@ -123,7 +123,8 @@ export async function handleCheckout(request: Request, env: Env, deps: Deps = {}
       const find = () => findRegistered(db, dateId, phone, scopeEnv);
       let repeat = free <= 0 ? await find() : null;
       if (free <= 0 && !repeat) return full();
-      if (!repeat && !(await insertRegistered(db, { ...signUp.value, id, priceAgorot, env: scopeEnv }, now))) {
+      const row = { ...signUp.value, id, priceAgorot, env: scopeEnv };
+      if (!repeat && !(await insertRegistered(db, row, now))) {
         repeat = await find();
         // Gone between the two statements: nothing is saved, so no success.
         if (!repeat) throw new Error('the sign-up was neither added nor found');
@@ -140,7 +141,9 @@ export async function handleCheckout(request: Request, env: Env, deps: Deps = {}
         else await deleteRegistered(db, id);
         return full();
       }
-      if (answer === 'unanswered' && repeat) await renewId(db, repeat.id, id);
+      // Another request of the same person may have removed the row after "full":
+      // save it again, so success is never shown without a row.
+      if (answer === 'unanswered' && repeat && !(await renewId(db, repeat.id, id))) await insertRegistered(db, row, now);
       return json({ registered: true }, 200);
     }
 

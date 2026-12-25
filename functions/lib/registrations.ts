@@ -209,16 +209,18 @@ export async function restoreHandoff(db: D1Database, row: Registered): Promise<v
 
 /**
  * A new id for a repeat Sasha did not answer. She may hold the old id as
- * cancelled, so the pull must offer this one as a new sign-up.
+ * cancelled, so the pull must offer this one as a new sign-up. False means the
+ * row is no longer there.
  */
-export async function renewId(db: D1Database, id: string, newId: string): Promise<void> {
-  await db
+export async function renewId(db: D1Database, id: string, newId: string): Promise<boolean> {
+  const result = await db
     .prepare(
       `UPDATE registrations SET id = ?, handoff = CASE handoff WHEN 'sent' THEN 'failed' ELSE handoff END
        WHERE id = ?`,
     )
     .bind(newId, id)
     .run();
+  return result.meta.changes === 1;
 }
 
 /**
