@@ -297,6 +297,13 @@ only: PayMe sandbox. Production PayMe is refused in code**
   `tests/signup-flow.e2e.spec.ts` (`npm run build`, then
   `npx playwright test -c playwright.signup.config.ts`; runs on every PR). The
   body Sasha gets is fixed by `tests/fixtures/sasha/`; her repo carries copies.
+  **Filling a date against a real local Sasha** (issue #327):
+  `DATABASE_URL=postgresql://bot:bot@127.0.0.1:<port>/bot node scripts/simulate-workshop-places.mjs --sasha-dir <her checkout> [--shots <dir>]`,
+  with a throwaway Postgres and her checkout installed and its `@hih/db` and
+  `@hih/business-config` packages built. It builds the site with fixture dates,
+  prints page, form, rows and notices at each step and exits 1 on the first
+  wrong cell. Her WhatsApp and model are fakes, and a cancellation calls her
+  roster directly. Not run by CI.
 - **Refund (sandbox):**
   `PAYME_ENV=sandbox PAYME_SELLER_ID=... node --experimental-strip-types scripts/payme-refund.mjs <sale_id> [agorot]`.
 - **Known limits:** a partial chargeback and a reversed chargeback are not

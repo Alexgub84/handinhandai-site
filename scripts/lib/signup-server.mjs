@@ -5,9 +5,9 @@
  */
 
 import assert from 'node:assert/strict';
-import { execFile, spawn } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
-import { createServer as createHttpServer } from 'node:http';
+import { execFile, execFileSync, spawn } from 'node:child_process';
+import { cpSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { createServer as createHttpServer, request } from 'node:http';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -120,4 +120,58 @@ export async function sashaStub() {
     listener.close();
   };
   return stub;
+}
+
+/**
+ * A copy of the site built with the given dates; the checkout is not touched.
+ *
+ * @param {object[]} evenings
+ * @returns {string} the folder, for `signupServer`; the caller removes it
+ */
+export function buildFixtureSite(evenings) {
+  const site = mkdtempSync(join(tmpdir(), 'signup-site-'));
+  for (const part of ['src', 'functions', 'public', 'db', 'astro.config.mjs', 'tsconfig.json', 'package.json', 'wrangler.toml']) {
+    cpSync(part, join(site, part), { recursive: true });
+  }
+  symlinkSync(join(process.cwd(), 'node_modules'), join(site, 'node_modules'));
+  const file = join(site, 'src/data/workshop-dates.generated.ts');
+  const data = readFileSync(file, 'utf8');
+  const changed = data.replace(/(export const evenings: Evening\[\] = )\[[\s\S]*?\n\];/, (_, head) => `${head}${JSON.stringify(evenings)};`);
+  if (changed === data) throw new Error('the dates were not found in src/data/workshop-dates.generated.ts');
+  writeFileSync(file, changed);
+  execFileSync('npx', ['astro', 'build'], { cwd: site, stdio: 'pipe' });
+  return site;
+}
+
+/**
+ * Stands where Cloudflare stands, in front of the server on `port`: the
+ * functions see the live host (rows are `live`, as the pull and the private
+ * list need) and the sender's address, which `x-sim-ip` changes. A foreign
+ * Origin passes unchanged.
+ *
+ * @param {number} port
+ * @returns {Promise<{ base: string, close: () => void }>}
+ */
+export async function startEdge(port) {
+  let base = '';
+  const edge = createHttpServer((req, res) => {
+    const { 'x-sim-ip': ip = '203.0.113.7', ...given } = req.headers;
+    const headers = { ...given, host: 'handinhandai.com', 'cf-connecting-ip': ip };
+    if (headers.origin === base) headers.origin = 'https://handinhandai.com';
+    const onward = request({ host: '127.0.0.1', port, method: req.method, path: req.url, headers }, (answer) => {
+      res.writeHead(answer.statusCode, answer.headers);
+      answer.pipe(res);
+    });
+    onward.on('error', () => res.writeHead(502).end());
+    req.pipe(onward);
+  });
+  await new Promise((resolve) => edge.listen(0, '127.0.0.1', resolve));
+  base = `http://127.0.0.1:${edge.address().port}`;
+  return {
+    base,
+    close() {
+      edge.closeAllConnections();
+      edge.close();
+    },
+  };
 }
