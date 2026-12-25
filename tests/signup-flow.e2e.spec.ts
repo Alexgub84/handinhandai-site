@@ -18,7 +18,7 @@ import { workshop, type Evening } from "../src/data/workshops";
 // come. After that the run builds a copy of the site with dates of its own.
 const today = israelDay(Date.now());
 const ahead = workshop.evenings.filter((e) => e.date > today);
-const useShipped = false;
+const useShipped = ahead.filter((e) => !e.soldOut).length >= 2 && ahead.some((e) => e.soldOut);
 const inDays = (days: number): string => israelDay(Date.now() + days * 24 * 60 * 60_000);
 const evening = (days: number, soldOut: boolean): Evening => ({
   date: inDays(days), startTime: "17:00", endTime: "21:00", label: null, note: null, soldOut,
