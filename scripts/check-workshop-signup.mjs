@@ -311,7 +311,7 @@ async function registrationRun(stub, { dateId, cap, left }) {
   assert.equal((await rows()).length, 21);
   assert.ok((await rows()).length > cap);
   assert.equal((await seatsFor(dateId)).left, left);
-  console.log(`21 registered for ${cap} seats, ${left} still shown left; the 21st hand-off skipped (hourly-cap)`);
+  console.log(`21 registered for ${cap} seats, the public count unchanged; the 21st hand-off skipped (hourly-cap)`);
 
   if (list) {
     await checkList(dateId, 'registered');
@@ -332,7 +332,7 @@ try {
       ? ['WORKSHOP_PAYMENT=payme', 'PAYME_ENV=sandbox', `PAYME_SELLER_ID=${sellerId}`, 'ANALYTICS_SALT=']
       : ['WORKSHOP_PAYMENT=', 'ANALYTICS_SALT=', ...sasha(stub.url, SECRET)],
   );
-  console.log(`open date ${first.dateId}: ${first.left} of ${first.cap} left`);
+  console.log(`open date ${first.dateId}: ${first.left ?? 'uncounted'} of ${first.cap} left`);
 
   if (payme) {
     await checkRefusals(first.dateId);

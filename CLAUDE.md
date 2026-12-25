@@ -277,12 +277,18 @@ only: PayMe sandbox. Production PayMe is refused in code**
   `SASHA_INTAKE_URL`, `SASHA_INTAKE_SECRET`, and for payment `PAYME_ENV=sandbox`
   and `PAYME_SELLER_ID`; with payment on and those unset, checkout answers 503
   "payment not open yet".
-- **Seats:** the public count is `workshop.seats` (from Sasha; 10 if null)
-  minus that date's `heldByHand` (places sold by hand; 0 if not given).
-  `registered` rows never take a seat or close a date, or anyone could fill a
-  date for free. With payment on, paid rows and pending rows younger than 20
-  minutes also count, per `env` (live / preview) and per `payme_env`. Settings
-  are baked into the functions, so a change needs a redeploy.
+- **Seats, payment off (issue #327):** Sasha counts. `GET /api/workshops/seats`
+  answers `{dates:[{dateId, cap, left, state}]}` with `left` and `state`
+  (`open`, `last`, `full`) read from `/api/public/workshop-places` on the origin
+  of `SASHA_INTAKE_URL` (no secret sent, 2 s, good answers kept 30 s;
+  `functions/lib/sasha-places.ts`). With no good answer, or a date she does not
+  list, it is `left:null, state:"open"`. The page asks after load: `last` adds
+  the note, `full` closes the date. A date stays picked, marked, once the form
+  was opened. `registered` rows never take a seat here.
+- **Seats, payment on:** `workshop.seats` (10 if null) minus `heldByHand`, paid
+  rows and pending rows younger than 20 minutes, per `env` (live / preview) and
+  per `payme_env`; no `state`. Settings are baked into the functions, so a
+  change needs a redeploy.
 - **Checks:** `npm run test:unit`;
   `npm run build && node scripts/check-workshop-signup.mjs --list` (no payment);
   add `--payme` with `PAYME_SELLER_ID=<sandbox seller>` for the PayMe path.

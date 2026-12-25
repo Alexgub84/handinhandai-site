@@ -8,6 +8,9 @@
  */
 import { cancellation, evenings, priceIls, seats, venue } from "./workshop-dates.generated.ts";
 
+/** Shown on a date: at the build, and from the live count (issue #327). */
+export const placesText = { last: "מקומות אחרונים", full: "נגמרו המקומות" };
+
 export interface Evening {
   date: string;
   startTime: string;

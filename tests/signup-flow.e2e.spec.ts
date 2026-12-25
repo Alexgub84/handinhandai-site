@@ -81,6 +81,7 @@ test.beforeAll(async () => {
   // Every variable is passed, so a local .dev.vars cannot change the run.
   port = await server.start([
     "WORKSHOP_PAYMENT=", "ANALYTICS_SALT=local-salt", `SASHA_INTAKE_URL=${stub.url}`, `SASHA_INTAKE_SECRET=${SECRET}`,
+    "SASHA_PLACES_CACHE_MS=0",
   ]);
   base = await startEdge();
 });
@@ -98,6 +99,7 @@ test.beforeEach(async () => {
   stub.received.length = 0;
   stub.status = 200;
   stub.body = "";
+  stub.places = { version: 1, dates: [] };
 });
 
 interface Row {
@@ -295,6 +297,14 @@ test("(m) Sasha says the date is full: the form says so and no row is kept", asy
   await expect(field(page, "name")).toHaveValue(person.name);
   await received(1);
   expect(await rows()).toEqual([]);
+});
+
+test("(n) Sasha counts a date full: the page shows it and picks the next one", async ({ page }) => {
+  stub.places = { version: 1, dates: [{ date: first, places: 10, left: 0, state: "full" }] };
+  await page.goto(`${base}/workshops/`);
+  await expect(page.locator(`input[name="ws-evening"][value="${first}"]`)).toBeDisabled();
+  await expect(page.locator(`input[name="ws-evening"][value="${second}"]`)).toBeChecked();
+  expect(stub.received).toEqual([]);
 });
 
 test("(i) the 11th request of the day fails, keeps what was typed and saves no row", async ({ page }) => {

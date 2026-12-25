@@ -63,6 +63,8 @@ interface Opts {
   ip?: string;
   ua?: string;
   handler?: typeof handleCheckout;
+  /** Sasha's places answer; no network without it. */
+  places?: (url: string, init?: RequestInit) => Promise<Response>;
 }
 
 async function checkout(d1: D1Database, body: unknown, opts: Opts = {}): Promise<{ status: number; body: Record<string, unknown> }> {
@@ -87,15 +89,21 @@ async function checkout(d1: D1Database, body: unknown, opts: Opts = {}): Promise
   return { status: res.status, body: res.status === 501 ? {} : ((await res.json()) as Record<string, unknown>) };
 }
 
-async function seats(d1: D1Database, opts: Opts = {}): Promise<{ dates: { dateId: string; cap: number; left: number }[] }> {
+type Seats = { dates: { dateId: string; cap: number; left: number | null; state?: string }[] };
+
+async function seats(d1: D1Database, opts: Opts = {}): Promise<Seats> {
   const request = new Request(`https://${opts.host ?? 'handinhandai.com'}/api/workshops/seats`);
-  const res = await handleSeats(request, opts.env ?? envFor(d1), { now: opts.now ?? NOW, workshop: opts.workshop ?? settings });
+  const res = await handleSeats(request, opts.env ?? envFor(d1), {
+    now: opts.now ?? NOW,
+    workshop: opts.workshop ?? settings,
+    fetch: opts.places ?? (() => Promise.reject(new Error('no places stub'))),
+  });
   assert.equal(res.status, 200);
   assert.equal(res.headers.get('cache-control'), 'no-store');
-  return (await res.json()) as { dates: { dateId: string; cap: number; left: number }[] };
+  return (await res.json()) as Seats;
 }
 
-const left = async (d1: D1Database, opts: Opts = {}): Promise<number | undefined> =>
+const left = async (d1: D1Database, opts: Opts = {}): Promise<number | null | undefined> =>
   (await seats(d1, opts)).dates.find((d) => d.dateId === '2026-12-30')?.left;
 
 async function callback(
@@ -513,8 +521,7 @@ test('registered rows never take a public seat or close a date', async () => {
     assert.equal(res.status, 200);
   }
   assert.equal(rows().length, 5);
-  assert.equal(await left(d1, { env, workshop }), 2);
-  // With payment on they still do not count.
+  // With payment on they do not count.
   assert.equal(await left(d1, { workshop }), 2);
 });
 
@@ -524,11 +531,9 @@ const held = (n: number, seats = 3): Workshop => ({
   evenings: settings.evenings.map((e) => (e.date === '2026-12-30' ? { ...e, heldByHand: n } : e)),
 });
 
-test('heldByHand comes off the public count, and a date full by hand is refused', async () => {
+test('a date full by hand is refused', async () => {
   const { d1, rows } = fakeDb();
   const env = offEnv(d1);
-  assert.equal(await left(d1, { env, workshop: held(2) }), 1);
-  assert.equal(await left(d1, { env, workshop: held(9) }), 0);
   const res = await checkout(d1, valid, { env, workshop: held(3) });
   assert.equal(res.status, 409);
   assert.deepEqual(res.body, { error: 'this date is full' });
@@ -779,6 +784,103 @@ test('an unanswered repeat whose row was removed meanwhile is saved again', asyn
   assert.deepEqual(res.body, DONE);
   assert.equal(rows().length, 1);
   assert.deepEqual(await offered(d1), [rows()[0].id]);
+});
+
+// Issue #327: without payment the public count is Sasha's.
+
+const OPEN = [
+  { dateId: '2026-12-30', cap: 10, left: null, state: 'open' },
+  { dateId: '2027-01-06', cap: 10, left: null, state: 'open' },
+];
+const placesBody = (over: object = {}) => ({
+  version: 1,
+  dates: [
+    { date: '2026-12-30', places: 10, left: 4, state: 'last' },
+    { date: '2027-01-06', places: 10, left: 0, state: 'full' },
+  ],
+  ...over,
+});
+const sashaPlaces = (answer: () => Promise<Response> = async () => Response.json(placesBody())) => {
+  const calls: { url: string; init?: RequestInit }[] = [];
+  const fetch = (url: string, init?: RequestInit) => {
+    calls.push({ url, init });
+    return answer();
+  };
+  return { calls, fetch };
+};
+// The good answers are cached by address, so each case asks its own.
+let hosts = 0;
+const placesEnv = (d1: D1Database, over: Record<string, unknown> = {}) =>
+  offEnv(d1, { SASHA_INTAKE_URL: `https://sasha-${(hosts += 1)}.example/intake/workshop-signup`, ...over });
+
+test('seats: Sasha’s open, last and full are passed through, with no secret sent', async () => {
+  const { d1 } = fakeDb();
+  const sasha = sashaPlaces();
+  const env = placesEnv(d1);
+  assert.deepEqual(await seats(d1, { env, places: sasha.fetch }), {
+    dates: [
+      { dateId: '2026-12-30', cap: 10, left: 4, state: 'last' },
+      { dateId: '2027-01-06', cap: 10, left: 0, state: 'full' },
+    ],
+  });
+  assert.equal(sasha.calls[0].url, new URL('/api/public/workshop-places', env.SASHA_INTAKE_URL).href);
+  assert.equal(sasha.calls[0].init?.redirect, 'manual');
+  assert.ok(sasha.calls[0].init?.signal);
+  assert.equal(sasha.calls[0].init?.headers, undefined);
+});
+
+test('seats: a date Sasha does not list is open', async () => {
+  const { d1 } = fakeDb();
+  const sasha = sashaPlaces(async () => Response.json({ version: 1, dates: [] }));
+  assert.deepEqual(await seats(d1, { env: placesEnv(d1), places: sasha.fetch }), { dates: OPEN });
+});
+
+test('seats: no good answer from Sasha leaves every date open', async (t) => {
+  t.mock.method(console, 'error', () => {});
+  const cases: [string, () => Promise<Response>, Record<string, unknown>?][] = [
+    ['silent', () => Promise.reject(new Error('timeout'))],
+    ['404', async () => new Response('', { status: 404 })],
+    ['503', async () => Response.json(placesBody(), { status: 503 })],
+    ['not JSON', async () => new Response('<p>hi</p>')],
+    ['another version', async () => Response.json(placesBody({ version: 2 }))],
+    ['no list', async () => Response.json({ version: 1 })],
+    ['an unknown state', async () => Response.json(placesBody({ dates: [{ date: '2026-12-30', left: 1, state: 'few' }] }))],
+    ['a negative count', async () => Response.json(placesBody({ dates: [{ date: '2026-12-30', left: -1, state: 'full' }] }))],
+    ['unset', async () => Response.json(placesBody()), { SASHA_INTAKE_URL: undefined }],
+    ['plain http', async () => Response.json(placesBody()), { SASHA_INTAKE_URL: 'http://sasha.example/intake' }],
+  ];
+  for (const [what, answer, over] of cases) {
+    const { d1 } = fakeDb();
+    const sasha = sashaPlaces(answer);
+    assert.deepEqual(await seats(d1, { env: placesEnv(d1, over), places: sasha.fetch }), { dates: OPEN }, what);
+    if (over) assert.equal(sasha.calls.length, 0, what);
+  }
+});
+
+test('seats: a good answer is kept for 30 seconds, a failure is not kept', async (t) => {
+  t.mock.method(console, 'error', () => {});
+  const { d1 } = fakeDb();
+  const env = placesEnv(d1);
+  let status = 503;
+  const sasha = sashaPlaces(async () => Response.json(placesBody(), { status }));
+  const ask = (now: number) => left(d1, { env, places: sasha.fetch, now });
+  assert.equal(await ask(NOW), null);
+  status = 200;
+  assert.equal(await ask(NOW + 1), 4);
+  assert.equal(await ask(NOW + 29_000), 4);
+  assert.equal(sasha.calls.length, 2);
+  await ask(NOW + 31_000);
+  assert.equal(sasha.calls.length, 3);
+  await left(d1, { env: { ...env, SASHA_PLACES_CACHE_MS: '0' }, places: sasha.fetch, now: NOW + 31_001 });
+  assert.equal(sasha.calls.length, 4);
+});
+
+test('seats: with payment on Sasha is not asked', async () => {
+  const { d1 } = fakeDb();
+  const sasha = sashaPlaces();
+  const res = await seats(d1, { env: { ...envFor(d1), ...placesEnv(d1, { WORKSHOP_PAYMENT: 'payme' }) }, places: sasha.fetch });
+  assert.deepEqual(res.dates[0], { dateId: '2026-12-30', cap: 10, left: 10 });
+  assert.equal(sasha.calls.length, 0);
 });
 
 test('invisible direction marks are stripped from name, phone and email', async () => {
