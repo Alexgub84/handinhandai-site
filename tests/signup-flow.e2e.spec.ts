@@ -290,7 +290,7 @@ test("(m) Sasha says the date is full: the form says so and no row is kept", asy
   stub.body = JSON.stringify({ ok: false, result: "full" });
   await fillForm(page);
   await submit(page).click();
-  await expect(error(page, "dateId")).toBeVisible();
+  await expect(error(page, "full")).toBeVisible();
   await expect(success(page)).toBeHidden();
   await expect(field(page, "name")).toHaveValue(person.name);
   await received(1);
