@@ -327,7 +327,7 @@ try {
   // Only rows at least 2 minutes old are pulled: age them instead of waiting.
   await server.d1(['--command', 'UPDATE registrations SET created_at = created_at - 180000']);
   await tick();
-  await step('A back, after her pull', down, '-', { page: 'full', form: '-', a: '11/0/1', d1: '11/0', notices: 'over + recovered' });
+  await step('A back, after her pull', down, '-', { page: 'full', form: '-', a: '11/0/1', d1: '11/0', notices: 'over' });
   const sent = (await server.query('SELECT id FROM registrations')).map((r) => r.id).sort();
   const held = (await control('/sim/state')).rows.filter((r) => r.date === down).map((r) => r.signupId).sort();
   assert.deepEqual(held, sent, 'nobody was dropped');
