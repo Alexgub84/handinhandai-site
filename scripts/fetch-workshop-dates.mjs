@@ -135,6 +135,8 @@ async function download(url, fetch) {
 /** https, or http on this machine (a local stub). */
 function allowed(address) {
   const url = URL.parse(address);
+  // fetch would refuse these too, but print the whole address in the build log.
+  if (url?.username || url?.password) return false;
   return url?.protocol === 'https:' || (url?.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(url.hostname));
 }
 

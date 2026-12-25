@@ -135,6 +135,12 @@ test('plain http is refused, except on this machine', async () => {
   assert.equal((await build(answer(), { env: env('http://127.0.0.1:8/x') })).code, 0);
 });
 
+test('an address with a name or password is refused before any call', async () => {
+  const env = { CF_PAGES_BRANCH: 'main', WORKSHOP_DATES_URL: 'https://name:word@dates.example/x' };
+  const r = await refused(answer(), /must be an https address/, { env });
+  assert.equal(r.calls.length, 0);
+});
+
 const bad: [string, unknown, RegExp][] = [
   ['version 2', { version: 2, workshops: [] }, /version/],
   ['no list', { version: 1 }, /workshops/],
