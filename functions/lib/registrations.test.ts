@@ -78,15 +78,12 @@ async function checkout(d1: D1Database, body: unknown, opts: Opts = {}): Promise
     },
     body: typeof body === 'string' ? body : JSON.stringify(body),
   });
-  const later: Promise<unknown>[] = [];
   const res = await (opts.handler ?? handleCheckout)(request, opts.env ?? envFor(d1), {
     client: opts.client ?? payme(),
     now: opts.now ?? NOW,
     workshop: opts.workshop ?? settings,
     sasha: opts.sasha,
-    waitUntil: (promise: Promise<unknown>) => void later.push(promise),
   });
-  await Promise.all(later);
   return { status: res.status, body: res.status === 501 ? {} : ((await res.json()) as Record<string, unknown>) };
 }
 
@@ -477,7 +474,11 @@ test('switch off: the exact body and header reach Sasha once, and the row says s
   assert.equal(seen[0].url, INTAKE);
   assert.equal(seen[0].init.method, 'POST');
   assert.equal(seen[0].init.redirect, 'manual');
-  assert.deepEqual(seen[0].init.headers, { 'Content-Type': 'application/json', 'x-intake-secret': SECRET });
+  assert.deepEqual(seen[0].init.headers, {
+    'Content-Type': 'application/json',
+    'x-intake-secret': SECRET,
+    'x-signup-answer': '1',
+  });
   assert.deepEqual(JSON.parse(String(seen[0].init.body)), {
     signupId: rows()[0].id,
     name: 'דנה לוי',
@@ -489,7 +490,7 @@ test('switch off: the exact body and header reach Sasha once, and the row says s
   assert.equal(rows()[0].handoff, 'sent');
 });
 
-test('a repeat (same date and phone) answers the same, adds no row and calls Sasha once', async () => {
+test('a repeat (same date and phone) answers the same, adds no row and sends Sasha the same id', async () => {
   const { d1, rows } = fakeDb();
   const sasha = registrations.createFakeSashaClient();
   const opts = { env: offEnv(d1), sasha };
@@ -497,7 +498,7 @@ test('a repeat (same date and phone) answers the same, adds no row and calls Sas
   const again = await checkout(d1, { ...valid, name: 'Other Name', phone: '+972501234567' }, opts);
   assert.deepEqual(again, first);
   assert.equal(rows().length, 1);
-  assert.equal(sasha.calls.length, 1);
+  assert.deepEqual(sasha.calls.map((call) => call.signupId), [rows()[0].id, rows()[0].id]);
   await checkout(d1, { ...valid, dateId: '2027-01-06' }, opts);
   await checkout(d1, valid, { ...opts, host: 'localhost:8788' });
   assert.equal(rows().length, 3);
@@ -583,7 +584,7 @@ test('a thrown fetch is a failure', async (t) => {
   await failing(t, () => Promise.reject(new TypeError('network down dana@example.com')));
 });
 
-test('no answer within 5 seconds is a failure', async (t) => {
+test('no answer within 4 seconds is a failure', async (t) => {
   const started = Date.now();
   await failing(
     t,
@@ -597,7 +598,7 @@ test('no answer within 5 seconds is a failure', async (t) => {
       }),
   );
   const waited = Date.now() - started;
-  assert.ok(waited >= 4900 && waited < 7000, `waited ${waited} ms`);
+  assert.ok(waited >= 3900 && waited < 4900, `waited ${waited} ms`);
 });
 
 test('secret or URL unset, or a URL that is not https: skipped with the reason, no call', async () => {
@@ -640,30 +641,128 @@ test('at most 20 hand-offs per rolling hour; past it the sign-up is saved and sk
   assert.equal(rows()[21].handoff, 'sent');
 });
 
-test('the answer does not wait for Sasha', async () => {
+test('the answer waits for Sasha', async () => {
   const { d1, rows } = fakeDb();
   let release = (): void => {};
   const sasha = registrations.createFakeSashaClient(
     () => new Promise((resolve) => (release = () => resolve({ status: 200 }))),
   );
-  const later: Promise<unknown>[] = [];
-  const request = new Request('https://handinhandai.com/api/workshops/checkout', {
-    method: 'POST',
-    headers: { Origin: 'https://handinhandai.com' },
-    body: JSON.stringify(valid),
-  });
-  const res = await handleCheckout(request, offEnv(d1), {
-    now: NOW,
-    workshop: settings,
-    sasha,
-    waitUntil: (p: Promise<unknown>) => void later.push(p),
-  });
-  assert.equal(res.status, 200);
-  assert.notEqual(rows()[0].handoff, 'sent');
+  let answered = false;
+  const answer = checkout(d1, valid, { env: offEnv(d1), sasha }).then((res) => ((answered = true), res));
+  while (sasha.calls.length === 0) await new Promise((resolve) => setImmediate(resolve));
   await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(answered, false);
   release();
-  await Promise.all(later);
+  assert.equal((await answer).status, 200);
   assert.equal(rows()[0].handoff, 'sent');
+});
+
+// Issue #327: Sasha counts the places, so the answer is hers.
+
+const FULL = { error: 'this date is full' };
+const PULLABLE = NOW + 3 * MINUTE;
+const answering = (status: number, result?: string) =>
+  registrations.createFakeSashaClient(() => Promise.resolve({ status, result }));
+const sashaFull = () => sashaOver(async () => Response.json({ ok: false, result: 'full' }, { status: 409 })).client;
+const silent = () => registrations.createFakeSashaClient(() => Promise.reject(new Error('timeout')));
+const offered = async (d1: D1Database) => (await registrations.unsentSignUps(d1, PULLABLE)).map((s) => s.signupId);
+
+test('Sasha answers full: 409, no row, the attempt still counted', async () => {
+  const { d1, rows } = fakeDb();
+  const res = await checkout(d1, valid, { env: limited(d1), sasha: sashaFull(), ip: IP });
+  assert.equal(res.status, 409);
+  assert.deepEqual(res.body, FULL);
+  assert.equal(rows().length, 0);
+  assert.equal((await attempts(d1)).length, 1);
+});
+
+test('no clear answer from Sasha: 200, one row, not sent, offered by the pull', async (t) => {
+  t.mock.method(console, 'error', () => {});
+  t.mock.method(console, 'warn', () => {});
+  const status = (code: number, body = '') => () => sashaOver(async () => new Response(body || null, { status: code })).client;
+  const cases: [string, () => registrations.SashaClient, string, Record<string, unknown>?][] = [
+    ['silent', silent, 'failed'],
+    ['500', status(500), 'failed'],
+    ['302', status(302), 'failed'],
+    ['401', status(401), 'failed'],
+    ['429', status(429), 'failed'],
+    ['409 that does not say full', status(409, '{"ok":false}'), 'failed'],
+    ['409 that is not JSON', status(409, 'full'), 'failed'],
+    ['500 that says full', status(500, '{"result":"full"}'), 'failed'],
+    ['unset', () => registrations.createFakeSashaClient(), 'skipped', { SASHA_INTAKE_URL: undefined }],
+  ];
+  for (const [what, sasha, handoff, over] of cases) {
+    const { d1, rows } = fakeDb();
+    const res = await checkout(d1, valid, { env: offEnv(d1, over), sasha: sasha() });
+    assert.equal(res.status, 200, what);
+    assert.deepEqual(res.body, DONE, what);
+    assert.equal(rows().length, 1, what);
+    assert.equal(rows()[0].handoff, handoff, what);
+    assert.deepEqual(await offered(d1), [rows()[0].id], what);
+  }
+});
+
+test('past the hourly cap: 200, the row is saved, skipped and offered by the pull', async (t) => {
+  t.mock.method(console, 'warn', () => {});
+  const { d1, rows } = fakeDb();
+  const sasha = registrations.createFakeSashaClient();
+  for (let i = 0; i < 20; i += 1) await checkout(d1, { ...valid, phone: phoneNo(i) }, { env: offEnv(d1), sasha });
+  const res = await checkout(d1, valid, { env: offEnv(d1), sasha });
+  assert.deepEqual(res.body, DONE);
+  assert.equal(rows()[20].handoff, 'skipped');
+  assert.deepEqual(await offered(d1), [rows()[20].id]);
+});
+
+test('the answer of an older Sasha is sent', async () => {
+  const { d1, rows } = fakeDb();
+  const { client } = sashaOver(async () => Response.json({ ok: true, welcome: 'sent' }));
+  assert.deepEqual((await checkout(d1, valid, { env: offEnv(d1), sasha: client })).body, DONE);
+  assert.equal(rows()[0].handoff, 'sent');
+});
+
+test('a repeat of a sent row with no answer: one row, a new id, not sent, offered by the pull', async (t) => {
+  t.mock.method(console, 'error', () => {});
+  const { d1, rows } = fakeDb();
+  await checkout(d1, valid, { env: offEnv(d1), sasha: answering(200) });
+  const before = rows()[0].id;
+  const again = silent();
+  assert.deepEqual((await checkout(d1, valid, { env: offEnv(d1), sasha: again })).body, DONE);
+  assert.equal(again.calls[0].signupId, before);
+  assert.equal(rows().length, 1);
+  assert.notEqual(rows()[0].id, before);
+  assert.equal(rows()[0].handoff, 'failed');
+  assert.deepEqual(await offered(d1), [rows()[0].id]);
+});
+
+test('a repeat of a sent row whose hand-off cannot even start is still offered again', async (t) => {
+  t.mock.method(console, 'error', () => {});
+  const { d1, rows } = fakeDb();
+  await checkout(d1, valid, { env: offEnv(d1), sasha: answering(200) });
+  const broken = {
+    prepare: (sql: string) => {
+      if (sql.includes("SET handoff = 'failed', updated_at")) throw new Error('D1 is busy');
+      return d1.prepare(sql);
+    },
+  } as unknown as D1Database;
+  assert.deepEqual((await checkout(broken, valid, { env: offEnv(broken), sasha: answering(200) })).body, DONE);
+  assert.deepEqual(await offered(d1), [rows()[0].id]);
+});
+
+test('a repeat answered full keeps the existing row as it was', async (t) => {
+  t.mock.method(console, 'error', () => {});
+  for (const sasha of [answering(200), silent()]) {
+    const { d1, rows } = fakeDb();
+    await checkout(d1, valid, { env: offEnv(d1), sasha });
+    const { id, handoff, handoff_reason } = rows()[0];
+    const res = await checkout(d1, valid, { env: offEnv(d1), sasha: sashaFull() });
+    assert.equal(res.status, 409);
+    assert.deepEqual(res.body, FULL);
+    assert.equal(rows().length, 1);
+    assert.deepEqual(
+      { id: rows()[0].id, handoff: rows()[0].handoff, handoff_reason: rows()[0].handoff_reason },
+      { id, handoff, handoff_reason },
+    );
+  }
 });
 
 test('invisible direction marks are stripped from name, phone and email', async () => {
@@ -751,7 +850,7 @@ test('a repeat is answered as before even when heldByHand has since filled the d
   const again = await checkout(d1, valid, { env, sasha, workshop: held(3) });
   assert.deepEqual(again, first);
   assert.equal(rows().length, 1);
-  assert.equal(sasha.calls.length, 1);
+  assert.equal(sasha.calls.length, 2);
   assert.equal((await checkout(d1, { ...valid, phone: phoneNo(1) }, { env, sasha, workshop: held(3) })).status, 409);
 });
 

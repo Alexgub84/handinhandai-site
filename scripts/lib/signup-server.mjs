@@ -91,21 +91,21 @@ export function signupServer(site = process.cwd()) {
 
 /**
  * A local server standing in for Sasha; keeps what it was sent. It answers
- * `status`, or nothing at all while `status` is null.
+ * `status` with `body`, or nothing at all while `status` is null.
  *
- * @typedef {{ method?: string, path?: string, secret?: string | string[], body: string }} Received
- * @typedef {{ received: Received[], status: number | null, url: string, close: () => void }} Stub
+ * @typedef {{ method?: string, path?: string, secret?: string | string[], answer?: string | string[], body: string }} Received
+ * @typedef {{ received: Received[], status: number | null, body: string, url: string, close: () => void }} Stub
  * @returns {Promise<Stub>}
  */
 export async function sashaStub() {
-  const stub = /** @type {Stub} */ ({ received: [], status: 200 });
+  const stub = /** @type {Stub} */ ({ received: [], status: 200, body: '' });
   const listener = createHttpServer((req, res) => {
     let text = '';
     req.setEncoding('utf8');
     req.on('data', (chunk) => (text += chunk));
     req.on('end', () => {
-      stub.received.push({ method: req.method, path: req.url, secret: req.headers['x-intake-secret'], body: text });
-      if (stub.status !== null) res.writeHead(stub.status).end();
+      stub.received.push({ method: req.method, path: req.url, secret: req.headers['x-intake-secret'], answer: req.headers['x-signup-answer'], body: text });
+      if (stub.status !== null) res.writeHead(stub.status).end(stub.body);
     });
   });
   await new Promise((resolve) => listener.listen(0, '127.0.0.1', resolve));

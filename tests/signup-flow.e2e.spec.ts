@@ -97,6 +97,7 @@ test.beforeEach(async () => {
   await server.d1(["--command", "DELETE FROM registrations; DELETE FROM signup_attempts"]);
   stub.received.length = 0;
   stub.status = 200;
+  stub.body = "";
 });
 
 interface Row {
@@ -183,21 +184,21 @@ for (const [width, height] of [[1440, 900], [390, 844]] as const) {
     expect(row).toMatchObject({ date_id: first, name: person.name, phone: E164, email: person.email, status: "registered", env: "live" });
     await received(1);
     const [sent] = stub.received;
-    expect(sent).toMatchObject({ method: "POST", path: "/intake", secret: SECRET });
+    expect(sent).toMatchObject({ method: "POST", path: "/intake", secret: SECRET, answer: "1" });
     const body: unknown = JSON.parse(sent!.body);
     expect(body).toStrictEqual({ signupId: row!.id, name: person.name, phone: E164, email: person.email, workshopDate: first, consent: true });
     expect(shape(body)).toEqual(shape(fixture("intake")));
   });
 }
 
-test("(b) the same person and date again: same success, one row, one hand-off", async ({ page }) => {
+test("(b) the same person and date again: same success, one row, the same id to Sasha again", async ({ page }) => {
   await signUp(page);
   await handoffs(["sent"]);
   await signUp(page);
-  // A second hand-off would start after the answer.
-  await page.waitForTimeout(1500);
-  expect(await rows()).toHaveLength(1);
-  expect(stub.received).toHaveLength(1);
+  await received(2);
+  const saved = await rows();
+  expect(saved).toHaveLength(1);
+  expect(stub.received.map((call) => JSON.parse(call.body).signupId)).toEqual([saved[0]!.id, saved[0]!.id]);
 });
 
 test("(c) the same person, another date: a second row and hand-off", async ({ page }) => {
@@ -214,7 +215,7 @@ test("(d) three ways of typing a phone number are one number", async ({ page }) 
   for (const phone of ["050-1234567", "0501234567", "+972 50 123 4567"]) await signUp(page, first, { phone });
   await handoffs(["sent"]);
   expect((await rows()).map((row) => row.phone)).toEqual([E164]);
-  expect(stub.received.map((call) => JSON.parse(call.body).phone)).toEqual([E164]);
+  expect(stub.received.map((call) => JSON.parse(call.body).phone)).toEqual([E164, E164, E164]);
 });
 
 const REFUSED: [string, string, Partial<Person>, boolean][] = [
@@ -279,9 +280,21 @@ test("(h) Sasha is silent: the person still sees success and the row is failed",
   await signUp(page);
   await received(1);
   const [row] = await rows();
-  // Logged when the hand-off gives up, after its 5 seconds.
+  // Logged when the hand-off gives up, after its 4 seconds.
   await expect.poll(logged, { timeout: 20_000 }).toContain(`failed, no status ${row!.id}`);
   await handoffs(["failed"]);
+});
+
+test("(m) Sasha says the date is full: the form says so and no row is kept", async ({ page }) => {
+  stub.status = 409;
+  stub.body = JSON.stringify({ ok: false, result: "full" });
+  await fillForm(page);
+  await submit(page).click();
+  await expect(error(page, "dateId")).toBeVisible();
+  await expect(success(page)).toBeHidden();
+  await expect(field(page, "name")).toHaveValue(person.name);
+  await received(1);
+  expect(await rows()).toEqual([]);
 });
 
 test("(i) the 11th request of the day fails, keeps what was typed and saves no row", async ({ page }) => {
