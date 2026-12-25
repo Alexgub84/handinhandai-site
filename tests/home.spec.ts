@@ -219,6 +219,20 @@ test.describe("homepage v3 (/)", () => {
     expect(footerText).toContain(legal.osekNumber);
   });
 
+  /* Issue #321: the reviewer must see the registered name in the first screen. */
+  test("the top section carries the legal line, before the headline, in the first screen", async ({ page }) => {
+    const top = page.locator("#top");
+    const line = top.locator("[data-legal-line]");
+    await expect(line).toContainText(legal.legalNameReversed.he);
+    await expect(line).toContainText(legal.legalName.he);
+    await expect(line).toContainText(legal.osekNumber);
+    const lineBox = await line.boundingBox();
+    const h1Box = await top.locator("h1").boundingBox();
+    const vh = page.viewportSize()!.height;
+    expect(lineBox!.y + lineBox!.height).toBeLessThan(vh);
+    expect(lineBox!.y).toBeLessThan(h1Box!.y);
+  });
+
   test("the years counter reads seven everywhere it renders on the homepage", async ({ page }) => {
     await expect(page.locator("#about [data-years]")).toHaveAttribute("data-years", "7");
     const bodyText = await page.locator("main").innerText();

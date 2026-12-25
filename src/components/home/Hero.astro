@@ -2,7 +2,7 @@
 /* Hero + top nav. Port of the v3 prototype `du` component (section#top). */
 import LucideIcon from "./LucideIcon.astro";
 import WhatsAppIcon from "./WhatsAppIcon.astro";
-import { siteContact } from "@/data/site-contact";
+import { siteContact, legalLine } from "@/data/site-contact";
 import { homeProfile } from "@/data/home-profile";
 import { hasPublishedArticles } from "@/data/articles";
 import WhoAnswersNote from "./WhoAnswersNote.astro";
@@ -70,6 +70,8 @@ const rotating = ["למציאות.", "למערכת.", "לפיצ'ר."];
       <span class="hidden sm:inline">בואו נדבר</span>
     </a>
   </nav>
+
+  <p data-legal-line class="relative z-10 mx-auto mt-[18px] w-[min(1240px,calc(100%-32px))] text-center text-sm text-muted-foreground">{legalLine}</p>
 
   <!-- Three grid children so the phone order can be headline → portrait → actions
        while desktop keeps one text column beside the portrait (see overrides.css). -->
