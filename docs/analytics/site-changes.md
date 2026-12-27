@@ -33,6 +33,21 @@ mergedAt`.
 
 ---
 
+## 2026-12-27: /workshops rebuilt from the approved drawing (#332)
+
+New headline, title and description. New order: who it is for, who I am, what
+you get, how it works, price card, questions, closing; on a phone the price card
+moved from the top to after "how it works". Removed: the example-CRM headline
+section, takeaways, "why come and not watch videos", who teaches, what to bring,
+and both video placeholders. New labels: `workshop-seat-hero`,
+`workshops-nav-who`, `workshops-faq-videos`. Retired: `workshop-hero-video`
+(until the talk video is set), `workshops-nav-teacher`,
+`workshops-faq-claude-code`, `-real-customers`, `-ready-made`, and the tracked
+sections `workshop-what`, `-video`, `-why`, `-bring`.
+
+**Numbers it should move:** purchase presses and `workshop-seat-hero`; reach of
+`workshop-seat` on phones will drop, since the card is lower.
+
 ## 2026-12-25: /workshops shows each date's real places, and refuses a full date (#327)
 
 A date now reads "last places" or full (not pickable) from Sasha's live count of

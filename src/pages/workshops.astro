@@ -10,7 +10,6 @@ import WhoAnswersNote from "@/components/home/WhoAnswersNote.astro";
 import {
   after,
   before,
-  bring,
   cancelQuestion,
   during,
   exampleClients,
@@ -28,8 +27,11 @@ import { waLink } from "@/data/site-contact";
 
 const view = buildWorkshopView(workshop);
 const whatsapp = waLink("היי אלכס, יש לי שאלה על סדנת קלוד קוד לבעלי עסקים");
-const groupSize = workshop.seats === null ? "" : `, עד ${workshop.seats} בקבוצה`;
-const description = `סדנת AI פרונטלית לבעלי עסקים קטנים${groupSize}. אתם מסבירים לקלוד קוד מה העסק צריך, הוא בונה לכם אפליקציה לניהול לקוחות בלי שתכתבו קוד, ואני איתכם בחדר.`;
+/* The group size is Sasha's number; with none, every phrase that holds it is left out. */
+const upTo = workshop.seats === null ? "" : `, עד ${workshop.seats}`;
+const kicker = `קבוצה אקסקלוסיבית${upTo}`;
+const participants = workshop.seats === null ? "" : `${upTo} משתתפים`;
+const description = `אני מלמד אתכם לבנות מערכת וסוכן AI לעסק שלכם. סדנת קלוד קוד פנים אל פנים בתל אביב${participants}, לבעלי עסקים שרוצים לבנות בעצמם.`;
 const organization = buildOrganizationSchema(resolveSite(Astro.site).toString());
 
 /* One purchase control, two states: a button that opens the sign-up form, or a link. */
@@ -49,10 +51,6 @@ const icons = {
   check: '<path d="M4 12.5l5 5L20 6.5"></path>',
   tick: '<path d="M5 12.5l4.5 4.5L19 7.5"></path>',
   cross: '<path d="M6 6l12 12M18 6L6 18"></path>',
-  screen: '<rect x="3" y="4" width="18" height="12" rx="2"></rect><path d="M8 20h8M12 16v4"></path>',
-  lock: '<rect x="4.5" y="10.5" width="15" height="10" rx="2.5"></rect><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"></path>',
-  doc: '<path d="M6 3h9l4 4v14H6z"></path><path d="M9.5 11h6M9.5 15h6"></path>',
-  loop: '<path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5"></path>',
   play: '<path d="M8 5.5v13l11-6.5z" fill="currentColor"></path>',
 };
 const svg = (size: number, stroke: number) => ({
@@ -78,36 +76,26 @@ const facts = [
   { label: "כמה מקומות", value: view.seats },
 ];
 const nav = [
-  ["take", "מה יוצא לכם"],
-  ["evening", "איך זה עובד"],
-  ["teacher", "מי מלמד"],
-  ["faq", "שאלות"],
-];
-const takes = [
-  { icon: icons.screen, title: "CRM שעובד", text: "נפתח מהטלפון ומהמחשב, בכתובת משלכם" },
-  { icon: icons.lock, title: "כניסה רק שלכם", text: "נכנסים למערכת רק עם המייל שלכם" },
-  { icon: icons.doc, title: "מה שכבר עובד אצלי", text: "הסקילים, שיטות העבודה, הקוד ההתחלתי, ההגדרות והשירותים שאני ממליץ עליהם. הכול בדוק בעבודה שלי, ונשאר אצלכם" },
-  { icon: icons.screen, title: "גם מה שמסביב לקלוד קוד", text: "איך לעבוד עם קלוד קוד אפשר ללמוד בכל מקום. אצלי לומדים גם איך מעלים מערכת לאוויר, ואיך עובדים עם סקילים שעוזרים לו לבנות" },
-  { icon: icons.check, title: "עזרה ובדיקה מקצועית", text: "אני עובר על האפיון שלכם לפני הסדנה, עוזר לכם בזמן הבנייה ועובר איתכם על המערכת אחריה" },
-  { icon: icons.loop, title: "יודעים לבנות גם את הדבר הבא", text: "בפעם הבאה שהעסק צריך משהו, אתם כבר יודעים איך להתחיל" },
-];
-const agenda = [
-  ...before.map((s, n) => ({ ...s, tag: n === 0 ? "לפני הסדנה" : undefined, out: true })),
-  ...during.map((s, n) => ({ ...s, tag: n === 0 ? "בסדנה" : undefined, out: false })),
-  ...after.map((s, n) => ({ ...s, tag: n === 0 ? "אחרי הסדנה" : undefined, out: true })),
-];
-const help = [
-  { title: "לפני", text: "אני עובר על האפיון שלכם ומחזיר אותו עם שאלות או מתוקן" },
-  { title: "בסדנה", text: "אני מדריך אתכם שלב שלב, על הלפטופ שלכם ועל העסק שלכם" },
-  { title: "אחרי", text: "שעה איתי אחד על אחד, אונליין, ועוברים על מה שבניתם" },
-  { title: "בקבוצת וואטסאפ", text: "יש שאלה, כותבים בקבוצה של המשתתפים ואני עונה. שם אני גם שולח עוד מידע שעוזר להמשיך" },
+  ["who", "who", "למי זה"],
+  ["get", "take", "מה מקבלים"],
+  ["how", "evening", "איך זה עובד"],
+  ["faq", "faq", "שאלות"],
 ];
 const fits = [
-  { title: "הלקוחות אצלכם באקסל, בוואטסאפ או בראש", text: "ואתם רוצים לראות במקום אחד מי מחכה לתשובה." },
-  { title: "באתם לעבוד", text: "בסדנה עובדים, כל אחד על המערכת שלו" },
-  { title: "אף פעם לא כתבתם קוד", text: "מספיק שאתם יודעים להסביר מה העסק צריך" },
+  { icon: icons.check, tone: "ws-yes", text: "לא צריך לדעת לכתוב קוד" },
+  { icon: icons.check, tone: "ws-yes", text: "צריך לדעת להסביר מה העסק צריך ולהתיישב ללמוד" },
+  { icon: icons.cross, tone: "ws-no", text: "אם אתם מחפשים מישהו שיבנה בשבילכם, הסדנה לא מתאימה לכם" },
 ];
-const notFor = ["אתם כבר עובדים עם קלוד קוד כל יום", "אתם מחפשים הרצאה על AI", "אתם צריכים מערכת גדולה, עם חשבוניות ומלאי"];
+const parts = [
+  { title: "ניהול לקוחות", text: "כל הלקוחות במקום אחד" },
+  { title: "ניהול לידים", text: "מי פנה ומה הצעד הבא איתו" },
+  { title: "סוכן AI", text: "סוכן של העסק שלכם בוואטסאפ" },
+];
+const steps = [
+  ...before.map((s) => ({ ...s, badge: "חובה" })),
+  ...during.map((s) => ({ ...s, title: `${s.title}${upTo}`, badge: undefined })),
+  ...after.map((s) => ({ ...s, badge: undefined })),
+];
 const faqs: { slug: string; q: string; a: string; todo?: boolean }[] = [
   ...sharedFaqs,
   { slug: "cancel", q: cancelQuestion, a: view.cancellation.text, todo: view.cancellation.placeholder },
@@ -119,7 +107,7 @@ const videos = {
 ---
 
 <HomeDocumentShell
-  title="בונים מערכת ניהול לקוחות לעסק קטן בסדנת קלוד קוד | HandInHandAI"
+  title="לבנות מערכת וסוכן AI לעסק שלכם | סדנת קלוד קוד"
   description={description}
   canonicalPath="/workshops/"
   ogImagePath="/og/workshops/og.jpg"
@@ -131,7 +119,7 @@ const videos = {
       <div class="ws-wrap">
         <span dir="ltr" class="ws-brand">HandInHandAI</span>
         <nav aria-label="בעמוד" class="ws-nav">
-          {nav.map(([id, text]) => <a href={`#${id}`} data-track={`workshops-nav-${id}`}>{text}</a>)}
+          {nav.map(([id, track, text]) => <a href={`#${id}`} data-track={`workshops-nav-${track}`}>{text}</a>)}
         </nav>
         <a href="#seat" class="ws-head-btn" data-track="workshop-seat-header">לשמור מקום</a>
       </div>
@@ -139,25 +127,107 @@ const videos = {
 
     <section class="ws-hero" data-track-section="workshop-hero">
       <div class="ws-wrap">
-        <div class="ws-hero-copy">
-          <span class="ws-kicker">סדנת AI לבעלי עסקים קטנים</span>
-          <h1>בונים CRM לניהול הלקוחות שלכם במפגש אחד</h1>
-          <p>{description}</p>
-          <div class="ws-byline"><b>אלכס</b><span>, בונה מערכות לעסקים</span></div>
-          <a href="#video" class="ws-see" data-track="workshop-hero-video"><svg {...svg(18, 0)} set:html={icons.play} />להכיר את אלכס</a>
+        <div class="ws-hero-head">
+          <span class="ws-kicker">{kicker}</span>
+          <h1>אני מלמד אתכם לבנות מערכת וסוכן&nbsp;AI לעסק שלכם</h1>
+          <p class="ws-lead">סדנה פנים אל פנים בתל אביב. מתחילים מבסיס לניהול לקוחות, לידים וסוכן AI בוואטסאפ ובונים ממנו עם קלוד קוד.</p>
         </div>
         <div class="ws-hero-visual">
           <div aria-hidden="true" class="ws-circle"></div>
-          <img src="/home/alex-cutout.webp" alt="אלכס, מעביר את הסדנה" class="ws-portrait" />
+          <img src="/home/alex-cutout.webp" alt="אלכס" class="ws-portrait" />
+        </div>
+        <div class="ws-hero-act">
+          <p class="ws-byline"><b>אלכס</b>, מהנדס תוכנה ובעל בית תוכנה</p>
+          <a href="#seat" class="ws-btn ws-btn--green ws-hero-btn" data-track="workshop-seat-hero">לשמור מקום</a>
+          {videos.talk.src && (
+            <a href="#about" class="ws-see" data-track="workshop-hero-video"><svg {...svg(18, 0)} set:html={icons.play} />להכיר את אלכס</a>
+          )}
+          <p class="ws-filter">לבעלי עסקים שרוצים ללמוד ולבנות בעצמם</p>
         </div>
       </div>
     </section>
 
     <div class="ws-wrap ws-body">
+      <div class="ws-content">
+        <section id="who" data-track-section="workshop-who">
+          <h2 class="ws-h2">למי זה מתאים</h2>
+          <p class="ws-text">לבעלי עסקים שרוצים לבנות לעצמם עם קלוד קוד ומוכנים קודם כל ללמוד.</p>
+          <ul class="ws-list">
+            {fits.map((f) => <li><svg {...svg(20, 2.8)} class={f.tone} set:html={f.icon} /><span>{f.text}</span></li>)}
+          </ul>
+        </section>
+
+        <section id="about" data-track-section="workshop-teacher">
+          <h2 class="ws-h2">נעים להכיר, אני אלכס</h2>
+          <p class="ws-text">אני מהנדס תוכנה ויש לי בית תוכנה. אנחנו בונים אפליקציות, מערכות וסוכני AI לעסקים. אני בתחום כבר {homeProfile.yearsInField} שנים. בעבודה שלי כמפתח אני עובד עם קלוד קוד.</p>
+          <p class="ws-vision">החזון שלי הוא לתת לבעלי עסקים את הכלים לבנות לעצמם.</p>
+          <a href="/#example" class="ws-more" data-track="workshops-examples">מערכות שבניתי לעסקים</a>
+          {videos.talk.src && (
+            <figure class="ws-video">
+              <div class="ws-video-frame">
+                <video controls playsinline preload="metadata" src={videos.talk.src} aria-label={videos.talk.label} data-track="workshops-video-talk"></video>
+              </div>
+              <figcaption>{videos.talk.note}</figcaption>
+            </figure>
+          )}
+        </section>
+
+        <section id="get" data-track-section="workshop-take">
+          <h2 class="ws-h2">מה אתם מקבלים ממני</h2>
+          <p class="ws-text">ניהול לקוחות, ניהול לידים וסוכן AI הם מערכת אחת. אתם מקבלים את הבסיס שלה ובונים עליו את המערכת של העסק שלכם.</p>
+          <div class="ws-parts">
+            {parts.map((t) => <div class="ws-part"><h3>{t.title}</h3><p>{t.text}</p></div>)}
+          </div>
+          <figure class="ws-crm">
+            <div class="ws-crm-stage">
+              <div class="ws-crm-screen">
+                <div class="ws-crm-title">דוגמה למסך לקוחות</div>
+                {exampleClients.map((c) => (
+                  <div class="ws-client">
+                    <div class="ws-client-who"><div class="ws-client-name">{c.name}</div><div class="ws-client-next">{c.next}</div></div>
+                    <span class:list={["ws-status", `ws-status--${c.tone}`]}>{c.status}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <figcaption>הלקוחות בדוגמה מומצאים. אצלכם זה ייראה לפי העסק שלכם</figcaption>
+          </figure>
+          <div class="ws-home">
+            <h3>{view.takeHome.title}</h3>
+            <ul class="ws-list">
+              {view.takeHome.items.map((t) => <li><svg {...svg(20, 2.8)} class="ws-yes" set:html={icons.check} /><span><b>{t.title}</b><br />{t.text}</span></li>)}
+            </ul>
+          </div>
+        </section>
+
+        <section id="how" data-track-section="workshop-evening">
+          <h2 class="ws-h2">איך זה עובד</h2>
+          <ol class="ws-agenda">
+            {steps.map((s, n) => (
+              <li class:list={["ws-stop", { "ws-stop--out": n === steps.length - 1 }]}>
+                <span aria-hidden="true" class="ws-rail"><span class="ws-dot">{n + 1}</span><span class="ws-line"></span></span>
+                <div>
+                  <h3>{s.title}{s.badge && <> <span class="ws-must">{s.badge}</span></>}</h3>
+                  <p>{s.text}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+          {videos.build.src && (
+            <figure class="ws-video">
+              <div class="ws-video-frame">
+                <video controls playsinline preload="metadata" src={videos.build.src} aria-label={videos.build.label} data-track="workshops-video-build"></video>
+              </div>
+              <figcaption>{videos.build.note}</figcaption>
+            </figure>
+          )}
+        </section>
+      </div>
+
       <aside id="seat" class="ws-side" aria-label="הרשמה" data-track-section="workshop-seat">
         <div class="ws-stick">
           <div class="ws-card">
-            <span class="ws-card-title">מפגש אחד, פרונטלי</span>
+            <span class="ws-card-title">שלושה מפגשים וקהילה</span>
             <dl class="ws-facts">
               {facts.map((f) => (
                 <div>
@@ -230,152 +300,9 @@ const videos = {
         </div>
       </aside>
 
-      <div class="ws-content">
-        <section id="what" data-track-section="workshop-what">
-          <div class="ws-intro">
-            <h2 class="ws-h2">בסוף הסדנה יש לכם מערכת שעובדת</h2>
-            <p>רואים את כל הלקוחות והלידים במקום אחד, איפה כל אחד עומד ולמי חוזרים היום. כל אחד בונה על הלפטופ שלו, לעסק שלו, וממשיך לעבוד עם זה אחרי הסדנה.</p>
-          </div>
-          <figure class="ws-crm">
-            <div class="ws-crm-stage">
-              <div class="ws-crm-screen">
-                <div class="ws-crm-head"><span class="ws-crm-title">הלקוחות שלי</span><span class="ws-crm-new">לקוח חדש</span></div>
-                <div class="ws-clients">
-                  {exampleClients.map((c) => (
-                    <div class="ws-client">
-                      <div class="ws-client-who"><div class="ws-client-name">{c.name}</div><div class="ws-client-next">{c.next}</div></div>
-                      <span class:list={["ws-status", `ws-status--${c.tone}`]}>{c.status}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-            <figcaption>דוגמה עם לקוחות מומצאים. אצלכם זה ייראה לפי העסק שלכם</figcaption>
-          </figure>
-        </section>
-
-        <section id="video" data-track-section="workshop-video">
-          <div class="ws-intro">
-            <h2 class="ws-h2">נעים להכיר, אני אלכס</h2>
-            <p>אני מספר מה אתם מקבלים ממני בסדנה, ולמי היא מתאימה.</p>
-          </div>
-          <figure class="ws-video">
-            <div class="ws-video-frame">
-              {videos.talk.src ? (
-                <video controls playsinline preload="metadata" src={videos.talk.src} aria-label={videos.talk.label} data-track="workshops-video-talk"></video>
-              ) : (
-                <>
-                  <span aria-hidden="true" class="ws-play"><svg {...svg(34, 0)} set:html={icons.play} /></span>
-                  <span class="ws-video-todo"><span class="ws-todo">סרטון · עוד לא צולם</span></span>
-                  <span class="ws-video-label">{videos.talk.label}</span>
-                </>
-              )}
-            </div>
-            <figcaption>{videos.talk.note}</figcaption>
-          </figure>
-        </section>
-
-        <section id="take" data-track-section="workshop-take">
-          <div class="ws-intro"><h2 class="ws-h2">מה יוצא לכם מזה</h2></div>
-          <div class="ws-takes">
-            {takes.map((t) => (
-              <div class="ws-take">
-                <span class="ws-take-icon"><svg {...svg(24, 1.8)} set:html={t.icon} /></span>
-                <div><h3>{t.title}</h3><p>{t.text}</p></div>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section id="evening" data-track-section="workshop-evening">
-          <div class="ws-intro"><h2 class="ws-h2">איך זה עובד</h2></div>
-          <ol class="ws-agenda">
-            {agenda.map((s) => (
-              <li class:list={["ws-stop", { "ws-stop--out": s.out }]}>
-                <span class="ws-rail"><span aria-hidden="true" class="ws-dot"></span><span aria-hidden="true" class="ws-line"></span></span>
-                <div>
-                  {s.tag && <div class="ws-tag">{s.tag}</div>}
-                  <h3>{s.title}</h3>
-                  <p>{s.text}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        <section id="why" class="ws-why" data-track-section="workshop-why">
-          <div class="ws-intro">
-            <h2 class="ws-h2">יש מלא סרטונים בחינם. אז למה לבוא?</h2>
-            <p>כי פה יש לכם אותי. סרטון לא רואה את המסך שלכם, ואני כן. משהו נתקע, אני ניגש ופותרים ביחד.</p>
-          </div>
-          <div class="ws-help">
-            {help.map((h) => <div><h3>{h.title}</h3><p>{h.text}</p></div>)}
-          </div>
-          <div class="ws-home">
-            <h3>{view.takeHome.title}</h3>
-            <div class="ws-help">
-              {view.takeHome.items.map((t) => <div><h3>{t.title}</h3><p>{t.text}</p></div>)}
-            </div>
-            <p>{view.takeHome.after}</p>
-          </div>
-          <p class="ws-why-end">אם אתם מסתדרים לבד עם סרטונים, מעולה, אתם לא צריכים את הסדנה.</p>
-        </section>
-
-        <section id="teacher" data-track-section="workshop-teacher">
-          <div class="ws-intro"><h2 class="ws-h2">מי מלמד</h2></div>
-          <div class="ws-teacher">
-            <span class="ws-face"><img src="/home/alex-cutout.webp" alt="" /></span>
-            <div class="ws-teacher-text">
-              <div><h3>אלכס</h3><div class="ws-teacher-role">בונה מערכות לעסקים, {homeProfile.yearsInField} שנים בתחום</div></div>
-              <p>אני מראה לכם איך אני עובד כל יום, ואתם עושים את זה יחד איתי, עם אותם כלים ואותן הוראות.</p>
-              <p>אני בונה מערכות לעסקים כבר {homeProfile.yearsInField} שנים, ואפשר לראות אותן.</p>
-              <a href="/#example" class="ws-more" data-track="workshops-examples">מערכות שבניתי לעסקים</a>
-            </div>
-          </div>
-          <figure class="ws-video">
-            <div class="ws-video-frame">
-              {videos.build.src ? (
-                <video controls playsinline preload="metadata" src={videos.build.src} aria-label={videos.build.label} data-track="workshops-video-build"></video>
-              ) : (
-                <>
-                  <span aria-hidden="true" class="ws-play"><svg {...svg(34, 0)} set:html={icons.play} /></span>
-                  <span class="ws-video-todo"><span class="ws-todo">סרטון · עוד לא צולם</span></span>
-                  <span class="ws-video-label">{videos.build.label}</span>
-                </>
-              )}
-            </div>
-            <figcaption>{videos.build.note}</figcaption>
-          </figure>
-        </section>
-
-        <section id="who" data-track-section="workshop-who">
-          <div class="ws-intro"><h2 class="ws-h2">למי זה מתאים</h2></div>
-          <div class="ws-fits">
-            {fits.map((f) => (
-              <div class="ws-fit">
-                <svg {...svg(26, 2.6)} class="ws-yes" set:html={icons.check} />
-                <h3>{f.title}</h3>
-                <p>{f.text}</p>
-              </div>
-            ))}
-          </div>
-          <div class="ws-not">
-            <h3>פחות מתאים אם</h3>
-            <ul class="ws-list">
-              {notFor.map((t) => <li><svg {...svg(20, 2.6)} class="ws-no" set:html={icons.cross} /><span>{t}</span></li>)}
-            </ul>
-          </div>
-        </section>
-
-        <section id="bring" data-track-section="workshop-bring">
-          <div class="ws-intro"><h2 class="ws-h2">מה מביאים</h2></div>
-          <ul class="ws-list">
-            {bring.map((t) => <li><svg {...svg(20, 2.6)} class="ws-yes" set:html={icons.check} /><span>{t}</span></li>)}
-          </ul>
-        </section>
-
+      <div class="ws-content ws-content--faq">
         <section id="faq" data-track-section="workshop-faq">
-          <div class="ws-intro"><h2 class="ws-h2">שאלות לפני שנרשמים</h2></div>
+          <h2 class="ws-h2">שאלות לפני שנרשמים</h2>
           <div>
             {faqs.map((f) => (
               <details open>
@@ -390,7 +317,8 @@ const videos = {
 
     <section class="ws-closing" data-track-section="workshop-closing">
       <div class="ws-wrap">
-        <h2 class="ws-h2">יש לכם עסק ואתם רוצים לבוא לעבוד? שמרו מקום</h2>
+        <h2 class="ws-h2">בואו ללמוד לבנות לעסק שלכם בעצמכם</h2>
+        <p>{kicker}</p>
         <div class="ws-closing-cta">
           <Buy class="ws-btn ws-btn--light" {...buyProps("closing")}><svg {...svg(20, 2)} set:html={icons.card} />לשלם ולשמור מקום</Buy>
           <a href={whatsapp} class="ws-ask ws-ask--closing" target="_blank" rel="noopener noreferrer" data-track="workshop-ask-closing"><svg {...svg(20, 2)} set:html={icons.wa} />יש שאלה לפני שנרשמים? כתבו לי בוואטסאפ</a>
@@ -407,7 +335,7 @@ const videos = {
     </footer>
 
     <div class="ws-bar">
-      <span><b>מפגש אחד, פרונטלי</b><span>{view.price.text}</span></span>
+      <span><b>שלושה מפגשים וקהילה</b><span>{view.price.text}</span></span>
       <a class="ws-bar-btn" href="#dates" data-track="workshop-bar-to-dates">לתשלום</a>
     </div>
   </div>
