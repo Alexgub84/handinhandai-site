@@ -290,7 +290,7 @@ only: PayMe sandbox. Production PayMe is refused in code**
   list, it is `left:null, state:"open"`. The page asks after load: `last` adds
   the note, `full` closes the date. A date stays picked, marked, once the form
   was opened. `registered` rows never take a seat here.
-- **Seats, payment on:** `workshop.seats` (10 if null) minus `heldByHand`, paid
+- **Seats, payment on:** `workshop.seats` (8 if null) minus `heldByHand`, paid
   rows and pending rows younger than 20 minutes, per `env` (live / preview) and
   per `payme_env`; no `state`. Settings are baked into the functions, so a
   change needs a redeploy.

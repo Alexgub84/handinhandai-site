@@ -235,12 +235,12 @@ test('the 10th sign-up is accepted and the 11th is refused', async () => {
   assert.equal(client.calls.length, 10);
 });
 
-test('seats: null means the default cap of 10', async () => {
-  assert.equal(DEFAULT_SEAT_CAP, 10);
+test('seats: null means the default cap of 8', async () => {
+  assert.equal(DEFAULT_SEAT_CAP, 8);
   const { d1 } = fakeDb();
   const client = payme();
   const workshop = { ...settings, seats: null };
-  await fill(d1, 10, client, { workshop });
+  await fill(d1, 8, client, { workshop });
   assert.equal((await checkout(d1, valid, { client, workshop })).status, 409);
 });
 

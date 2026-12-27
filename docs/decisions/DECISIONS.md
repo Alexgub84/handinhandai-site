@@ -440,3 +440,8 @@ State: proposed there, not ruled by him: Sasha's database as the one source, the
 ## 2026-12-27 (sixth), "סדנת בוטיק" instead of exclusive
 Alex, 27 Dec 2026, verbatim: "סדנת בוטיק / Instead of exclusivity, let's use this one. I think in Hebrew it goes better."
 Ruling (his): the workshop is called סדנת בוטיק wherever the page said אקסקלוסיבית about the workshop or the group (the chip at the top, the closing line). The word אקסקלוסיבית leaves the page. Manager reading for the community block, which cannot be "a boutique workshop": its heading says whose community it is, from his own words of the same day ("WhatsApp community for business owners who build their own systems"); reported to him. Same change in the Claude Design drawing and in the offer reference.
+
+## 2026-12-27 (seventh), the group for the workshop is 8
+Alex, 27 Dec 2026, verbatim: "No, so I'm this. The group for the workshop it's 8."
+Context: his reply to the open question "the page takes the group size from Sasha, which still says 10; wait for 8, or go live now".
+Reading (manager): the group size is 8, as a fact, not a choice between the two options. The page shows 8. The number is kept in Sasha, so his words are passed to the Sasha session as a relay; the change of her production data is hers to make under her own rules. In this project the server's default when no number is given becomes 8 (order 332-e). The page goes live when it shows 8.

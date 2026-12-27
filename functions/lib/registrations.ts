@@ -5,7 +5,7 @@ import { parsePhoneNumberFromString } from 'libphonenumber-js';
 import type { Workshop } from '../../src/data/workshops.ts';
 import { sameToken } from './private-page.ts';
 
-export const DEFAULT_SEAT_CAP = 10;
+export const DEFAULT_SEAT_CAP = 8;
 /** How long an unpaid sign-up keeps its seat. */
 export const HOLD_MS = 20 * 60_000;
 /** A public form must not make Sasha message any number of people. */
