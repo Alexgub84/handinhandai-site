@@ -169,7 +169,12 @@ on the site. Its own header and footer.
 - **The process text (before, during, after), the questions, what is included,
   what to bring, the takeaways and the workshop's name** are in
   `src/data/workshops.ts`, shared by the page and `/api/workshops/facts`.
-  `takes`, `help`, `fits` and the headings stay in the page.
+  `fits`, `parts`, the headings and the top stay in the page. The page adds the
+  group size to the workshop step's title; no `seats`, no number anywhere.
+  `bring` is no longer shown on the page, only in the facts answer.
+- Section order, in the document and on screen (#332): who it is for, who I am,
+  what you get, how it works, the price card, questions, closing. From 900px the
+  card is a second column beside them. No CSS `order`.
 - **Dates, hours, price, place, seats, cancellation terms and online meetings
   are kept in Sasha (issue #325), not here.** `scripts/fetch-workshop-dates.mjs`,
   the first step of `npm run build`, acts only when `CF_PAGES_BRANCH` is
@@ -181,8 +186,10 @@ on the site. Its own header and footer.
   or the build fails. A change in Sasha shows only after a rebuild.
 - **The committed `workshop-dates.generated.ts` is a frozen snapshot** for
   local, CI and preview builds and for the tests; never refresh it.
-- Videos and the payment link are set in `src/data/workshops.ts`. A `null` fact
-  shows a marked placeholder (`src/lib/workshops-view.ts`); never invent a value.
+- Videos and the payment link are set in `src/data/workshops.ts`. A video block
+  (and the hero's link to the talk video) renders only when its video is set. A
+  `null` venue, seats, price or cancellation shows a marked placeholder
+  (`src/lib/workshops-view.ts`); never invent a value.
 - A past date drops off by itself, on the visitor's clock. With no open date
   left there is no purchase button and WhatsApp is the main one.
 - Until `paymentUrl` is set, the purchase buttons open a sign-up form in the
@@ -202,10 +209,8 @@ on the site. Its own header and footer.
 - The phone bar button is not a purchase press: it only scrolls to the date
   list (`workshop-bar-to-dates`).
 - **The Hebrew comes from the Claude Design drawing**
-  (`local/design/workshop-page-v2`). Change the drawing first; write no new
-  Hebrew straight into the page. The copy changes of 23 Dec 2026 (#300,
-  `docs/work-orders/300-lines.md`) went to the page first and are not in the
-  drawing yet.
+  (`local/design/workshop-page-v3`, strings in its `COPY.md`). Change the drawing first; write no new
+  Hebrew straight into the page.
 
 ## Workshop sign-ups and payment (test mode)
 
@@ -285,7 +290,7 @@ only: PayMe sandbox. Production PayMe is refused in code**
   list, it is `left:null, state:"open"`. The page asks after load: `last` adds
   the note, `full` closes the date. A date stays picked, marked, once the form
   was opened. `registered` rows never take a seat here.
-- **Seats, payment on:** `workshop.seats` (10 if null) minus `heldByHand`, paid
+- **Seats, payment on:** `workshop.seats` (8 if null) minus `heldByHand`, paid
   rows and pending rows younger than 20 minutes, per `env` (live / preview) and
   per `payme_env`; no `state`. Settings are baked into the functions, so a
   change needs a redeploy.

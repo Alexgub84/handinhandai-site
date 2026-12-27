@@ -44,14 +44,14 @@ test('facts: exact key sets, past dates stay, undecided facts are null', async (
     assert.deepEqual(Object.keys(w).sort(), ['date', 'endTime', 'prep', 'soldOut', 'startTime']);
     assert.equal(w.prep, null);
   }
-  assert.deepEqual([body.before.length, body.during.length, body.after.length], [2, 5, 1]);
+  assert.deepEqual([body.before.length, body.during.length, body.after.length], [1, 1, 2]);
   for (const step of [...body.before, ...body.during, ...body.after, ...body.takeHome]) {
     assert.deepEqual(Object.keys(step).sort(), ['text', 'title']);
   }
-  assert.equal(body.takeHome.length, 6);
+  assert.equal(body.takeHome.length, 3);
   assert.equal(body.included.length, 6);
   assert.equal(body.bring.length, 2);
-  assert.equal(body.faqs.length, 6);
+  assert.equal(body.faqs.length, 4);
   for (const f of body.faqs) assert.deepEqual(Object.keys(f).sort(), ['a', 'q']);
 });
 
@@ -73,7 +73,7 @@ test('facts: hand-kept settings never appear; prep and the cancel question appea
   assert.doesNotMatch(JSON.stringify(body), /heldByHand|paymentUrl|pay\.example|הערה/);
   assert.equal(body.cancellation, 'עד שבוע לפני');
   assert.deepEqual(body.faqs.at(-1), { q: 'ואם אצטרך לבטל?', a: 'עד שבוע לפני' });
-  assert.equal(body.faqs.length, 7);
+  assert.equal(body.faqs.length, 5);
 });
 
 interface Seed {
