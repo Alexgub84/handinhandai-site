@@ -29,7 +29,7 @@ const view = buildWorkshopView(workshop);
 const whatsapp = waLink("היי אלכס, יש לי שאלה על סדנת קלוד קוד לבעלי עסקים");
 /* The group size is Sasha's number; with none, every phrase that holds it is left out. */
 const upTo = workshop.seats === null ? "" : `, עד ${workshop.seats}`;
-const kicker = `קבוצה אקסקלוסיבית${upTo}`;
+const kicker = `סדנת בוטיק${upTo}`;
 const participants = workshop.seats === null ? "" : `${upTo} משתתפים`;
 const description = `אני מלמד אתכם לבנות מערכת וסוכן AI לעסק שלכם. סדנת קלוד קוד פנים אל פנים בתל אביב${participants}, לבעלי עסקים שרוצים לבנות בעצמם.`;
 const organization = buildOrganizationSchema(resolveSite(Astro.site).toString());

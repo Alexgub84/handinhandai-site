@@ -48,6 +48,9 @@ sections `workshop-what`, `-video`, `-why`, `-bring`.
 **Numbers it should move:** purchase presses and `workshop-seat-hero`; reach of
 `workshop-seat` on phones will drop, since the card is lower.
 
+Same change, wording: the group line at the top and in the closing says
+"סדנת בוטיק", and the community step's heading no longer says "exclusive".
+
 ## 2026-12-25: /workshops shows each date's real places, and refuses a full date (#327)
 
 A date now reads "last places" or full (not pickable) from Sasha's live count of

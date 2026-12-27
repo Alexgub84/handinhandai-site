@@ -644,7 +644,7 @@ test.describe("/workshops page", () => {
 
   test("the top and the sections read as drawn", async ({ page }) => {
     await open(page);
-    await expect(page.locator(".ws-kicker")).toHaveText("קבוצה אקסקלוסיבית, עד 10");
+    await expect(page.locator(".ws-kicker")).toHaveText("סדנת בוטיק, עד 10");
     await expect(page.locator(".ws-lead")).toHaveText("סדנה פנים אל פנים בתל אביב. מתחילים מבסיס לניהול לקוחות, לידים וסוכן AI בוואטסאפ ובונים ממנו עם קלוד קוד.");
     await expect(page.locator(".ws-byline")).toHaveText("אלכס, מהנדס תוכנה ובעל בית תוכנה");
     await expect(page.locator(".ws-filter")).toHaveText("לבעלי עסקים שרוצים ללמוד ולבנות בעצמם");
@@ -683,7 +683,7 @@ test.describe("/workshops page", () => {
       "מה עוד עולה חוץ מהמחיר?",
       "ואם אצטרך לבטל?",
     ]);
-    await expect(page.locator(".ws-closing p").first()).toHaveText("קבוצה אקסקלוסיבית, עד 10");
+    await expect(page.locator(".ws-closing p").first()).toHaveText("סדנת בוטיק, עד 10");
   });
 
   test("no card-or-Bit line and no link placeholder while there is no link", async ({ page }) => {
@@ -750,7 +750,7 @@ test.describe("/workshops page", () => {
       "מפגש הכנה אונליין, שעה חובה",
       "הסדנה, פנים אל פנים, עד 10",
       "שעה אחד על אחד, אונליין",
-      "קהילת וואטסאפ אקסקלוסיבית",
+      "קהילת וואטסאפ לבעלי עסקים שבונים לעצמם",
     ]);
     await expect(stops.locator("p")).toHaveText([
       "מתקינים את כל הכלים ואני מסביר איך כותבים אפיון, מסמך שמתאר מה המערכת צריכה לעשות. אתם כותבים, אני עובר על זה ואנחנו מדייקים את ההיקף למה שאפשר לבנות בסדנה.",
