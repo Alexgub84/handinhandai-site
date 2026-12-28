@@ -166,6 +166,11 @@ The Claude Code workshop for business owners (issues #288, #292). Open to
 Google and in the sitemap since 23 Dec 2026 (#298); still linked from nowhere
 on the site. Its own header and footer.
 
+- **The title and description carry the search words** (#336): the title in
+  `workshops.astro` holds "קורס קלוד קוד פרונטלי", the description holds סדנת,
+  לעסקים, the group size and "Claude Code" once. The Course and FAQPage JSON-LD
+  is built by `src/lib/workshop-schema.ts` from `workshops.ts`; its dates and
+  sold-out state are as of the last production build.
 - **The process text (before, during, after), the questions, what is included,
   what to bring, the takeaways and the workshop's name** are in
   `src/data/workshops.ts`, shared by the page and `/api/workshops/facts`.
