@@ -33,6 +33,15 @@ mergedAt`.
 
 ---
 
+## 2026-12-28: the /workshops sign-up form takes its drawn look (#311)
+
+The open form now has a close button (new label `workshop-signup-close`), a long
+email is shown whole under its field, and the success box has no blue outline.
+What is sent to the server did not change.
+
+**Numbers it should move:** none expected; `workshop-signup-close` counts from
+this date.
+
 ## 2026-12-28 — /workshops title, description and structured data (#336)
 
 The title now says "קורס קלוד קוד פרונטלי", the description says "סדנת קלוד קוד

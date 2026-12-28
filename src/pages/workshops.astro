@@ -260,7 +260,10 @@ const videos = {
             ) : (
               <>
                 <form class="ws-signup" novalidate hidden data-ws-signup data-sending={signupText.sending} data-retry={signupText.retry} data-submit={signupText.submit}>
-                  <span class="ws-signup-title">{signupText.title}</span>
+                  <div class="ws-signup-head">
+                    <span class="ws-signup-title">{signupText.title}</span>
+                    <button type="button" class="ws-close" aria-label={signupText.close} data-track="workshop-signup-close" data-ws-close><svg {...svg(22, 2.2)} set:html={icons.cross} /></button>
+                  </div>
                   <div class="ws-field">
                     <p class="ws-picked" tabindex="-1" data-ws-signup-date>{signupText.labels.date}: <span></span></p>
                     {(["dateId", "full"] as const).map((k) => (
@@ -271,6 +274,7 @@ const videos = {
                     <div class="ws-field">
                       <label for={`ws-${f.name}`}>{signupText.labels[f.name]}</label>
                       <input id={`ws-${f.name}`} name={f.name} type={f.type} inputmode={f.inputmode} autocomplete={f.autocomplete} dir={f.dir} required data-track={`workshop-signup-field-${f.name}`} />
+                      {f.name === "email" && <span class="ws-echo" dir="ltr" aria-hidden="true" data-ws-email-echo hidden></span>}
                       <p class="ws-error" id={`ws-error-${f.name}`} role="alert" hidden data-ws-error={f.name} data-track-section={`workshop-signup-error-${f.name}`}>{signupText.errors[f.name]}</p>
                     </div>
                   ))}
@@ -416,16 +420,19 @@ const videos = {
       if (state === "full") markFull(dateId);
       else if (state === "last") markLast(dateId);
     }
-    if (opened) return;
-    if (radios().some((r) => r.checked && r.disabled)) {
-      const next = radios().find((r) => !r.disabled);
-      if (next) next.checked = true;
-      else {
-        for (const r of radios()) r.checked = false;
-        nothingToBuy();
-      }
-      label();
+    if (!opened) movePick();
+  };
+  /* A picked date that is full gives way to the next open one. True when it moved. */
+  const movePick = (): boolean => {
+    if (!radios().some((r) => r.checked && r.disabled)) return false;
+    const next = radios().find((r) => !r.disabled);
+    if (next) next.checked = true;
+    else {
+      for (const r of radios()) r.checked = false;
+      nothingToBuy();
     }
+    label();
+    return true;
   };
   // No answer, or a bad one: the page stays as built.
   showPlaces().catch(() => {});
@@ -500,6 +507,32 @@ const videos = {
       });
     }
 
+    const close = form.querySelector<HTMLButtonElement>("[data-ws-close]")!;
+    close.addEventListener("click", () => {
+      const cardBuy = document.querySelector<HTMLElement>('[data-ws-place="card"]')!;
+      opened = false;
+      form.hidden = true;
+      cardBuy.hidden = false;
+      all(".ws-bar").forEach((el) => (el.hidden = false));
+      // The full date that stayed picked under the form is not open any more.
+      for (const r of radios()) if (r.closest(".ws-evening--sold")) r.disabled = true;
+      // An error about the old date would name the new one.
+      if (movePick()) clear("dateId");
+      fit();
+      goTo(cardBuy);
+    });
+
+    /* A field cannot wrap: an address it cuts off is repeated whole under it. */
+    const email = control("email");
+    const echo = form.querySelector<HTMLElement>("[data-ws-email-echo]")!;
+    const showEcho = (): void => {
+      echo.textContent = email.value;
+      echo.hidden = email.scrollWidth <= email.clientWidth;
+    };
+    email.addEventListener("input", showEcho);
+    // The field's width changes when the form first opens and when the phone turns.
+    new ResizeObserver(showEcho).observe(email);
+
     const succeed = (dateId: string): void => {
       const day = document.querySelector(`[data-ws-date="${dateId}"] b`)!.textContent;
       done.querySelector("[data-ws-success-day]")!.textContent = day;
@@ -541,6 +574,7 @@ const videos = {
       };
       sending = true;
       submit.disabled = true;
+      close.disabled = true;
       submit.textContent = form.dataset.sending!;
       let status = 0;
       let answer: { registered?: unknown; url?: unknown; field?: unknown } = {};
@@ -562,6 +596,7 @@ const videos = {
       }
       sending = false;
       submit.disabled = false;
+      close.disabled = false;
       if (status === 200 && answer.registered === true) {
         succeed(body.dateId);
         return;
