@@ -18,7 +18,11 @@ export function buildWorkshopSchema(
   today: string,
 ): { course: Record<string, unknown>; faq: Record<string, unknown> } {
   const origin = siteOrigin.replace(/\/$/, "");
-  const { venue, seats, priceIls, cancellation } = workshop;
+  const { seats, priceIls } = workshop;
+  /* Sasha's free text goes into a <script> tag that the shell does not escape. */
+  const text = (value: string | null): string | null => value?.replaceAll("<", "‹") ?? null;
+  const venue = text(workshop.venue);
+  const cancellation = text(workshop.cancellation);
   const { "@context": _context, ...instructor } = buildPersonSchema(origin);
   const at = (date: string, time: string): string => `${date}T${time}:00${israelOffset(date)}`;
   /* shortcut: dates, seats and SoldOut are as of the last production build; the live

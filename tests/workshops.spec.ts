@@ -153,6 +153,11 @@ test.describe("course markup is built from the data", () => {
     expect(instances(FULL, "2026-12-27")[0]!.offers).toMatchObject({ availability: "https://schema.org/SoldOut" });
   });
 
+  test("text from the data cannot close the script tag it is served in", () => {
+    const bad = "</script><img src=x>";
+    expect(JSON.stringify(build({ ...FULL, venue: bad, cancellation: bad }))).not.toContain("<");
+  });
+
   test("no end hour, no endDate", () => {
     expect(instances(FULL).at(-1)).not.toHaveProperty("endDate");
   });
