@@ -20,6 +20,7 @@ import {
   workshop,
   workshopName,
 } from "@/data/workshops";
+import { buildWorkshopSchema } from "../lib/workshop-schema";
 import { buildWorkshopView } from "../lib/workshops-view";
 import { homeProfile } from "@/data/home-profile";
 import { buildOrganizationSchema, resolveSite } from "@/data/organization-schema";
@@ -31,8 +32,11 @@ const whatsapp = waLink("היי אלכס, יש לי שאלה על סדנת קל�
 const upTo = workshop.seats === null ? "" : `, עד ${workshop.seats}`;
 const kicker = `סדנת בוטיק${upTo}`;
 const participants = workshop.seats === null ? "" : `${upTo} משתתפים`;
-const description = `אני מלמד אתכם לבנות מערכת וסוכן AI לעסק שלכם. סדנת קלוד קוד פנים אל פנים בתל אביב${participants}, לבעלי עסקים שרוצים לבנות בעצמם.`;
-const organization = buildOrganizationSchema(resolveSite(Astro.site).toString());
+const description = `אני מלמד אתכם לבנות מערכת וסוכן AI לעסק שלכם. סדנת קלוד קוד לעסקים (Claude Code) פנים אל פנים בתל אביב${participants}, למי שרוצה לבנות בעצמו.`;
+const site = resolveSite(Astro.site).toString();
+const organization = buildOrganizationSchema(site);
+const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jerusalem" }).format(new Date());
+const { course, faq } = buildWorkshopSchema(workshop, site, description, today);
 
 /* One purchase control, two states: a button that opens the sign-up form, or a link. */
 const Buy = view.paymentUrl ? "a" : "button";
@@ -107,11 +111,11 @@ const videos = {
 ---
 
 <HomeDocumentShell
-  title="לבנות מערכת וסוכן AI לעסק שלכם | סדנת קלוד קוד"
+  title="לבנות מערכת וסוכן AI לעסק שלכם | קורס קלוד קוד פרונטלי"
   description={description}
   canonicalPath="/workshops/"
   ogImagePath="/og/workshops/og.jpg"
-  jsonLd={{ ...organization }}
+  jsonLd={[{ ...organization }, course, faq]}
   ownFooter
 >
   <div class="ws">
