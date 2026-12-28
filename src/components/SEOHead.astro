@@ -1,6 +1,6 @@
 ---
 import { type Lang } from '@i18n/ui';
-import { buildOrganizationSchema } from '@/data/organization-schema';
+import { buildBreadcrumb, buildOrganizationSchema, serializeJsonLd } from '@/data/organization-schema';
 import { siteContact } from '@/data/site-contact';
 
 interface Props {
@@ -52,6 +52,9 @@ const organizationSchema = {
     },
   ],
 };
+
+// The homepage is not built here; the 404 page has no place in the site (#343).
+const hasBreadcrumb = !['', '/404'].includes(Astro.url.pathname.replace(/\/$/, ''));
 ---
 <!-- Primary meta -->
 <title>{pageTitle}</title>
@@ -79,5 +82,8 @@ const organizationSchema = {
 <meta name="twitter:image" content={fullImageUrl} />
 
 {includeOrganizationSchema && (
-  <script type="application/ld+json" set:html={JSON.stringify(organizationSchema)} />
+  <script type="application/ld+json" set:html={serializeJsonLd(organizationSchema)} />
+)}
+{hasBreadcrumb && (
+  <script type="application/ld+json" set:html={serializeJsonLd(buildBreadcrumb(siteOrigin, fullUrl, title))} />
 )}

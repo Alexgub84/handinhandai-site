@@ -27,7 +27,12 @@ import "@styles/home/page.css";
 import Analytics from "../Analytics.astro";
 import Footer from "./Footer.astro";
 import FloatingWhatsApp from "./FloatingWhatsApp.astro";
-import { resolveSite } from "@/data/organization-schema";
+import {
+  buildBreadcrumb,
+  buildWebSite,
+  resolveSite,
+  serializeJsonLd,
+} from "@/data/organization-schema";
 
 interface Props {
   title: string;
@@ -58,7 +63,11 @@ const {
 const site = resolveSite(Astro.site);
 const canonical = new URL(canonicalPath, site).href;
 const ogImage = new URL(ogImagePath, site).href;
-const jsonLdEntries = Array.isArray(jsonLd) ? jsonLd : [jsonLd];
+// The homepage names the site; every other page says where it sits (#343).
+const jsonLdEntries = [
+  ...(Array.isArray(jsonLd) ? jsonLd : [jsonLd]),
+  canonicalPath === "/" ? buildWebSite(site.href) : buildBreadcrumb(site.href, canonical, title),
+];
 ---
 
 <!doctype html>
@@ -107,7 +116,7 @@ const jsonLdEntries = Array.isArray(jsonLd) ? jsonLd : [jsonLd];
     <slot name="head-extra" />
 
     {jsonLdEntries.map((entry) => (
-      <script type="application/ld+json" set:html={JSON.stringify(entry)} />
+      <script type="application/ld+json" set:html={serializeJsonLd(entry)} />
     ))}
     <Analytics />
   </head>
