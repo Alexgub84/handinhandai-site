@@ -33,6 +33,15 @@ mergedAt`.
 
 ---
 
+## 2026-12-28 — /workshops title, description and structured data (#336)
+
+The title now says "קורס קלוד קוד פרונטלי", the description says "סדנת קלוד קוד
+לעסקים (Claude Code)", and the page serves Course and FAQPage markup. Nothing
+visible on the page changed.
+
+**Numbers it should move:** search arrivals on `/workshops/`, if any; not
+measured before this change.
+
 ## 2026-12-27: /workshops rebuilt from the approved drawing (#332)
 
 New headline, title and description. New order: who it is for, who I am, what

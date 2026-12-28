@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { test, expect, type Page, type Route } from "@playwright/test";
-import { exampleClients, type Workshop } from "../src/data/workshops";
+import { cancelQuestion, exampleClients, workshop, type Workshop } from "../src/data/workshops";
+import { buildWorkshopSchema } from "../src/lib/workshop-schema";
 import { buildWorkshopView, dropPast, localIsoDate } from "../src/lib/workshops-view";
 
 const DATES: Workshop["evenings"] = [
@@ -88,6 +89,75 @@ test.describe("workshop view model", () => {
   });
 });
 
+test.describe("course markup is built from the data", () => {
+  const FULL: Workshop = { ...EMPTY, venue: "רחוב 1, תל אביב", seats: 8, priceIls: 890, cancellation: "ביטול עד יומיים לפני" };
+  const build = (w: Workshop, today = "2026-12-28") =>
+    buildWorkshopSchema(w, "https://handinhandai.com/", "תיאור", today);
+  const instances = (w: Workshop, today?: string) =>
+    (build(w, today).course.hasCourseInstance ?? []) as Record<string, unknown>[];
+
+  test("a full workshop: one instance per date still ahead, with every fact", () => {
+    const { course, faq } = build(FULL);
+    expect(course).toMatchObject({
+      "@type": "Course",
+      name: "סדנת קלוד קוד לבעלי עסקים",
+      alternateName: "קורס קלוד קוד פרונטלי",
+      description: "תיאור",
+      inLanguage: "he",
+      provider: { "@id": "https://handinhandai.com/#organization" },
+    });
+    expect(instances(FULL)[0]).toEqual({
+      "@type": "CourseInstance",
+      courseMode: "Onsite",
+      startDate: "2026-12-30T17:00:00+02:00",
+      endDate: "2026-12-30T21:00:00+02:00",
+      instructor: { "@type": "Person", "@id": "https://handinhandai.com/about#person", name: expect.any(String), url: "https://handinhandai.com/about" },
+      location: { "@type": "Place", name: "רחוב 1, תל אביב", address: "רחוב 1, תל אביב" },
+      maximumAttendeeCapacity: 8,
+      offers: {
+        "@type": "Offer",
+        price: 890,
+        priceCurrency: "ILS",
+        priceSpecification: { "@type": "PriceSpecification", price: 890, priceCurrency: "ILS", valueAddedTaxIncluded: true },
+        availability: "https://schema.org/InStock",
+        url: "https://handinhandai.com/workshops/",
+      },
+    });
+    expect(instances(FULL)).toHaveLength(3);
+    expect(faq.mainEntity).toHaveLength(5);
+  });
+
+  test("summer time carries its own offset", () => {
+    const summer = { ...FULL, evenings: [{ ...DATES[1]!, date: "2027-07-07" }] };
+    expect(instances(summer)[0]!.startDate).toBe("2027-07-07T17:00:00+03:00");
+  });
+
+  test("null facts leave their keys out, and there is no cancellation question", () => {
+    const first = instances(EMPTY)[0]!;
+    expect(Object.keys(first)).not.toContain("location");
+    expect(Object.keys(first)).not.toContain("maximumAttendeeCapacity");
+    expect(first.offers).toEqual({
+      "@type": "Offer",
+      availability: "https://schema.org/InStock",
+      url: "https://handinhandai.com/workshops/",
+    });
+    expect(build(EMPTY).faq.mainEntity).toHaveLength(4);
+  });
+
+  test("a past date has no instance; with none ahead there is no instance key", () => {
+    expect(instances(FULL, "2026-12-31").map((i) => String(i.startDate).slice(0, 10))).toEqual(["2027-01-06", "2027-01-13"]);
+    expect(build(FULL, "2027-01-14").course).not.toHaveProperty("hasCourseInstance");
+  });
+
+  test("a sold-out date says SoldOut", () => {
+    expect(instances(FULL, "2026-12-27")[0]!.offers).toMatchObject({ availability: "https://schema.org/SoldOut" });
+  });
+
+  test("no end hour, no endDate", () => {
+    expect(instances(FULL).at(-1)).not.toHaveProperty("endDate");
+  });
+});
+
 test("sharing picture: the workshop's own, served and under 300 KB", async ({ request }) => {
   const html = await (await request.get("/workshops")).text();
   const og = new URL(html.match(/<meta property="og:image" content="([^"]+)"/)![1]);
@@ -142,13 +212,36 @@ test.describe("/workshops page", () => {
 
   test("title, description and main headline carry the drawing's wording", async ({ page }) => {
     await page.goto("/workshops");
-    await expect(page).toHaveTitle("לבנות מערכת וסוכן AI לעסק שלכם | סדנת קלוד קוד");
+    await expect(page).toHaveTitle("לבנות מערכת וסוכן AI לעסק שלכם | קורס קלוד קוד פרונטלי");
     await expect(page.locator('meta[name="description"]')).toHaveAttribute(
       "content",
-      "אני מלמד אתכם לבנות מערכת וסוכן AI לעסק שלכם. סדנת קלוד קוד פנים אל פנים בתל אביב, עד 10 משתתפים, לבעלי עסקים שרוצים לבנות בעצמם.",
+      "אני מלמד אתכם לבנות מערכת וסוכן AI לעסק שלכם. סדנת קלוד קוד לעסקים (Claude Code) פנים אל פנים בתל אביב, עד 10 משתתפים, למי שרוצה לבנות בעצמו.",
     );
     await expect(page.locator(".ws h1")).toHaveText("אני מלמד אתכם לבנות מערכת וסוכן AI לעסק שלכם");
     await expect(page.locator(".ws h1")).not.toContainText("ערב אחד");
+  });
+
+  test("title and description carry the search words", async ({ page }) => {
+    await page.goto("/workshops");
+    const title = await page.title();
+    const description = (await page.locator('meta[name="description"]').getAttribute("content"))!;
+    expect(title).toContain("קורס קלוד קוד פרונטלי");
+    expect(title).not.toContain("Claude");
+    for (const word of ["סדנת", "לעסקים", "עד 10 משתתפים"]) expect(description).toContain(word);
+    expect(`${title} ${description}`.match(/Claude Code/g)).toHaveLength(1);
+  });
+
+  test("the page serves one Course and one FAQPage whose questions equal the visible summaries", async ({ page }) => {
+    await page.goto("/workshops");
+    const blocks = (await page.locator('script[type="application/ld+json"]').allTextContents()).map(
+      (t) => JSON.parse(t) as { "@type": string; mainEntity?: { name: string }[] },
+    );
+    expect(blocks.map((b) => b["@type"])).toEqual(["ProfessionalService", "Course", "FAQPage"]);
+    /* With no cancellation terms the page shows the question over a "not decided" placeholder; the markup leaves it out. */
+    const shown = await page.locator(".ws summary").allTextContents();
+    expect(blocks[2]!.mainEntity!.map((q) => q.name)).toEqual(
+      shown.filter((q) => workshop.cancellation !== null || q !== cancelQuestion),
+    );
   });
 
   test("page is open to Google: index, follow", async ({ page }) => {

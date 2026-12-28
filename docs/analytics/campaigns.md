@@ -13,9 +13,24 @@ their link tolerance and posting volume. That is a map of where Alex
 self-promotes and how much each community will take, and this repo is public. It
 lives on his Mac at `~/.claude/fb-group-posts/targets.tsv`.
 
-## How reach is measured, proven on 2026-11-12
+## How reach is measured
 
-**By source plus landing page. No campaign tags are needed and none are added.**
+**One tagged link per channel.** Alex's words of 28 Dec 2026 ask for it
+(`docs/decisions/DECISIONS.md`, "2026-12-28"). For the workshop page:
+
+`https://handinhandai.com/workshops/?utm_source=<place>&utm_medium=<how>&utm_campaign=workshops`
+
+| `utm_source` | `utm_medium` |
+|---|---|
+| `facebook` | `wall`, `comment`, `group` |
+| `instagram` | `bio`, `story`, `dm` |
+| `whatsapp` | `dm`, `status`, `group` |
+
+A single group is told apart by a neutral code in the campaign
+(`utm_campaign=workshops-g01`); which group each code means stays off this repo.
+No such link has been created or published yet.
+
+### History: the reading of 2026-11-12, without tags
 
 The collector records the referring host, so a reader arriving from Facebook is
 counted as Facebook whether or not anything was tagged. The review on 2026-11-12,
@@ -33,10 +48,11 @@ was announcing. That is the whole measurement, and it needed nothing from Alex.
 
 The same review's Campaigns section read **"No rows in this window"** even though
 the link handed out in the replies carried `utm_campaign`. The tag added nothing
-a tag was supposed to add. **Do not propose tagged links for these posts again.**
-The recipe is: note the date the post went out, note which article it sends
-people to, then read sessions-from-Facebook and sessions-landing-on-that-article
-for the days after.
+a tag was supposed to add.
+
+On that day the recipe was: note the date the post went out, note which article
+it sends people to, then read sessions-from-Facebook and
+sessions-landing-on-that-article for the days after.
 
 ---
 
