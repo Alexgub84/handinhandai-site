@@ -1,0 +1,16 @@
+# handinhand
+
+> handinhand is a brand of Alex Guberman, Sole proprietor (Osek Patur) no. 323227199, based in Ramat Gan, Israel.
+
+We build custom AI systems for small and medium businesses: smart WhatsApp agents for customer service, lead management, appointment scheduling and follow-ups, as well as custom CRM and ERP systems.
+
+## Pages
+
+- [Home](https://handinhandai.com/)
+- [About](https://handinhandai.com/about/)
+- [Workshops](https://handinhandai.com/workshops/)
+- [Plumbing](https://handinhandai.com/plumbing/)
+- [Guides](https://handinhandai.com/articles/)
+- [Install a skill](https://handinhandai.com/install-skill/)
+- [Terms of Use](https://handinhandai.com/terms/)
+- [Privacy Policy](https://handinhandai.com/privacy-sasha/)
