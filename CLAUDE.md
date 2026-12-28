@@ -208,9 +208,11 @@ on the site. Its own header and footer.
   `workshop-signup-*` (submit, retry, fields, and `success` / `error-*`
   sections). Once `paymentUrl` is set, the card and closing buttons link to it
   and there is no form.
-- The form and its states are a basic design from the page's own styles, on
-  Alex's word of 24 Dec 2026; the drawing is still owed. Its words are
-  `signupText` in `src/data/workshops.ts`.
+- The form and its states are ported from the Claude Design drawing
+  (`local/design/workshop-page-v2`, `gen-311.py`), approved 28 Dec 2026 (#311).
+  The close button (`workshop-signup-close`) keeps what was typed. A long email
+  is repeated whole under its field only when the field cuts it off. Its words
+  are `signupText` in `src/data/workshops.ts`.
 - The phone bar button is not a purchase press: it only scrolls to the date
   list (`workshop-bar-to-dates`).
 - **The Hebrew comes from the Claude Design drawing**

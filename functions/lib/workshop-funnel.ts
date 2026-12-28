@@ -41,6 +41,7 @@ export const BUTTONS = [
   'workshops-video-build',
   'workshops-date',
   'workshop-buy-card',
+  'workshop-signup-close',
   'workshop-signup-field-name',
   'workshop-signup-field-phone',
   'workshop-signup-field-email',

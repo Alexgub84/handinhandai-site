@@ -104,23 +104,28 @@
 .ws .ws-evening--sold .ws-evening-text,
 .ws .ws-evening--sold .ws-evening-text b { color: #8b8fa6; }
 .ws .ws-paynote { font-size: 15px; text-align: center; color: #5f6480; }
-.ws .ws-thanks { display: flex; flex-direction: column; gap: 10px; padding: 20px 18px; border: 2px solid #25823a; border-radius: 14px; background: #eef6ef; font-size: 17px; line-height: 1.6; }
+.ws .ws-thanks { display: flex; flex-direction: column; gap: 10px; padding: 20px 18px; border: 2px solid #25823a; border-radius: 14px; background: #eef6ef; font-size: 17px; line-height: 1.6; outline: none; }
 .ws .ws-thanks-title { display: flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 800; color: #1d6b2f; line-height: normal; }
 .ws .ws-thanks-tick { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 50%; background: #25823a; color: #fff; }
 .ws .ws-thanks-lead { font-size: 18px; font-weight: 700; color: #12152a; line-height: 1.5; }
 .ws .ws-included { border-top: 1px solid #d9dbe4; padding-top: 16px; display: flex; flex-direction: column; gap: 12px; }
 .ws .ws-included > span { font-size: 17px; font-weight: 800; color: #12152a; }
 
-/* sign-up form (issue #306): basic, from the card's own values, not drawn yet */
+/* sign-up form (issues #306, #311): the drawing ported, approved 28 Dec 2026
+   (local/design/workshop-page-v2, gen-311.py) */
 .ws .ws-signup { display: flex; flex-direction: column; gap: 12px; }
+.ws .ws-signup-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .ws .ws-signup-title { font-size: 17px; font-weight: 800; color: #12152a; }
-.ws .ws-field { display: flex; flex-direction: column; gap: 6px; font-size: 16px; }
+.ws .ws-close { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; margin-inline-end: -10px; border: 0; border-radius: 10px; background: transparent; color: #12152a; cursor: pointer; }
+.ws .ws-close:disabled { opacity: 0.6; }
+.ws .ws-echo { display: block; font-size: 16px; line-height: 1.45; color: #5f6480; overflow-wrap: anywhere; text-align: left; }
+.ws .ws-field { display: flex; flex-direction: column; gap: 6px; font-size: 16px; min-width: 0; }
 .ws .ws-field > label:not(.ws-consent) { font-weight: 700; color: #12152a; }
 .ws .ws-picked { font-size: 16px; color: #5f6480; }
-.ws .ws-field input:not([type="checkbox"]) { box-sizing: border-box; width: 100%; min-height: 48px; margin: 0; padding: 10px 14px; border: 1.5px solid #d9dbe4; border-radius: 12px; background: #fff; color: #12152a; font-family: inherit; font-size: 17px; }
+.ws .ws-field input:not([type="checkbox"]) { box-sizing: border-box; width: 100%; max-width: 100%; min-width: 0; min-height: 48px; margin: 0; padding: 10px 14px; border: 1.5px solid #d9dbe4; border-radius: 12px; background: #fff; color: #12152a; font-family: inherit; font-size: 17px; }
 .ws .ws-field input[type="email"],
 .ws .ws-field input[type="tel"] { text-align: end; }
-.ws .ws-field [aria-invalid="true"] { border-color: #b3372b; }
+.ws .ws-field input[aria-invalid="true"] { border-color: #b3372b; }
 .ws .ws-field input[type="checkbox"][aria-invalid="true"] { outline: 2px solid #b3372b; }
 .ws .ws-consent { display: flex; align-items: center; gap: 12px; min-height: 44px; line-height: 1.5; cursor: pointer; }
 .ws .ws-consent input { flex: none; margin: 0; width: 20px; height: 20px; accent-color: #25823a; font-size: 16px; }

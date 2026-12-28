@@ -63,6 +63,8 @@ export const takeHome = {
 /** The words of the sign-up form and its states (issue #306). Not in the drawing yet. */
 export const signupText = {
   title: "פרטים להרשמה",
+  /* Read by screen readers only: the close button is an icon. */
+  close: "סגירה",
   labels: {
     name: "שם מלא",
     phone: "טלפון נייד",

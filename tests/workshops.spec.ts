@@ -273,6 +273,7 @@ test.describe("/workshops page", () => {
       "workshops-examples",
       ...["2026-12-27", "2026-12-30", "2027-01-06", "2027-01-13"].map((d) => `workshops-date-${d}`),
       "workshop-buy-card-2026-12-30",
+      "workshop-signup-close",
       ...["name", "phone", "email", "consent"].map((f) => `workshop-signup-field-${f}`),
       "workshop-signup-privacy",
       "workshop-signup-submit-2026-12-30",
@@ -461,6 +462,10 @@ test.describe("/workshops page", () => {
       await expect(error(page, name)).toBeVisible();
       await expect(field(page, name)).toHaveAttribute("aria-invalid", "true");
     }
+    // The drawn red border, on the text fields; the checkbox takes an outline.
+    for (const name of ["name", "phone", "email"]) {
+      await expect(field(page, name)).toHaveCSS("border-top-color", "rgb(179, 55, 43)");
+    }
     await expect(field(page, "name")).toBeFocused();
     expect(posted).toEqual([]);
   });
@@ -538,6 +543,81 @@ test.describe("/workshops page", () => {
     const wa = page.locator('#seat a[href*="wa.me"]');
     await expect(wa).toHaveText("כתבו לי בוואטסאפ");
     await expect(wa).toHaveAttribute("data-track", "workshop-ask-thanks");
+  });
+
+  test("after a keyboard send the success box has no outline", async ({ page }) => {
+    await mockCheckout(page, DONE);
+    await openForm(page);
+    await submit(page).focus();
+    await page.keyboard.press("Enter");
+    await expect(success(page)).toBeFocused();
+    await expect(success(page)).toHaveCSS("outline-style", "none");
+  });
+
+  test("a long address is shown whole under its field", async ({ page }) => {
+    const long = "dana.levi.studio.design@example-mail.co.il";
+    await openForm(page);
+    await field(page, "email").fill(long);
+    const echo = page.locator("[data-ws-email-echo]");
+    await expect(echo).toBeVisible();
+    await expect(echo).toHaveText(long);
+    await expect(echo).toHaveAttribute("aria-hidden", "true");
+    expect(await echo.evaluate((e) => e.scrollWidth <= e.clientWidth)).toBe(true);
+    await field(page, "email").fill("a@b.co");
+    await expect(echo).toBeHidden();
+  });
+
+  const close = (page: Page) => page.locator('[data-track="workshop-signup-close"]');
+
+  test("the open form closes and reopens with what was typed", async ({ page }) => {
+    const posted = await mockCheckout(page, DONE);
+    await openForm(page);
+    await field(page, "consent").uncheck();
+    await submit(page).click();
+    await expect(error(page, "consent")).toBeVisible();
+    await expect(close(page)).toHaveAttribute("aria-label", "סגירה");
+    const box = (await close(page).boundingBox())!;
+    expect([box.width, box.height]).toEqual([44, 44]);
+    await close(page).click();
+    await expect(form(page)).toBeHidden();
+    await expect(buy(page, "card")).toBeVisible();
+    await expect(buy(page, "card")).toBeFocused();
+    await expect(page.locator(".ws-bar")).toBeVisible();
+    expect(posted).toEqual([]);
+    await buy(page, "card").click();
+    await expect(field(page, "name")).toHaveValue("Test Person");
+    await expect(field(page, "phone")).toHaveValue("050-1234567");
+    await expect(field(page, "email")).toHaveValue("test@example.com");
+    await expect(error(page, "consent")).toBeVisible();
+  });
+
+  test("closing after the picked date filled up moves the pick to the next open one", async ({ page }) => {
+    await mockCheckout(page, { status: 409, json: { error: "this date is full" } });
+    await openForm(page);
+    await submit(page).click();
+    await expect(error(page, "full")).toBeVisible();
+    await close(page).click();
+    await expect(page.locator('input[value="2027-01-06"]')).toBeChecked();
+    await expect(page.locator('input[value="2026-12-30"]')).toBeDisabled();
+    await expect(buy(page, "card")).toHaveAttribute("data-track", "workshop-buy-card-2027-01-06");
+    await buy(page, "card").click();
+    await expect(dateLine(page)).toContainText("יום רביעי 6.1");
+    await expect(error(page, "full")).toBeHidden();
+  });
+
+  test("close is off while the form is sending", async ({ page }) => {
+    let release = (): void => {};
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    await page.route("**/api/workshops/checkout", async (route) => {
+      await gate;
+      await route.fulfill({ status: 503, json: { error: "no" } });
+    });
+    await openForm(page);
+    await submit(page).click();
+    await expect(close(page)).toBeDisabled();
+    await expect(close(page)).toHaveCSS("opacity", "0.6");
+    release();
+    await expect(close(page)).toBeEnabled();
   });
 
   test("while sending the button is off and a second press sends nothing", async ({ page }) => {
