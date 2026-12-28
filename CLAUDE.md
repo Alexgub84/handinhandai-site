@@ -592,6 +592,13 @@ Nothing on the page talks to anyone but this domain. The chain is
   limit. On any fetch failure, non-200, or no matching asset, the dashboard
   renders a dash and a short note instead of blocking the rest of the page —
   same fail-soft contract as a D1 query failure.
+- **The /workshops card (issue #336).** "Workshops funnel" on `/stats`: arrived
+  and sources, reach and median dwell per section in page order, scroll depth,
+  sign-up (opened the form, pressed send, sent, errors) and presses per button,
+  zero included, date endings removed. The lists are hand-kept in
+  `functions/lib/workshop-funnel.ts`: **a new section or button on the page goes
+  there**, or `workshop-funnel.test.ts` fails. A label not in the list shows
+  under "Other presses"; a section not in it is not counted.
 - **Bindings:** the D1 binding `ANALYTICS_DB` is committed in `wrangler.toml`
   (top-level for production, `[env.preview.d1_databases]` for preview) — that
   file is the source of truth, Cloudflare rebuilds the dashboard's binding

@@ -12,6 +12,7 @@
 
 import { formatDownloadCount, sumDownloads } from './lib/github-releases.mjs';
 import { authorised, escape, notFound, PAGE_STYLE } from './lib/private-page.ts';
+import { BUTTON_SQL, renderWorkshopCard, SIGNUP_SQL, WORKSHOP_PATH } from './lib/workshop-funnel.ts';
 
 interface Env {
   ANALYTICS_DB?: D1Database;
@@ -386,6 +387,8 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
   /** Escapes a static, hardcoded (never user-supplied) SQL string literal. */
   const sqlStr = (value: string): string => `'${value.replace(/'/g, "''")}'`;
   const GUIDE_PATHS_SQL = GUIDES.map((guide) => sqlStr(guide.path)).join(', ');
+  // Arrived, sources and per-section reach are asked for /workshops too (issue #336).
+  const PAGE_PATHS_SQL = `${GUIDE_PATHS_SQL}, ${sqlStr(WORKSHOP_PATH)}`;
 
   try {
     const [
@@ -406,6 +409,9 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
       guideClicked,
       guideSources,
       guidePartsStats,
+      workshopDepth,
+      workshopPresses,
+      workshopSignup,
       downloadCounts,
     ] = await Promise.all([
       rowsOf(db, `SELECT MAX(ts) AS last_ts FROM events WHERE env = 'live' OR env IS NULL OR ?1 = 1`, previewParam),
@@ -528,7 +534,7 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
         db,
         `SELECT path, COUNT(DISTINCT session) AS n
            FROM events
-          WHERE type = 'view' AND path IN (${GUIDE_PATHS_SQL}) AND day >= date('now', ?1) AND ${ENV_CLAUSE}
+          WHERE type = 'view' AND path IN (${PAGE_PATHS_SQL}) AND day >= date('now', ?1) AND ${ENV_CLAUSE}
           GROUP BY path`,
         since,
         previewParam,
@@ -564,7 +570,7 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
                 COUNT(DISTINCT session) AS sessions
            FROM events
           WHERE type = 'view' AND day >= date('now', ?1) AND ${ENV_CLAUSE}
-            AND path IN (${GUIDE_PATHS_SQL})
+            AND path IN (${PAGE_PATHS_SQL})
           GROUP BY path, source ORDER BY path, sessions DESC`,
         since,
         previewParam,
@@ -593,7 +599,7 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
         `WITH reach_scoped AS (
            SELECT path, section AS part, session
              FROM events
-            WHERE type = 'section' AND path IN (${GUIDES.map((guide) => sqlStr(guide.path)).join(', ')})
+            WHERE type = 'section' AND path IN (${PAGE_PATHS_SQL})
               AND day >= date('now', ?1) AND ${ENV_CLAUSE}
             GROUP BY path, section, session
          ),
@@ -602,7 +608,7 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
                   ROW_NUMBER() OVER (PARTITION BY path, section ORDER BY MAX(value)) AS rn,
                   COUNT(*) OVER (PARTITION BY path, section) AS cnt
              FROM events
-            WHERE type = 'section' AND path IN (${GUIDES.map((guide) => sqlStr(guide.path)).join(', ')})
+            WHERE type = 'section' AND path IN (${PAGE_PATHS_SQL})
               AND value > 0 AND day >= date('now', ?1) AND ${ENV_CLAUSE}
             GROUP BY path, section, session
          )
@@ -612,6 +618,40 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
                     AND d.rn IN ((d.cnt + 1) / 2, (d.cnt + 2) / 2)) AS median_seconds
            FROM reach_scoped r
           GROUP BY r.path, r.part`,
+        since,
+        previewParam,
+      ),
+      // The /workshops card (issue #336).
+      rowsOf(
+        db,
+        `SELECT bucket, COUNT(*) AS sessions FROM (
+           SELECT CASE
+                    WHEN MAX(value) >= 90 THEN '90-100%'
+                    WHEN MAX(value) >= 75 THEN '75-89%'
+                    WHEN MAX(value) >= 50 THEN '50-74%'
+                    WHEN MAX(value) >= 25 THEN '25-49%'
+                    ELSE '0-24%'
+                  END AS bucket
+             FROM events WHERE type = 'depth' AND path = ${sqlStr(WORKSHOP_PATH)}
+              AND day >= date('now', ?1) AND ${ENV_CLAUSE} GROUP BY session)
+          GROUP BY bucket`,
+        since,
+        previewParam,
+      ),
+      rowsOf(
+        db,
+        `SELECT ${BUTTON_SQL} AS button, COUNT(*) AS presses, COUNT(DISTINCT session) AS sessions
+           FROM events
+          WHERE type = 'click' AND path = ${sqlStr(WORKSHOP_PATH)} AND day >= date('now', ?1) AND ${ENV_CLAUSE}
+          GROUP BY button ORDER BY presses DESC`,
+        since,
+        previewParam,
+      ),
+      rowsOf(
+        db,
+        `SELECT ${SIGNUP_SQL}
+           FROM events
+          WHERE type = 'click' AND path = ${sqlStr(WORKSHOP_PATH)} AND day >= date('now', ?1) AND ${ENV_CLAUSE}`,
         since,
         previewParam,
       ),
@@ -671,6 +711,27 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
               ),
         parts,
       };
+    });
+
+    const workshopCard = renderWorkshopCard({
+      arrived: guideCount(guideArrived, WORKSHOP_PATH),
+      sources: guideSources
+        .filter((row) => row.path === WORKSHOP_PATH)
+        .map((row) => ({ source: String(row.source), sessions: num(row.sessions) })),
+      sections: new Map(
+        guidePartsStats
+          .filter((row) => row.path === WORKSHOP_PATH)
+          .map((row) => [
+            String(row.part),
+            { reach: num(row.reach), medianSeconds: row.median_seconds == null ? null : num(row.median_seconds) },
+          ]),
+      ),
+      depth: new Map(workshopDepth.map((row) => [String(row.bucket), num(row.sessions)])),
+      presses: new Map(
+        workshopPresses.map((row) => [String(row.button), { presses: num(row.presses), sessions: num(row.sessions) }]),
+      ),
+      opened: num(workshopSignup[0]?.opened ?? 0),
+      pressedSend: num(workshopSignup[0]?.pressed ?? 0),
     });
 
     // The honest-failure signal (issue #117): a binding that silently stops
@@ -753,6 +814,8 @@ ${PAGE_STYLE}
     }%"></div><span>${share(num(steps.opened_whatsapp))}</span></div>
   </div>
 </section>
+
+${workshopCard}
 
 <div class="grid">
   ${barTable('Traffic sources', sources, 'source', 'sessions', 'No sessions in this window.')}

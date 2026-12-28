@@ -1,14 +1,14 @@
 // Test helper (not a route): a thin D1 adapter over an in-memory SQLite holding
-// the real registrations schema.
+// a real schema from db/, the registrations one unless told otherwise.
 
 import { readFileSync } from 'node:fs';
 import { DatabaseSync, type SQLInputValue } from 'node:sqlite';
 
-const SCHEMA = readFileSync(new URL('../../db/registrations-schema.sql', import.meta.url), 'utf8');
+const REGISTRATIONS_SCHEMA = new URL('../../db/registrations-schema.sql', import.meta.url);
 
-export function fakeDb(): { d1: D1Database; rows: () => Record<string, unknown>[]; exec: (sql: string) => void } {
+export function fakeDb(schema: URL = REGISTRATIONS_SCHEMA): { d1: D1Database; rows: () => Record<string, unknown>[]; exec: (sql: string) => void } {
   const sqlite = new DatabaseSync(':memory:');
-  sqlite.exec(SCHEMA);
+  sqlite.exec(readFileSync(schema, 'utf8'));
   const d1 = {
     prepare: (sql: string) => {
       const statement = (args: SQLInputValue[]) => ({
