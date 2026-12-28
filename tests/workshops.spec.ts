@@ -111,7 +111,7 @@ test.describe("course markup is built from the data", () => {
       courseMode: "Onsite",
       startDate: "2026-12-30T17:00:00+02:00",
       endDate: "2026-12-30T21:00:00+02:00",
-      instructor: { "@type": "Person", "@id": "https://handinhandai.com/about#person", name: expect.any(String), url: "https://handinhandai.com/about" },
+      instructor: { "@type": "Person", "@id": "https://handinhandai.com/about#person", name: expect.any(String), url: "https://handinhandai.com/about", sameAs: ["https://www.facebook.com/alex.guberman.1", "https://x.com/AlexGuberman", "https://github.com/Alexgub84"] },
       location: { "@type": "Place", name: "רחוב 1, תל אביב", address: "רחוב 1, תל אביב" },
       maximumAttendeeCapacity: 8,
       offers: {
@@ -241,7 +241,7 @@ test.describe("/workshops page", () => {
     const blocks = (await page.locator('script[type="application/ld+json"]').allTextContents()).map(
       (t) => JSON.parse(t) as { "@type": string; mainEntity?: { name: string }[] },
     );
-    expect(blocks.map((b) => b["@type"])).toEqual(["ProfessionalService", "Course", "FAQPage"]);
+    expect(blocks.map((b) => b["@type"])).toEqual(["ProfessionalService", "Course", "FAQPage", "BreadcrumbList"]);
     /* With no cancellation terms the page shows the question over a "not decided" placeholder; the markup leaves it out. */
     const shown = await page.locator(".ws summary").allTextContents();
     expect(blocks[2]!.mainEntity!.map((q) => q.name)).toEqual(

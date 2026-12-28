@@ -467,3 +467,21 @@ Reading (manager): (1) and (2) are issue 336. (3) is a new issue; the line is a 
 Alex, 28 Dec 2026, verbatim: "Approve"
 Context: his reply to the open question, repeated to him in full the same day: "The sign-up form drawing at https://claude.ai/artifact/Bi7ydk57D2jA9eCXFxu8ej: reply approve / change." (issue 311; six states, phone and desktop).
 Ruling (his): the drawing is approved as drawn. The form on /workshops is built from it, nothing next to it. The scrolling effect (issue 333) is still unanswered.
+
+## 2026-12-28 (sixth), whatever is left gets an issue
+Alex, 28 Dec 2026, verbatim: "I don't understand what still wait for me. So, but anyway, if there's something left, open the issue."
+Ruling (his): every piece left over from this session's work that has no issue gets one; pieces that belong to an open issue are written into it. The open question on the scrolling effect (issue 333) was not understood as asked; it is explained again in plain facts and stays his to answer.
+
+## 2026-12-28 (seventh), review an outside audit of the site and its sender's advice
+Alex, 28 Dec 2026, verbatim: "Review this"
+Context: he forwarded a Hebrew message from a person who ran an automated audit of handinhandai.com (Coolest.Agency, 10 pages, score 89) and advised: add an FAQ with the questions customers search, and take search phrases from Google's Keyword Planner first, never from Claude's invention.
+Reading (manager): a review only; nothing is built and no issue is opened on this instruction. Each audit finding is checked against the live site and reported as true, wrong or not relevant, with a recommendation. Checked live the same day: no sameAs, no WebSite markup, no breadcrumb markup on any page; two H1 on /about, /terms and /privacy-sasha; no accessibility statement and no link to one; /llms.txt answers 404. The audit's "no analytics installed" is wrong for this site (first-party analytics, no third-party script, by decision). Keyword Planner was already named as the missing instrument in docs/seo/traffic-setup-second-opinion.md and needs his Google Ads sign-in.
+
+## 2026-12-28 (eighth), fix the true audit findings
+Alex, 28 Dec 2026, verbatim: "Answer to your question on the audit findings: fix."
+Context: his reply to "fix the true findings or leave them? The technical ones would go into issue 343. The accessibility statement would get a new issue, starting with a check of whether the exemption applies to you."
+Ruling (his): fix. Into issue 343: social profile links for Google (sameAs), the site-name details (WebSite), breadcrumbs on inner pages, one main heading on /about, /terms and /privacy-sasha, an llms.txt file. A new issue for the accessibility statement, starting with the exemption check. The two pale homepage texts are a change of look and go through Claude Design. Not acted on: third-party analytics or ad tags, the audit's opinions on the headline and the story.
+
+## 2026-12-28 (ninth), walk the live site as a business owner who needs the workshop
+Alex, 28 Dec 2026, spoken on a call, as transcribed (speech recognition; "Cloud Code" is Claude Code): "I need you to open the site. To walk over it in different scenarios. And to think like you business owner. And review two things. One, information that you see. And what's missing for you as business owner. So you say like, oh my God, I need this workshop. And business owner that I expect is the person who like doing stuff with Cloud Code, but needs some help and willing to pay. And I need you to cover what's missing and then deliver to me. Then I ask you, so what is your recommendation?"
+Reading (manager): a review of the live site, nothing built. The visitor: a business owner who already does things with Claude Code, needs help and is willing to pay. Report what information he sees and what is missing for him to say he needs this workshop. No recommendation until he asks for it. The report is read aloud on a call, so it opens with the result.

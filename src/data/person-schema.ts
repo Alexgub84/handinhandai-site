@@ -1,10 +1,10 @@
+import { SOCIAL_PROFILES } from "@/data/organization-schema";
 import { legal } from "@/data/site-contact";
 
 /**
  * Shared JSON-LD identity for the author, same `@id` everywhere an article
- * points at it (`author.@id` in `article-schema.ts`). `sameAs` is omitted —
- * same precedent as `organization-schema.ts`: no verified social profile URL
- * exists anywhere in the repo, and issue #74's ruling forbids inventing one.
+ * points at it (`author.@id` in `article-schema.ts`). `sameAs` is the same
+ * list the business entity carries (`organization-schema.ts`, issue #343).
  */
 export interface PersonSchemaBase {
   "@context": "https://schema.org";
@@ -12,6 +12,7 @@ export interface PersonSchemaBase {
   "@id": string;
   name: string;
   url: string;
+  sameAs: string[];
 }
 
 export function buildPersonSchema(siteOrigin: string): PersonSchemaBase {
@@ -22,5 +23,6 @@ export function buildPersonSchema(siteOrigin: string): PersonSchemaBase {
     "@id": `${origin}/about#person`,
     name: legal.legalName.he,
     url: `${origin}/about`,
+    sameAs: SOCIAL_PROFILES,
   };
 }

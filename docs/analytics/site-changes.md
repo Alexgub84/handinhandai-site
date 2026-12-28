@@ -33,6 +33,21 @@ mergedAt`.
 
 ---
 
+## 2026-12-28: one main heading on the legal pages, and /llms.txt (#343)
+
+On `/about`, `/terms` and `/privacy-sasha` the English heading is no longer a
+second h1; the pages look the same. `/llms.txt` is new.
+
+**Numbers it should move:** none expected.
+
+## 2026-12-28: structured data for profiles, site name and breadcrumbs (#343)
+
+The business and person markup name Alex's Facebook, X and GitHub profiles, the
+homepage names the site, and inner pages carry a BreadcrumbList. Structured data
+only; nothing visible changed.
+
+**Numbers it should move:** none expected.
+
 ## 2026-12-28: the /workshops sign-up form takes its drawn look (#311)
 
 The open form now has a close button (new label `workshop-signup-close`), a long

@@ -3,6 +3,7 @@ import Layout from '@layouts/Layout.astro';
 import { defaultLang } from '@i18n/ui';
 import { legal, siteContact } from '@/data/site-contact';
 import { buildPersonSchema } from '@/data/person-schema';
+import { serializeJsonLd } from '@/data/organization-schema';
 
 const SITE_FALLBACK = 'https://handinhandai.com';
 const siteOrigin = Astro.site?.toString().replace(/\/$/, '') || SITE_FALLBACK;
@@ -14,7 +15,7 @@ const personSchema = buildPersonSchema(siteOrigin);
   title="אודות handinhand"
   description="אודות handinhand — מערכות AI מותאמות לעסקים קטנים ובינוניים, ופרטי ההתקשרות הרשמיים של העסק."
 >
-  <script type="application/ld+json" set:html={JSON.stringify(personSchema)} />
+  <script type="application/ld+json" set:html={serializeJsonLd(personSchema)} />
   <article class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
     <section dir="rtl" class="policy">
       <h1 class="text-3xl sm:text-4xl font-bold text-gray-900 mb-6">אודות handinhand</h1>
@@ -37,7 +38,7 @@ const personSchema = buildPersonSchema(siteOrigin);
     <hr class="my-12 border-gray-200" />
 
     <section dir="ltr" class="policy">
-      <h1 class="text-3xl sm:text-4xl font-bold text-gray-900 mb-6">About handinhand</h1>
+      <div role="heading" aria-level="2" class="text-3xl sm:text-4xl font-bold text-gray-900 mb-6">About handinhand</div>
 
       <p>handinhand is a brand of {legal.legalName.en}, {legal.osekType.en} no. {legal.osekNumber}, based in {legal.city.en}, Israel.</p>
 
