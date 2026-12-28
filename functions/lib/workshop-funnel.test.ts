@@ -55,7 +55,9 @@ const card = (html: string): string => {
 
 /** The number cells of the row with this label, or null when there is no such row. */
 const row = (html: string, label: string): string[] | null => {
-  const found = html.match(new RegExp(`<tr><td class="label">${label}</td>((?:<td class="num">[^<]*</td>)+)</tr>`));
+  // A shortened cell carries the full name as its title.
+  const cell = `<td class="label"(?: title="${label}">[^<]*|>${label})</td>`;
+  const found = html.match(new RegExp(`<tr>${cell}((?:<td class="num">[^<]*</td>)+)</tr>`));
   return found ? [...found[1]!.matchAll(/>([^<]*)<\/td>/g)].map((m) => m[1]!) : null;
 };
 
@@ -88,10 +90,10 @@ test('the workshop card reports arrived, reach in page order, depth and presses'
   assert.deepEqual(row(html, 'facebook'), ['2']);
   assert.deepEqual(row(html, 'direct'), ['1']);
 
-  assert.deepEqual(row(html, 'workshop-hero'), ['2', '67%', '3']);
-  assert.deepEqual(row(html, 'workshop-teacher'), ['2', '67%', '-']);
-  assert.deepEqual(row(html, 'workshop-closing'), ['1', '33%', '-']);
-  const order = SECTIONS.map((s) => html.indexOf(`>${s}</td>`));
+  assert.deepEqual(row(html, 'workshop-hero'), ['2 (67%)', '3']);
+  assert.deepEqual(row(html, 'workshop-teacher'), ['2 (67%)', '-']);
+  assert.deepEqual(row(html, 'workshop-closing'), ['1 (33%)', '-']);
+  const order = SECTIONS.map((s) => html.indexOf(`title="${s}"`));
   assert.deepEqual(order, [...order].sort((x, y) => x - y));
 
   assert.deepEqual(row(html, '90-100%'), ['1']);
@@ -99,20 +101,20 @@ test('the workshop card reports arrived, reach in page order, depth and presses'
   assert.deepEqual(row(html, '50-74%'), ['0']);
 
   // Two dates, one visitor: two presses, one session.
-  assert.deepEqual(row(html, 'workshop-buy-card'), ['2', '1', '33%']);
-  assert.deepEqual(row(html, 'workshop-buy-closing'), ['1', '1', '33%']);
+  assert.deepEqual(row(html, 'workshop-buy-card'), ['2', '1 (33%)']);
+  assert.deepEqual(row(html, 'workshop-buy-closing'), ['1', '1 (33%)']);
 
-  assert.deepEqual(row(html, 'opened the form'), ['2', '67%']);
-  assert.deepEqual(row(html, 'pressed send'), ['1', '33%']);
-  assert.deepEqual(row(html, 'sent'), ['1', '33%']);
+  assert.deepEqual(row(html, 'opened the form'), ['2 (67%)']);
+  assert.deepEqual(row(html, 'pressed send'), ['1 (33%)']);
+  assert.deepEqual(row(html, 'sent'), ['1 (33%)']);
 });
 
 test('a button nobody pressed shows 0, and the sign-up errors are listed', async (t) => {
   const html = card(await stats(t, [view('a'), reach('a', 'workshop-signup-error-phone')]));
-  assert.deepEqual(row(html, 'workshop-bar-to-dates'), ['0', '0', '0%']);
-  assert.deepEqual(row(html, 'workshops-faq-cancel'), ['0', '0', '0%']);
-  assert.deepEqual(row(html, 'workshop-signup-error-phone'), ['1', '100%']);
-  assert.deepEqual(row(html, 'workshop-signup-error-failed'), ['0', '0%']);
+  assert.deepEqual(row(html, 'workshop-bar-to-dates'), ['0', '0 (0%)']);
+  assert.deepEqual(row(html, 'workshops-faq-cancel'), ['0', '0 (0%)']);
+  assert.deepEqual(row(html, 'workshop-signup-error-phone'), ['1 (100%)']);
+  assert.deepEqual(row(html, 'workshop-signup-error-failed'), ['0 (0%)']);
 });
 
 test('preview rows are hidden until asked for', async (t) => {
@@ -124,22 +126,22 @@ test('preview rows are hidden until asked for', async (t) => {
   ];
   const hidden = card(await stats(t, events));
   assert.deepEqual(row(hidden, 'arrived'), ['0']);
-  assert.deepEqual(row(hidden, 'workshop-hero'), ['0', '-', '-']);
-  assert.deepEqual(row(hidden, 'workshop-buy-card'), ['0', '0', '-']);
+  assert.deepEqual(row(hidden, 'workshop-hero'), ['0', '-']);
+  assert.deepEqual(row(hidden, 'workshop-buy-card'), ['0', '0']);
   assert.deepEqual(row(hidden, '90-100%'), ['0']);
-  assert.deepEqual(row(hidden, 'opened the form'), ['0', '-']);
+  assert.deepEqual(row(hidden, 'opened the form'), ['0']);
 
   t.mock.restoreAll();
   const shown = card(await stats(t, events, '&preview=1'));
   assert.deepEqual(row(shown, 'arrived'), ['1']);
-  assert.deepEqual(row(shown, 'workshop-buy-card'), ['1', '1', '100%']);
+  assert.deepEqual(row(shown, 'workshop-buy-card'), ['1', '1 (100%)']);
 });
 
 test('no rows renders the card with zeros', async (t) => {
   const html = card(await stats(t, []));
   assert.deepEqual(row(html, 'arrived'), ['0']);
-  assert.deepEqual(row(html, 'workshop-closing'), ['0', '-', '-']);
-  assert.deepEqual(row(html, 'sent'), ['0', '-']);
+  assert.deepEqual(row(html, 'workshop-closing'), ['0', '-']);
+  assert.deepEqual(row(html, 'sent'), ['0']);
   assert.doesNotMatch(html, /Other presses/);
 });
 
@@ -147,7 +149,7 @@ test('an unknown label is shown under other, and presses on other pages are not'
   const html = card(
     await stats(t, [view('a'), press('a', 'old-button'), { ...press('a', 'elsewhere'), path: '/about' }]),
   );
-  assert.deepEqual(row(html.split('Other presses')[1] ?? '', 'old-button'), ['1', '1', '100%']);
+  assert.deepEqual(row(html.split('Other presses')[1] ?? '', 'old-button'), ['1', '1 (100%)']);
   assert.equal(row(html, 'elsewhere'), null);
 });
 
@@ -161,6 +163,13 @@ test('workshop visits leave the guide cards unchanged', async (t) => {
   t.mock.restoreAll();
   const after = guides(await stats(t, [...guide, ...VISITS]));
   assert.equal(after, before);
+});
+
+test('no table in the card is wider than a label and two numbers', async (t) => {
+  const html = card(await stats(t, [...VISITS, press('a', 'old-button')]));
+  const widths = [...html.matchAll(/<tr>.*?<\/tr>/g)].map((m) => m[0].split('<td').length - 1);
+  assert.ok(widths.length > 40);
+  assert.equal(Math.max(...widths), 3);
 });
 
 /* The card's lists are kept by hand; this is what notices the page moving on. */

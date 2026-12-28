@@ -89,8 +89,16 @@ export interface WorkshopCardData {
   readonly pressedSend: number;
 }
 
-const tr = (label: string, ...cells: Array<string | number>): string =>
-  `<tr><td class="label">${escape(label)}</td>${cells.map((c) => `<td class="num">${escape(c)}</td>`).join('')}</tr>`;
+// A phone has room for one short label and two numbers; the full name is the title.
+const MAX_LABEL = 22;
+
+const tr = (label: string, ...cells: Array<string | number>): string => {
+  const plain = label.replace(/^workshops?-(signup-)?/, '');
+  const short = plain.length > MAX_LABEL ? `${plain.slice(0, MAX_LABEL - 1)}…` : plain;
+  const title = short === label ? '' : ` title="${escape(label)}"`;
+  const nums = cells.map((c) => `<td class="num">${escape(c)}</td>`).join('');
+  return `<tr><td class="label"${title}>${escape(short)}</td>${nums}</tr>`;
+};
 
 const table = (title: string, heads: string[], rows: string[]): string => {
   const head = heads.map((h, i) => `<td class="${i ? 'num' : 'label'}"><b>${h}</b></td>`).join('');
@@ -98,13 +106,15 @@ const table = (title: string, heads: string[], rows: string[]): string => {
 };
 
 export function renderWorkshopCard(data: WorkshopCardData): string {
-  const share = (n: number): string => (data.arrived ? `${Math.round((n / data.arrived) * 100)}%` : '-');
+  /** The count with its share of arrived; with nobody arrived, the count alone. */
+  const withShare = (n: number): string =>
+    data.arrived ? `${n} (${Math.round((n / data.arrived) * 100)}%)` : `${n}`;
   const reachOf = (id: string): number => data.sections.get(id)?.reach ?? 0;
   const pressRow = (label: string): string => {
     const p = data.presses.get(label);
-    return tr(label, p?.presses ?? 0, p?.sessions ?? 0, share(p?.sessions ?? 0));
+    return tr(label, p?.presses ?? 0, withShare(p?.sessions ?? 0));
   };
-  const pressHeads = ['Button', 'Presses', 'Sessions', '% of arrived'];
+  const pressHeads = ['Button', 'Presses', 'Sessions (%)'];
   const known = new Set<string>(BUTTONS);
   const other = [...data.presses.keys()].filter((label) => !known.has(label));
 
@@ -115,8 +125,8 @@ export function renderWorkshopCard(data: WorkshopCardData): string {
   ${table('Came from', ['Source', 'Sessions'], data.sources.map((s) => tr(s.source, s.sessions)))}
   ${table(
     'Reached, in page order',
-    ['Section', 'Sessions', '% of arrived', 'Median s'],
-    SECTIONS.map((id) => tr(id, reachOf(id), share(reachOf(id)), data.sections.get(id)?.medianSeconds ?? '-')),
+    ['Section', 'Sessions (%)', 'Median s'],
+    SECTIONS.map((id) => tr(id, withShare(reachOf(id)), data.sections.get(id)?.medianSeconds ?? '-')),
   )}
   ${table(
     'How far they scrolled',
@@ -125,13 +135,13 @@ export function renderWorkshopCard(data: WorkshopCardData): string {
   )}
   ${table(
     'Sign-up',
-    ['Step', 'Sessions', '% of arrived'],
+    ['Step', 'Sessions (%)'],
     [
       ['opened the form', data.opened] as const,
       ['pressed send', data.pressedSend] as const,
       ['sent', reachOf(SUCCESS_SECTION)] as const,
       ...SIGNUP_ERRORS.map((id) => [id, reachOf(id)] as const),
-    ].map(([label, n]) => tr(label, n, share(n))),
+    ].map(([label, n]) => tr(label, withShare(n))),
   )}
   ${table('Buttons', pressHeads, BUTTONS.map(pressRow))}
   ${other.length ? table('Other presses', pressHeads, other.map(pressRow)) : ''}
