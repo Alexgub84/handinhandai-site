@@ -501,3 +501,8 @@ Reading (manager): the page says he can come with what he started; Alex looks at
 Alex, 29 Dec 2026, typed, verbatim: "OK, complete the work you need to complete. I didn't follow up. What did you do?"
 Context: his reply to the report that the changed drawing of the workshop page (issue 346) is ready, with the reply words approve / change, and to a one-line reminder that the drawing waits for his look.
 Reading (manager): go ahead without his look. The live /workshops page is built from the Claude Design drawing as it stands (local/design/workshop-page-v3, version of 29 Dec), nothing added and nothing changed beyond it. This replaces the manager's line in entry eleventh of 28 Dec that nothing reaches the site before he sees the drawing. Buttons, dates, places and seat wording stay exactly as they are. The "when set" board (real screen, film, participant's words) is not built: those things do not exist yet.
+
+## 2026-12-29 (second), the page may be improved, he reviews it later; review the analytics of the workshop page
+Alex, 29 Dec 2026, typed, verbatim: "OK. You can improve it. I see it later. I don't like some stuff, but we'll review it later, and I wanted to review analytics if anybody already arrived to this page."
+Context: his reply after being told the live workshop page is being built from the drawing without his look.
+Reading (manager): the build continues and goes live. He does not like some things in it (not named); they wait for a review with him later, nothing is guessed or changed on that account now. Asked now: a read-only report of whether anybody arrived at /workshops, from the site's own analytics.
