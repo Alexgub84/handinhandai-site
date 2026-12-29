@@ -225,7 +225,7 @@ test.describe("/workshops page", () => {
     await expect(page).toHaveTitle("לבנות מערכת וסוכן AI לעסק שלכם | קורס קלוד קוד פרונטלי");
     await expect(page.locator('meta[name="description"]')).toHaveAttribute(
       "content",
-      "אני מלמד אתכם לבנות מערכת וסוכן AI לעסק שלכם. סדנת קלוד קוד לעסקים (Claude Code) פנים אל פנים בתל אביב, עד 10 משתתפים, למי שרוצה לבנות בעצמו.",
+      "אני מלמד אתכם לבנות מערכת וסוכן AI לעסק שלכם. סדנת קלוד קוד לעסקים (Claude Code) פנים אל פנים בתל אביב, עד 8 משתתפים, למי שרוצה לבנות בעצמו.",
     );
     await expect(page.locator(".ws h1")).toHaveText("אני מלמד אתכם לבנות מערכת וסוכן AI לעסק שלכם");
     await expect(page.locator(".ws h1")).not.toContainText("ערב אחד");
@@ -237,7 +237,7 @@ test.describe("/workshops page", () => {
     const description = (await page.locator('meta[name="description"]').getAttribute("content"))!;
     expect(title).toContain("קורס קלוד קוד פרונטלי");
     expect(title).not.toContain("Claude");
-    for (const word of ["סדנת", "לעסקים", "עד 10 משתתפים"]) expect(description).toContain(word);
+    for (const word of ["סדנת", "לעסקים", "עד 8 משתתפים"]) expect(description).toContain(word);
     expect(`${title} ${description}`.match(/Claude Code/g)).toHaveLength(1);
   });
 
@@ -829,7 +829,7 @@ test.describe("/workshops page", () => {
 
   test("the top and the sections read as drawn", async ({ page }) => {
     await open(page);
-    await expect(page.locator(".ws-kicker")).toHaveText("סדנת בוטיק, עד 10");
+    await expect(page.locator(".ws-kicker")).toHaveText("סדנת בוטיק, עד 8");
     await expect(page.locator(".ws-lead")).toHaveText("למי שהתחיל לבנות עם קלוד קוד ונתקע וגם למי שעוד לא התחיל. סדנה פנים אל פנים בתל אביב, מתחילים מבסיס לניהול לקוחות, לידים וסוכן AI בוואטסאפ ובונים ממנו.");
     await expect(page.locator(".ws-byline")).toHaveText("אלכס, מהנדס תוכנה ובעל בית תוכנה");
     await expect(page.locator(".ws-filter")).toHaveText("לבעלי עסקים שרוצים ללמוד ולבנות בעצמם");
@@ -873,7 +873,7 @@ test.describe("/workshops page", () => {
       "מה עוד עולה חוץ מהמחיר?",
       "ואם אצטרך לבטל?",
     ]);
-    await expect(page.locator(".ws-closing p").first()).toHaveText("סדנת בוטיק, עד 10");
+    await expect(page.locator(".ws-closing p").first()).toHaveText("סדנת בוטיק, עד 8");
   });
 
   test("an owner who already started reads the new question first, on the page and in the markup", async ({ page }) => {
@@ -1005,7 +1005,7 @@ test.describe("/workshops page", () => {
   test("group size and the four steps with their terms", async ({ page }) => {
     await open(page);
     const seats = page.locator("#seat dl > div", { hasText: "כמה מקומות" }).locator("dd");
-    await expect(seats).toHaveText("עד 10 משתתפים");
+    await expect(seats).toHaveText("עד 8 משתתפים");
     await expect(seats.locator(".ws-todo")).toHaveCount(0);
     await expect(page.locator("#seat .ws-included li")).toHaveText([
       "מפגש הכנה אונליין, שעה (חובה)",
@@ -1019,7 +1019,7 @@ test.describe("/workshops page", () => {
     await expect(stops).toHaveCount(4);
     await expect(stops.locator("h3")).toHaveText([
       "מפגש הכנה אונליין, שעה חובה",
-      "הסדנה, פנים אל פנים, עד 10",
+      "הסדנה, פנים אל פנים, עד 8",
       "שעה אחד על אחד, אונליין",
       "קהילת וואטסאפ לבעלי עסקים שבונים לעצמם",
     ]);
