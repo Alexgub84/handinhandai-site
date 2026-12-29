@@ -85,6 +85,11 @@ const nav = [
   ["how", "evening", "איך זה עובד"],
   ["faq", "faq", "שאלות"],
 ];
+const stuck = [
+  "המערכת עובדת ואז עדכון קטן שובר משהו",
+  "המסך הראשון לא היה החלק הקשה, הקושי התחיל כשהכנסתם נתונים אמיתיים",
+  "אתם לא בטוחים שאפשר לסמוך על מה שבניתם ושבניתם נכון מהתחלה",
+];
 const fits = [
   { icon: icons.check, tone: "ws-yes", text: "לא צריך לדעת לכתוב קוד" },
   { icon: icons.check, tone: "ws-yes", text: "צריך לדעת להסביר מה העסק צריך ולהתיישב ללמוד" },
@@ -134,7 +139,7 @@ const videos = {
         <div class="ws-hero-head">
           <span class="ws-kicker">{kicker}</span>
           <h1>אני מלמד אתכם לבנות מערכת וסוכן&nbsp;AI לעסק שלכם</h1>
-          <p class="ws-lead">סדנה פנים אל פנים בתל אביב. מתחילים מבסיס לניהול לקוחות, לידים וסוכן AI בוואטסאפ ובונים ממנו עם קלוד קוד.</p>
+          <p class="ws-lead">למי שהתחיל לבנות עם קלוד קוד ונתקע וגם למי שעוד לא התחיל. סדנה פנים אל פנים בתל אביב, מתחילים מבסיס לניהול לקוחות, לידים וסוכן AI בוואטסאפ ובונים ממנו.</p>
         </div>
         <div class="ws-hero-visual">
           <div aria-hidden="true" class="ws-circle"></div>
@@ -156,6 +161,11 @@ const videos = {
         <section id="who" data-track-section="workshop-who">
           <h2 class="ws-h2">למי זה מתאים</h2>
           <p class="ws-text">לבעלי עסקים שרוצים לבנות לעצמם עם קלוד קוד ומוכנים קודם כל ללמוד.</p>
+          <h3>אם כבר התחלתם ונתקעתם</h3>
+          <ul class="ws-list">
+            {stuck.map((text) => <li><svg {...svg(20, 2.8)} class="ws-yes" set:html={icons.check} /><span>{text}</span></li>)}
+          </ul>
+          <h3>וגם אם עוד לא התחלתם</h3>
           <ul class="ws-list">
             {fits.map((f) => <li><svg {...svg(20, 2.8)} class={f.tone} set:html={f.icon} /><span>{f.text}</span></li>)}
           </ul>
@@ -174,6 +184,14 @@ const videos = {
               <figcaption>{videos.talk.note}</figcaption>
             </figure>
           )}
+          <div class="ws-guides">
+            <h3>מדריכים שכתבתי למי שבונה עם AI</h3>
+            <a href="/articles/app-got-tangled/" class="ws-more" data-track="workshops-guide-app-got-tangled">האפליקציה שבניתי עם AI הסתבכה</a>
+            <a href="/articles/test-an-ai-built-app/" class="ws-more" data-track="workshops-guide-test-an-ai-built-app">כל שינוי באפליקציה שבניתי עם AI שובר משהו אחר</a>
+            <a href="/articles/what-makes-a-test-real/" class="ws-more" data-track="workshops-guide-what-makes-a-test-real">איך יודעים שבדיקה לא משקרת לכם</a>
+            <p>כמה מהסקילים שלי פתוחים לכולם.</p>
+            <a href="/install-skill/" class="ws-more" data-track="workshops-skills">להורדת הסקילים</a>
+          </div>
         </section>
 
         <section id="get" data-track-section="workshop-take">
@@ -255,6 +273,7 @@ const videos = {
               ))}
             </fieldset>
             <Buy class="ws-btn ws-btn--green ws-btn--wide" {...buyProps("card")}><svg {...svg(20, 2)} set:html={icons.card} />לשלם ולשמור מקום</Buy>
+            {view.nothingPaidNote && <p class="ws-nopay">{view.nothingPaidNote}</p>}
             {view.paymentUrl ? (
               <span class="ws-paynote">תשלום בכרטיס או בביט.</span>
             ) : (
@@ -329,6 +348,7 @@ const videos = {
         <p>{kicker}</p>
         <div class="ws-closing-cta">
           <Buy class="ws-btn ws-btn--light" {...buyProps("closing")}><svg {...svg(20, 2)} set:html={icons.card} />לשלם ולשמור מקום</Buy>
+          {view.nothingPaidNote && <p class="ws-nopay">{view.nothingPaidNote}</p>}
           <a href={whatsapp} class="ws-ask ws-ask--closing" target="_blank" rel="noopener noreferrer" data-track="workshop-ask-closing"><svg {...svg(20, 2)} set:html={icons.wa} />יש שאלה לפני שנרשמים? כתבו לי בוואטסאפ</a>
           <WhoAnswersNote />
         </div>
@@ -354,6 +374,8 @@ const videos = {
 
   const all = <T extends HTMLElement>(selector: string): T[] => [...document.querySelectorAll<T>(selector)];
   const buys = all("[data-ws-place]");
+  /* The nothing-is-paid line goes where its button goes. */
+  const cardNote = document.querySelector<HTMLElement>("#seat .ws-nopay");
 
   const radios = (): HTMLInputElement[] => all<HTMLInputElement>('input[name="ws-evening"]');
   const form = document.querySelector<HTMLFormElement>("[data-ws-signup]");
@@ -383,7 +405,7 @@ const videos = {
   if (!radios().length) all(".ws-dates").forEach((el) => (el.hidden = true));
   const nothingToBuy = (): void => {
     // No purchase button anywhere, WhatsApp takes its place.
-    for (const el of [...buys, ...all(".ws-bar, .ws-paynote")]) el.hidden = true;
+    for (const el of [...buys, ...all(".ws-bar, .ws-paynote, .ws-nopay")]) el.hidden = true;
     all(".ws-ask").forEach((el) => el.classList.add("ws-ask--main"));
   };
   if (open) open.checked = true;
@@ -498,6 +520,7 @@ const videos = {
       button.addEventListener("click", () => {
         opened = true;
         document.querySelector<HTMLElement>('[data-ws-place="card"]')!.hidden = true;
+        if (cardNote) cardNote.hidden = true;
         form.hidden = false;
         // The phone bar would cover the form, and it has nothing left to point to.
         all(".ws-bar").forEach((el) => (el.hidden = true));
@@ -513,6 +536,7 @@ const videos = {
       opened = false;
       form.hidden = true;
       cardBuy.hidden = false;
+      if (cardNote) cardNote.hidden = false;
       all(".ws-bar").forEach((el) => (el.hidden = false));
       // The full date that stayed picked under the form is not open any more.
       for (const r of radios()) if (r.closest(".ws-evening--sold")) r.disabled = true;
@@ -538,7 +562,7 @@ const videos = {
       done.querySelector("[data-ws-success-day]")!.textContent = day;
       form.hidden = true;
       done.hidden = false;
-      for (const el of buys) el.hidden = true;
+      for (const el of [...buys, ...all(".ws-nopay")]) el.hidden = true;
       const ask = document.querySelector<HTMLElement>(".ws-ask--card")!;
       ask.dataset.track = "workshop-ask-thanks";
       ask.querySelector("[data-ws-ask-text]")!.textContent = "כתבו לי בוואטסאפ";
