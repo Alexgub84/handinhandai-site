@@ -506,3 +506,8 @@ Reading (manager): go ahead without his look. The live /workshops page is built 
 Alex, 29 Dec 2026, typed, verbatim: "OK. You can improve it. I see it later. I don't like some stuff, but we'll review it later, and I wanted to review analytics if anybody already arrived to this page."
 Context: his reply after being told the live workshop page is being built from the drawing without his look.
 Reading (manager): the build continues and goes live. He does not like some things in it (not named); they wait for a review with him later, nothing is guessed or changed on that account now. Asked now: a read-only report of whether anybody arrived at /workshops, from the site's own analytics.
+
+## 2026-12-30 (first), the saved workshop details say 8, like the decision
+Alex, 29 Dec 2026, typed, verbatim: "I think we decided it's up to 8.]" Then, 30 Dec 2026, verbatim: "Merge after it's ready."
+Context: he saw "up to 10" in two before pictures taken from a local build. The live page says 8 (read from Sasha). He was offered: "If you want it to say 8 as well, so no picture shows 10 again, reply: fix the saved copy."
+Reading (manager): fix the frozen snapshot's group size from 10 to 8 and merge when the checks pass. Only that one value; the snapshot is not refreshed.
