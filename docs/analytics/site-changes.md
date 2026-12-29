@@ -33,6 +33,20 @@ mergedAt`.
 
 ---
 
+## 2026-12-29: /workshops speaks to the owner who started and got stuck (#346)
+
+New top line. "Who it is for" has two headed groups, the first for someone who
+already started. "Who I am" links three guides and the public skills. A new
+first question (also in the FAQ markup and the facts feed), a longer step 1, a
+"nothing is paid on this page" line under both purchase buttons, and a smaller
+photo on a phone. Five new labels: `workshops-guide-app-got-tangled`,
+`workshops-guide-test-an-ai-built-app`, `workshops-guide-what-makes-a-test-real`,
+`workshops-skills`, `workshops-faq-own-project`.
+
+**Numbers it should move:** scroll depth and section reach on `/workshops` (the
+page is longer), presses of the purchase buttons, and arrivals on the three
+guides and `/install-skill` from this page.
+
 ## 2026-12-28: one main heading on the legal pages, and /llms.txt (#343)
 
 On `/about`, `/terms` and `/privacy-sasha` the English heading is no longer a

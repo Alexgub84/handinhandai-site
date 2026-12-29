@@ -177,6 +177,14 @@ on the site. Its own header and footer.
   `fits`, `parts`, the headings and the top stay in the page. The page adds the
   group size to the workshop step's title; no `seats`, no number anywhere.
   `bring` is no longer shown on the page, only in the facts answer.
+- **Kept in the page, not in the data** (#346): the two groups under "who it is
+  for" (started and got stuck, not started yet) and the links to three guides
+  and `/install-skill` under "who I am".
+- **The nothing-is-paid line** (`nothingPaidNote` in `workshops.ts`) sits under
+  both purchase buttons only while `paymentUrl` is null, and is hidden with its
+  button. It says nothing is paid on this page, so **remove or change it before
+  `WORKSHOP_PAYMENT=payme` is turned on**: the static page cannot see that
+  server switch.
 - Section order, in the document and on screen (#332): who it is for, who I am,
   what you get, how it works, the price card, questions, closing. From 900px the
   card is a second column beside them. No CSS `order`.

@@ -36,6 +36,11 @@ test.describe("workshop view model", () => {
     ]);
   });
 
+  test("the nothing-is-paid line is there only while there is no payment link", () => {
+    expect(buildWorkshopView(EMPTY).nothingPaidNote).toBe("בעמוד הזה לא משלמים. אחרי ההרשמה אכתוב לכם בוואטסאפ עם ההמשך.");
+    expect(buildWorkshopView({ ...EMPTY, paymentUrl: "https://pay.example/seat" }).nothingPaidNote).toBeNull();
+  });
+
   test("every null fact shows the marked placeholder, and there is no payment link", () => {
     const v = buildWorkshopView(EMPTY);
     expect(v.venue).toEqual(missing);
@@ -124,7 +129,7 @@ test.describe("course markup is built from the data", () => {
       },
     });
     expect(instances(FULL)).toHaveLength(3);
-    expect(faq.mainEntity).toHaveLength(5);
+    expect(faq.mainEntity).toHaveLength(6);
   });
 
   test("summer time carries its own offset", () => {
@@ -141,7 +146,7 @@ test.describe("course markup is built from the data", () => {
       availability: "https://schema.org/InStock",
       url: "https://handinhandai.com/workshops/",
     });
-    expect(build(EMPTY).faq.mainEntity).toHaveLength(4);
+    expect(build(EMPTY).faq.mainEntity).toHaveLength(5);
   });
 
   test("a past date has no instance; with none ahead there is no instance key", () => {
@@ -271,6 +276,8 @@ test.describe("/workshops page", () => {
       "workshop-seat-header",
       "workshop-seat-hero",
       "workshops-examples",
+      ...["app-got-tangled", "test-an-ai-built-app", "what-makes-a-test-real"].map((s) => `workshops-guide-${s}`),
+      "workshops-skills",
       ...["2026-12-27", "2026-12-30", "2027-01-06", "2027-01-13"].map((d) => `workshops-date-${d}`),
       "workshop-buy-card-2026-12-30",
       "workshop-signup-close",
@@ -278,7 +285,7 @@ test.describe("/workshops page", () => {
       "workshop-signup-privacy",
       "workshop-signup-submit-2026-12-30",
       "workshop-ask-card",
-      ...["no-code", "videos", "not-finished", "running-cost", "cancel"].map((s) => `workshops-faq-${s}`),
+      ...["own-project", "no-code", "videos", "not-finished", "running-cost", "cancel"].map((s) => `workshops-faq-${s}`),
       "workshop-buy-closing-2026-12-30",
       "workshop-ask-closing",
       "workshop-bar-to-dates",
@@ -290,7 +297,7 @@ test.describe("/workshops page", () => {
     await open(page, 390, 844);
     await page.locator("label.ws-evening").nth(2).locator("b").click();
     await page.locator(".ws summary").first().click();
-    expect(await clicks()).toEqual(["workshops-date-2027-01-06", "workshops-faq-no-code"]);
+    expect(await clicks()).toEqual(["workshops-date-2027-01-06", "workshops-faq-own-project"]);
   });
 
   test("the card sits after how it works in true document order and nothing uses CSS order", async ({ page }) => {
@@ -816,14 +823,14 @@ test.describe("/workshops page", () => {
     for (const gone of ["what", "video", "take", "evening", "why", "teacher", "bring"]) {
       await expect(page.locator(`.ws #${gone}`)).toHaveCount(0);
     }
-    await expect(page.locator(".ws details[open]")).toHaveCount(5);
+    await expect(page.locator(".ws details[open]")).toHaveCount(6);
     await expect(page.locator('[data-track="workshops-faq-running-cost"]')).toHaveText("מה עוד עולה חוץ מהמחיר?");
   });
 
   test("the top and the sections read as drawn", async ({ page }) => {
     await open(page);
     await expect(page.locator(".ws-kicker")).toHaveText("סדנת בוטיק, עד 10");
-    await expect(page.locator(".ws-lead")).toHaveText("סדנה פנים אל פנים בתל אביב. מתחילים מבסיס לניהול לקוחות, לידים וסוכן AI בוואטסאפ ובונים ממנו עם קלוד קוד.");
+    await expect(page.locator(".ws-lead")).toHaveText("למי שהתחיל לבנות עם קלוד קוד ונתקע וגם למי שעוד לא התחיל. סדנה פנים אל פנים בתל אביב, מתחילים מבסיס לניהול לקוחות, לידים וסוכן AI בוואטסאפ ובונים ממנו.");
     await expect(page.locator(".ws-byline")).toHaveText("אלכס, מהנדס תוכנה ובעל בית תוכנה");
     await expect(page.locator(".ws-filter")).toHaveText("לבעלי עסקים שרוצים ללמוד ולבנות בעצמם");
     await expect(page.locator(".ws-portrait")).toHaveAttribute("alt", "אלכס");
@@ -837,6 +844,9 @@ test.describe("/workshops page", () => {
     ]);
     await expect(page.locator("#who p").first()).toHaveText("לבעלי עסקים שרוצים לבנות לעצמם עם קלוד קוד ומוכנים קודם כל ללמוד.");
     await expect(page.locator("#who li")).toHaveText([
+      "המערכת עובדת ואז עדכון קטן שובר משהו",
+      "המסך הראשון לא היה החלק הקשה, הקושי התחיל כשהכנסתם נתונים אמיתיים",
+      "אתם לא בטוחים שאפשר לסמוך על מה שבניתם ושבניתם נכון מהתחלה",
       "לא צריך לדעת לכתוב קוד",
       "צריך לדעת להסביר מה העסק צריך ולהתיישב ללמוד",
       "אם אתם מחפשים מישהו שיבנה בשבילכם, הסדנה לא מתאימה לכם",
@@ -845,6 +855,7 @@ test.describe("/workshops page", () => {
     await expect(page.locator("#about p")).toHaveText([
       "אני מהנדס תוכנה ויש לי בית תוכנה. אנחנו בונים אפליקציות, מערכות וסוכני AI לעסקים. אני בתחום כבר 7 שנים. בעבודה שלי כמפתח אני עובד עם קלוד קוד.",
       "החזון שלי הוא לתת לבעלי עסקים את הכלים לבנות לעצמם.",
+      "כמה מהסקילים שלי פתוחים לכולם.",
     ]);
     await expect(page.locator("#get h3")).toHaveText(["ניהול לקוחות", "ניהול לידים", "סוכן AI", "ומה שמאפשר לכם להמשיך לבנות לבד"]);
     await expect(page.locator("#get .ws-part p")).toHaveText(["כל הלקוחות במקום אחד", "מי פנה ומה הצעד הבא איתו", "סוכן של העסק שלכם בוואטסאפ"]);
@@ -855,6 +866,7 @@ test.describe("/workshops page", () => {
     await expect(page.locator(".ws-card-title")).toHaveText("שלושה מפגשים וקהילה");
     await expect(page.locator(".ws-bar b")).toHaveText("שלושה מפגשים וקהילה");
     await expect(page.locator(".ws summary")).toHaveText([
+      "כבר התחלתי לבנות עם קלוד קוד. אפשר לבוא עם מה שיש לי?",
       "אף פעם לא כתבתי קוד. אני אסתדר?",
       "יש סרטונים בחינם, אז למה לבוא?",
       "מה אם לא אספיק לסיים בסדנה?",
@@ -862,6 +874,87 @@ test.describe("/workshops page", () => {
       "ואם אצטרך לבטל?",
     ]);
     await expect(page.locator(".ws-closing p").first()).toHaveText("סדנת בוטיק, עד 10");
+  });
+
+  test("an owner who already started reads the new question first, on the page and in the markup", async ({ page }) => {
+    await open(page);
+    const first = page.locator("#faq details").first();
+    await expect(first.locator("summary")).toHaveText("כבר התחלתי לבנות עם קלוד קוד. אפשר לבוא עם מה שיש לי?");
+    await expect(first.locator("p")).toHaveText("כן, רק שאני צריך לעבור עליו לפני הסדנה, יחד עם האפיון. מחליטים יחד איך ממשיכים אותו על הקוד ההתחלתי שלי. את הקוד הזה מקבלים כולם, גם מי שבא עם פרויקט.");
+    const blocks = (await page.locator('script[type="application/ld+json"]').allTextContents()).map(
+      (t) => JSON.parse(t) as { "@type": string; mainEntity?: { name: string; acceptedAnswer: { text: string } }[] },
+    );
+    const question = blocks.find((b) => b["@type"] === "FAQPage")!.mainEntity![0]!;
+    expect([question.name, question.acceptedAnswer.text]).toEqual(["כבר התחלתי לבנות עם קלוד קוד. אפשר לבוא עם מה שיש לי?", "כן, רק שאני צריך לעבור עליו לפני הסדנה, יחד עם האפיון. מחליטים יחד איך ממשיכים אותו על הקוד ההתחלתי שלי. את הקוד הזה מקבלים כולם, גם מי שבא עם פרויקט."]);
+  });
+
+  test("who it is for has two headed groups, each over its own three items", async ({ page }) => {
+    await open(page);
+    await expect(page.locator("#who h3")).toHaveText(["אם כבר התחלתם ונתקעתם", "וגם אם עוד לא התחלתם"]);
+    await expect(page.locator("#who h3 + ul").first().locator("li .ws-yes")).toHaveCount(3);
+    await expect(page.locator("#who h3 + ul").first().locator("li")).toHaveText([
+      "המערכת עובדת ואז עדכון קטן שובר משהו",
+      "המסך הראשון לא היה החלק הקשה, הקושי התחיל כשהכנסתם נתונים אמיתיים",
+      "אתם לא בטוחים שאפשר לסמוך על מה שבניתם ושבניתם נכון מהתחלה",
+    ]);
+    await expect(page.locator("#who h3 + ul").nth(1).locator("li")).toHaveText([
+      "לא צריך לדעת לכתוב קוד",
+      "צריך לדעת להסביר מה העסק צריך ולהתיישב ללמוד",
+      "אם אתם מחפשים מישהו שיבנה בשבילכם, הסדנה לא מתאימה לכם",
+    ]);
+  });
+
+  test("who I am links three guides and the public skills, and each one answers", async ({ page, request }) => {
+    await open(page);
+    await expect(page.locator("#about h3")).toHaveText("מדריכים שכתבתי למי שבונה עם AI");
+    const links = await page
+      .locator("#about .ws-guides a")
+      .evaluateAll((els) => els.map((e) => [e.getAttribute("href"), e.textContent]));
+    expect(links).toEqual([
+      ["/articles/app-got-tangled/", "האפליקציה שבניתי עם AI הסתבכה"],
+      ["/articles/test-an-ai-built-app/", "כל שינוי באפליקציה שבניתי עם AI שובר משהו אחר"],
+      ["/articles/what-makes-a-test-real/", "איך יודעים שבדיקה לא משקרת לכם"],
+      ["/install-skill/", "להורדת הסקילים"],
+    ]);
+    for (const [href] of links) expect((await request.get(href!)).status(), href!).toBe(200);
+  });
+
+  const nopay = (page: Page, place: string) => page.locator(`[data-ws-place="${place}"] + .ws-nopay`);
+
+  test("the nothing-is-paid line sits once under each purchase button", async ({ page }) => {
+    await open(page, 390, 844);
+    await expect(page.locator(".ws-nopay")).toHaveCount(2);
+    for (const place of ["card", "closing"]) {
+      await expect(nopay(page, place)).toHaveText("בעמוד הזה לא משלמים. אחרי ההרשמה אכתוב לכם בוואטסאפ עם ההמשך.");
+      await expect(nopay(page, place)).toBeVisible();
+    }
+  });
+
+  test("the line goes with its button: form open, back on close, gone after success", async ({ page }) => {
+    await mockCheckout(page, DONE);
+    await openForm(page);
+    await expect(nopay(page, "card")).toBeHidden();
+    await expect(nopay(page, "closing")).toBeVisible();
+    await page.locator('[data-track="workshop-signup-close"]').click();
+    await expect(nopay(page, "card")).toBeVisible();
+    await buy(page, "card").click();
+    await submit(page).click();
+    await expect(success(page)).toBeVisible();
+    for (const place of ["card", "closing"]) await expect(nopay(page, place)).toBeHidden();
+  });
+
+  test("with every date past the line is gone with the buttons", async ({ page }) => {
+    await page.clock.setFixedTime(new Date("2027-02-01T12:00:00"));
+    await open(page, 390, 844);
+    await expect(page.locator(".ws-nopay")).toHaveCount(2);
+    for (const place of ["card", "closing"]) await expect(nopay(page, place)).toBeHidden();
+  });
+
+  test("the phone photo is the smaller 146px circle", async ({ page }) => {
+    await open(page, 390, 664);
+    const box = (await page.locator(".ws-hero-visual").boundingBox())!;
+    expect([box.width, box.height]).toEqual([146, 146]);
+    await expect(page.locator('[data-track="workshop-seat-hero"]')).toBeInViewport({ ratio: 1 });
   });
 
   test("no card-or-Bit line and no link placeholder while there is no link", async ({ page }) => {
@@ -931,7 +1024,7 @@ test.describe("/workshops page", () => {
       "קהילת וואטסאפ לבעלי עסקים שבונים לעצמם",
     ]);
     await expect(stops.locator("p")).toHaveText([
-      "מתקינים את כל הכלים ואני מסביר איך כותבים אפיון, מסמך שמתאר מה המערכת צריכה לעשות. אתם כותבים, אני עובר על זה ואנחנו מדייקים את ההיקף למה שאפשר לבנות בסדנה.",
+      "מתקינים את כל הכלים ואני מסביר איך כותבים אפיון, מסמך שמתאר מה המערכת צריכה לעשות. אתם כותבים, אני עובר על זה ואנחנו מדייקים את ההיקף למה שאפשר לבנות בסדנה. אם כבר התחלתם לבנות, תביאו את מה שיש. אני עובר גם עליו לפני הסדנה ומחליטים יחד איך ממשיכים אותו על הקוד ההתחלתי שלי.",
       "כל אחד בונה את המערכת של העסק שלו עם קלוד קוד ואני מדריך כל אחד. באים עם לפטופ ומטען.",
       "עוברים יחד על מה שנשאר כדי להשלים את הבנייה ואני מסביר איך להמשיך מכאן.",
       "אתם מצטרפים לקהילה של בעלי עסקים שבונים מערכות לעצמם. בקהילה אני ממליץ, נותן כלים ועונה על שאלות.",
