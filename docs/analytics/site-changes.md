@@ -33,7 +33,7 @@ mergedAt`.
 
 ---
 
-## Not merged yet — /plumbing: feature list, about Alex, how a project starts, a client recommendation (#351)
+## 2026-12-30 — /plumbing: feature list, about Alex, how a project starts, a client recommendation (#351)
 
 Three new blocks between the two chapters and the closing block, so the closing
 WhatsApp button now sits further down the page. New analytics sections:
