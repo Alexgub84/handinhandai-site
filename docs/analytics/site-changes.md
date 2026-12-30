@@ -33,6 +33,8 @@ mergedAt`.
 
 ---
 
+## 2026-12-30: the two film badges on /plumbing say 48 and 40 seconds, the films' lengths, instead of 30 and 15 (#351)
+
 ## 2026-12-29: /workshops speaks to the owner who started and got stuck (#346)
 
 New top line. "Who it is for" has two headed groups, the first for someone who
