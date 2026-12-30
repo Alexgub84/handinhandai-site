@@ -609,3 +609,11 @@ Rulings (manager, design, to be shown to him in the drawing):
 - The full recommendation moves up: right after the three sections that show the system (deliveries, apartment checks, the crew on site) and before "this is an example of work I did". The closing button then stands alone at the end.
 - It is drawn as one designed card, not a long run of text: a large quotation mark, two or three of the client's own sentences set large, word for word, the signature he gave, the covered WhatsApp picture as the proof it was really written, and the whole message kept on the page behind "read the whole message", opened by a tap. This replaces "the whole thing above the closing button" in item 1 of entry (third); the whole text still appears once, untouched.
 - The single sentence near the top button becomes a proper quote card as well (quotation mark, signature, a small "written on WhatsApp" label).
+
+## 2026-12-30 (sixteenth), the button label is not Hebrew; and the offer is a custom-made app, not a demo and not a service
+Alex, 30 Dec 2026, typed, verbatim, on the WhatsApp button label of the drawing ("נראה איך זה יעבוד אצלכם"): "OK, this sentence, it's not in Hebrew. I want to say, look how it can work in your company. But it doesn't fit. Can you maybe review other examples in the internet? Or what's the right sentence in Hebrew?"
+Then, after four options and a list of buttons read on Israeli sites (most of which offer a demo): "But we're not offering a demo. This is an example for what we did, and if we offer to build custom-made app for them, it should be clear that we're not offering, it's not a service, it's an app."
+Rulings (his):
+- The page offers no demo, no trial and no ready product. What is shown is an example of what was built.
+- The offer is to build an app made for the reader's company. The page and its buttons must make that plain: an app of their own, not a service they join.
+Reading (manager): the button says, in spoken Hebrew, that he builds an app like this for their company; every line on the drawing that reads as a demo, a trial, a subscription or a ready system is reworded to the same sense; the page's noun for what they get is "app" where it speaks of what is built for them. Wording through his voice files; the first correction is also in the second brain's `knowledge/alex-voice/corrections.md`.
