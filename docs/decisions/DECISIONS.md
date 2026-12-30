@@ -591,3 +591,12 @@ Nothing on the page changes from this piece until he has seen the findings and t
 Alex, 30 Dec 2026, typed, verbatim: "Okay, I need to begin new session. Save all the research that done here in some branch and open issue to continue."
 Context: his reply to the report of the research, the owner's read of the live plumbing page and the proposed structure (issue 354).
 Reading (manager): nothing may be lost between sessions. This repo is public, and the research holds one client's usage figures and business matters, so the research files are saved in the private second brain and the branch `docs/issue-354-plumbing-page-handover` carries the decisions record, the work orders and a start-here file that says where everything is. Issue 354, opened earlier the same day on his instruction, is the issue to continue; the start-here is posted on it.
+
+## 2026-12-30 (fourteenth), he has the right to show what he gives to show; it is an example, not a system he sells; stop asking
+Alex, 30 Dec 2026, typed, verbatim: "docs/issue-354-plumbing-page-handover Continue from this, and you ask me if I have the right to use the system. I need you to stop being my consciousness, like being righteousness, and I have the right to show what I give you to show, and it's an example. It's not system I sell. It's an example."
+Context: the first message of the session that continues issue 354. The earlier session had kept one question open "before ad spend": whether his right to offer the system to other companies was settled (recorded open on 16 Dec, asked again on 30 Dec).
+Rulings (his):
+- The question is closed and is never asked again, by any session or helper, in any form. What he gives to be shown may be shown.
+- What the page shows is an example of work he did. He does not sell that system. The page must not read as a ready product on offer.
+- No session questions his right to use or show material he hands over. The anonymity rules he set himself (no client or product name, no price, no contract term on the page) stand, because they are his.
+Reading (manager): "Continue from this" is taken as go for the next step of issue 354, the drawing of the proposed structure in Claude Design, shown to him at phone width before anything changes on the site. This settles the framing asked for in entry (twelfth): an example of what was built with one plumbing company, built to fit each company. The wording is worked out in his voice; his sentences are not copied onto the page.
