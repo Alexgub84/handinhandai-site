@@ -600,3 +600,12 @@ Rulings (his):
 - What the page shows is an example of work he did. He does not sell that system. The page must not read as a ready product on offer.
 - No session questions his right to use or show material he hands over. The anonymity rules he set himself (no client or product name, no price, no contract term on the page) stand, because they are his.
 Reading (manager): "Continue from this" is taken as go for the next step of issue 354, the drawing of the proposed structure in Claude Design, shown to him at phone width before anything changes on the site. This settles the framing asked for in entry (twelfth): an example of what was built with one plumbing company, built to fit each company. The wording is worked out in his voice; his sentences are not copied onto the page.
+
+## 2026-12-30 (fifteenth), he asked for the drawing as an HTML screen; he likes it; the recommendation goes higher or is highlighted better
+Alex, 30 Dec 2026, typed, verbatim: "I need you to create a screen on HTML. It's much easier to see." Then, after opening it: "OK, I have some comments. Generally I like this. I would like for the recommendation to be maybe higher or highlighted in some better way, better practice, design practice."
+Context: the drawing of the next /plumbing page (issue 354) was first sent as pictures, which he could not read on the phone; it was then created as a private page he scrolls. He said he has comments; this is the first.
+Rulings (manager, design, to be shown to him in the drawing):
+- A drawing for him to judge is sent as a page he can scroll on the phone, not as long pictures.
+- The full recommendation moves up: right after the three sections that show the system (deliveries, apartment checks, the crew on site) and before "this is an example of work I did". The closing button then stands alone at the end.
+- It is drawn as one designed card, not a long run of text: a large quotation mark, two or three of the client's own sentences set large, word for word, the signature he gave, the covered WhatsApp picture as the proof it was really written, and the whole message kept on the page behind "read the whole message", opened by a tap. This replaces "the whole thing above the closing button" in item 1 of entry (third); the whole text still appears once, untouched.
+- The single sentence near the top button becomes a proper quote card as well (quotation mark, signature, a small "written on WhatsApp" label).
