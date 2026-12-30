@@ -45,6 +45,8 @@ export const meta = {
  * "מערכת ניהול לחברת אינסטלציה". `scrollToFilm` is the secondary button's
  * label; it scrolls to the first chapter's film (`#film-orders`). */
 export const hero = {
+  /** Drawn right under the headline; matches the video ad's opening caption. */
+  underHeadline: "הזמנת 40 ובתעודת המשלוח כתוב 28",
   whatWeDo:
     "מערכת ניהול לחברת אינסטלציה שמראה מה הזמנת ומה באמת הגיע, מה הצוות התקין ומה כבר נבדק.",
   ctaLabel: "נראה איך זה עובד אצלך",
@@ -68,7 +70,7 @@ export interface ChapterFilm {
    * Kept literal per chapter, not computed by concatenation, so it reads as
    * exactly what the specimen wrote — do not re-derive this from `label`. */
   heading: string;
-  /** Pill badge shown on the poster until played, e.g. "סרטון · 30 שנ׳"
+  /** Pill badge shown on the poster until played, e.g. "סרטון · 48 שנ׳"
    * (issue #257). */
   badge: string;
   caption: string;
@@ -155,6 +157,76 @@ export const chapters: ChapterData[] = [
     },
   },
 ];
+
+/** The three blocks between the chapters and the closing (issue #351). Every
+ * Hebrew string is copied from the Claude Design drawing
+ * (local/design/plumbing-page-v2/COPY.md); change the drawing first. */
+export const features = {
+  heading: "מה יש במערכת",
+  now: [
+    "בדיקת אספקה שמראה באותה דקה מה חסר",
+    "הזמנות מקטלוג קבוע, אישור בשני שלבים ושליחה לספק בוואטסאפ",
+    "צ׳ק ליסט לכל דירה והתקדמות קומה אחרי קומה",
+    "ליקוי נפתח עם תמונה והתיקון נשלח לאישור",
+    "כל קבלן רואה רק את הקומות והליקויים שלו",
+    "עובד באתר גם בלי קליטה, באייפון ובאנדרואיד",
+  ],
+  inDevelopmentLabel: "בפיתוח",
+  inDevelopment: [
+    "טיוטת חשבון לקבלן מתוך הסעיפים שאושרו בצ׳ק ליסט, עם אזהרה לפני חיוב כפול",
+    "סוכן בוואטסאפ שהופך הודעה קולית למשימה",
+    "נוכחות עובדים לפי מיקום וסידור עבודה למחר",
+    "עלות ורווח של כל פרויקט במסך אחד",
+    "קריאות אחריות של דיירים ברשימה אחת",
+  ],
+};
+
+export const about = {
+  photo: "/home/alex-cutout.webp",
+  alt: "אלכס",
+  /** The first line is drawn bold. */
+  lines: [
+    "אני אלכס, מהנדס תוכנה ובעל בית תוכנה",
+    "החזון שלי הוא לתת לבעלי עסקים את הכלים לנהל את העבודה שלהם",
+  ],
+} as const;
+
+export const projectStart = {
+  heading: "איך מתחילים",
+  steps: [
+    "שיחה קצרה",
+    "אני עובר איתך על ההזמנות ועל הבדיקות באתר",
+    "אתה מקבל את המערכת מותאמת אליך",
+  ],
+};
+
+/** A client's recommendation (issue #351). `text` is the client's own words,
+ * exactly as written: the page's copy rules do not apply to it, never edit a
+ * character. `quote` is one of its sentences, shown near the top button. */
+export const recommendation = {
+  quote:
+    "אלכס הגיע אלינו עם ראש פתוח, הקשבה אמיתית ורצון להבין את הצרכים שלנו, את קו המחשבה שלנו, את אופי העסק ואת הדרך שבה אנחנו רוצים להתפתח.",
+  signature: "יוני צ. בעלים של חברת אינסטלציה",
+  image: "/plumbing/recommendation.jpg",
+  alt: "הודעת המלצה בוואטסאפ מלקוח שהוא בעל חברת אינסטלציה, השם מוסתר",
+  text: `כבעל עסק, אני מבין שאנחנו נמצאים בעיצומה של מהפכה טכנולוגית, ממש כפי שחווינו בשנות ה-90 עם כניסת האינטרנט לחיינו. היום, הבינה המלאכותית משנה את חוקי המשחק, את שיטות העבודה ואת הדרך שבה עסקים חושבים, מתפתחים וצומחים.
+
+כבעלי עסקים, אנחנו צריכים לדעת להיחשף למהפכה הזאת בלי לחשוש, לגלות סקרנות ולהיות פתוחים לשינויים. כי הסיכון האמיתי הוא לא באימוץ טכנולוגיה חדשה, אלא בלהישאר מאחור כשהעולם ממשיך להתקדם.
+
+כשאתה מחליט שאתה מוכן לשלב הבא ורוצה לאמץ כלים חדשים להצלחה, חשוב לדעת למי לפנות ובידי מי להפקיד את המפתח לפתיחת הדלתות הבאות.
+
+וכאן נכנס לתמונה אלכס גוברמן.
+
+אלכס הגיע אלינו עם ראש פתוח, הקשבה אמיתית ורצון להבין את הצרכים שלנו, את קו המחשבה שלנו, את אופי העסק ואת הדרך שבה אנחנו רוצים להתפתח.
+
+הגדולה בעיניי היא לא רק להכיר את עולם ה-AI, אלא לדעת להנגיש אותו, להתאים את הכלים הנכונים לעסק ולהפוך טכנולוגיה מתקדמת לחלק פרקטי, נוח וטבעי משגרת העבודה.
+
+אלכס הצליח לפתוח בפנינו אופקים חדשים, להציג דרכי עבודה אחרות, לעורר סקרנות ובעיקר להשאיר אותנו עם רצון להמשיך ללמוד, לחקור ולהתפתח.
+
+החוכמה היא לא רק לזהות שהעולם משתנה, אלא לדעת להפוך את השינוי להזדמנות לצמיחה.
+
+תודה אלכס על המקצועיות, ההקשבה, הסבלנות והיכולת לפתוח בפנינו עולם שלם של אפשרויות חדשות. 🚀`,
+};
 
 /** Closing block — specimen section "4 Closing", deviates from the specimen
  * since Alex's 5 Dec 2026 instruction (issue #255): the closing line is now

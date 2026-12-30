@@ -33,6 +33,22 @@ mergedAt`.
 
 ---
 
+## 2026-12-30 — /plumbing: feature list, about Alex, how a project starts, a client recommendation (#351)
+
+Three new blocks between the two chapters and the closing block, so the closing
+WhatsApp button now sits further down the page. New analytics sections:
+`plumbing-hero`, `plumbing-features`, `plumbing-about`, `plumbing-start`,
+`plumbing-closing`. No button or `data-track` label changed. Put the merge date
+in this heading when it merges.
+
+Also a new line right under the headline, one sentence of a client's
+recommendation under the top WhatsApp button (`plumbing-quote-line`), and the
+whole recommendation, picture and text, above the closing button
+(`plumbing-recommendation`).
+
+**Numbers it should move:** scroll depth on `/plumbing` reads lower for the same
+reading, presses of the two WhatsApp buttons may change, and section reach for this page starts at this date.
+
 ## 2026-12-30: the two film badges on /plumbing say 48 and 40 seconds, the films' lengths, instead of 30 and 15 (#351)
 
 ## 2026-12-29: /workshops speaks to the owner who started and got stuck (#346)

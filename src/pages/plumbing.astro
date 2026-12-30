@@ -11,12 +11,16 @@
    every string lives in src/data/plumbing.ts, every section is its own
    component under src/components/plumbing/. The v4 eight-chapter story
    (story chapters, "by hand today" blocks, the evidence band, chapter
-   letters, the first-week steps) is gone — the specimen shows only the two
-   chapters below and the closing block. */
+   letters, the first-week steps) is gone. Issue #351 added the feature list,
+   the block about Alex and how a project starts, between the two chapters and
+   the closing block. */
 import HomeDocumentShell from "@/components/home/HomeDocumentShell.astro";
 import PageHeader from "@/components/home/PageHeader.astro";
 import Hero from "@/components/plumbing/Hero.astro";
 import Chapter from "@/components/plumbing/Chapter.astro";
+import FeatureList from "@/components/plumbing/FeatureList.astro";
+import AboutAlex from "@/components/plumbing/AboutAlex.astro";
+import ProjectStart from "@/components/plumbing/ProjectStart.astro";
 import ClosingCta from "@/components/plumbing/ClosingCta.astro";
 import { meta, chapters, waMessage } from "@/data/plumbing";
 import { buildOrganizationSchema, resolveSite } from "@/data/organization-schema";
@@ -50,6 +54,10 @@ const serviceLd = {
 
   <Chapter data={ordersChapter} tinted={true} dot="accent" />
   <Chapter data={operationsChapter} tinted={false} dot="cyan" />
+
+  <FeatureList />
+  <AboutAlex />
+  <ProjectStart />
 
   <ClosingCta />
 </HomeDocumentShell>

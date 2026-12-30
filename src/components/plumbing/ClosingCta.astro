@@ -6,12 +6,14 @@
  * tightly coupled to app-publishing's own data file. */
 import WhatsAppIcon from "@/components/home/WhatsAppIcon.astro";
 import WhoAnswersNote from "@/components/home/WhoAnswersNote.astro";
+import Recommendation from "@/components/plumbing/Recommendation.astro";
 import { closing, waLink } from "@/data/plumbing";
 ---
 
-<section class="pg-section pl-closing" dir="rtl" style="background:hsl(var(--background-deep));">
+<section class="pg-section pl-closing" data-track-section="plumbing-closing" dir="rtl" style="background:hsl(var(--background-deep));">
   <div class="pg-wrap pl-closing-wrap">
     <p class="pl-closing-text">{closing.line}</p>
+    <Recommendation />
     <div class="pl-cta-row">
       <a
         href={waLink}
