@@ -136,3 +136,94 @@ test("nothing is wider than a 390px screen", async ({ page }) => {
   }));
   expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
 });
+
+// Issue #351, order 351-e: the line under the headline and the client's
+// recommendation. The fixture is the client's own text, unchanged.
+const recommendationFile = readFileSync(
+  new URL("./fixtures/plumbing/recommendation-text.txt", import.meta.url),
+  "utf8",
+).trim();
+const signature = "יוני צ. בעלים של חברת אינסטלציה";
+
+test("the line under the headline is the element right after the h1", async ({ page }) => {
+  const next = page.locator(".pl-hero h1 + *");
+  await expect(next).toHaveText(/40.*28/);
+  await expect(next).toHaveText(data.hero.underHeadline);
+});
+
+test("one recommendation sentence sits between the hero WhatsApp button and the chapters", async ({
+  page,
+}) => {
+  const block = page.locator(section("plumbing-quote-line"));
+  await expect(block.locator("footer")).toHaveText(signature);
+  const sentence = (await block.locator("p").textContent()) ?? "";
+  expect(sentence).not.toBe("");
+  expect(recommendationFile).toContain(sentence);
+
+  const order = await page
+    .locator(
+      [
+        '[data-track="plumbing-hero-whatsapp"]',
+        ".pl-hero .ai-note",
+        section("plumbing-quote-line"),
+        "[data-pl-scroll-to-film]",
+        "#orders",
+      ].join(", "),
+    )
+    .evaluateAll((els) =>
+      els.map(
+        (el) =>
+          el.getAttribute("data-track") ??
+          el.getAttribute("data-track-section") ??
+          (el.id || el.classList[0]),
+      ),
+    );
+  expect(order).toEqual([
+    "plumbing-hero-whatsapp",
+    "ai-note",
+    "plumbing-quote-line",
+    "pl-scroll-btn",
+    "orders",
+  ]);
+});
+
+test("the whole recommendation is above the closing button: picture, text, signature", async ({
+  page,
+}) => {
+  const block = page.locator(`.pl-closing ${section("plumbing-recommendation")}`);
+  const text = (await block.locator("blockquote p").textContent()) ?? "";
+  expect(text.split("\n\n")).toEqual(recommendationFile.split("\n\n"));
+  await expect(block.locator("figcaption")).toHaveText(signature);
+
+  const picture = block.locator("img");
+  await expect(picture).toHaveAttribute("alt", /\S/);
+  await expect(picture).toHaveAttribute("loading", "lazy");
+  await picture.scrollIntoViewIfNeeded();
+  await expect
+    .poll(() => picture.evaluate((img: HTMLImageElement) => img.naturalWidth))
+    .toBeGreaterThan(0);
+  const size = await picture.evaluate((img: HTMLImageElement) => [
+    img.naturalWidth,
+    img.naturalHeight,
+    Number(img.getAttribute("width")),
+    Number(img.getAttribute("height")),
+  ]);
+  expect(size.slice(2)).toEqual(size.slice(0, 2));
+
+  const order = await block.evaluate((el) => {
+    const button = document.querySelector('[data-track="plumbing-closing-whatsapp"]');
+    const parts = [...el.querySelectorAll("img, blockquote, figcaption"), button];
+    const inOrder = parts.every(
+      (part, i) =>
+        i === 0 ||
+        !!(parts[i - 1]!.compareDocumentPosition(part!) & Node.DOCUMENT_POSITION_FOLLOWING),
+    );
+    return { tags: parts.map((part) => part?.tagName), inOrder };
+  });
+  expect(order).toEqual({ tags: ["IMG", "BLOCKQUOTE", "FIGCAPTION", "A"], inOrder: true });
+});
+
+test("the two recommendation sections are labelled once each", async ({ page }) => {
+  await expect(page.locator(section("plumbing-quote-line"))).toHaveCount(1);
+  await expect(page.locator(section("plumbing-recommendation"))).toHaveCount(1);
+});
