@@ -1,0 +1,60 @@
+---
+/* How a project starts (issue #351), ported from the Claude Design drawing.
+ * No price and no duration: Alex gives those himself. The step numbers are
+ * CSS counters. */
+import { projectStart } from "@/data/plumbing";
+---
+
+<section class="pl-start" data-track-section="plumbing-start" dir="rtl">
+  <div class="pg-wrap pl-start-wrap">
+    <h2 class="pl-start-h2">{projectStart.heading}</h2>
+    <ol class="pl-start-steps">
+      {projectStart.steps.map((text) => <li><span>{text}</span></li>)}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .pl-start {
+    padding-block: clamp(56px, 8vh, 104px);
+  }
+  .pl-start-wrap {
+    max-width: 760px;
+  }
+  .pl-start-h2 {
+    margin: 0 0 28px;
+    font-size: clamp(1.7rem, 3.2vw, 2.4rem);
+    font-weight: 800;
+    line-height: 1.2;
+    color: hsl(var(--foreground));
+  }
+  .pl-start-steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 18px;
+    counter-reset: s;
+  }
+  .pl-start-steps li {
+    counter-increment: s;
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr);
+    gap: 14px;
+    align-items: center;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.45;
+    color: hsl(var(--foreground));
+  }
+  .pl-start-steps li::before {
+    content: counter(s);
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: hsl(var(--foreground));
+    color: hsl(var(--card));
+  }
+</style>

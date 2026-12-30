@@ -68,7 +68,7 @@ export interface ChapterFilm {
    * Kept literal per chapter, not computed by concatenation, so it reads as
    * exactly what the specimen wrote — do not re-derive this from `label`. */
   heading: string;
-  /** Pill badge shown on the poster until played, e.g. "סרטון · 30 שנ׳"
+  /** Pill badge shown on the poster until played, e.g. "סרטון · 48 שנ׳"
    * (issue #257). */
   badge: string;
   caption: string;
@@ -155,6 +155,48 @@ export const chapters: ChapterData[] = [
     },
   },
 ];
+
+/** The three blocks between the chapters and the closing (issue #351). Every
+ * Hebrew string is copied from the Claude Design drawing
+ * (local/design/plumbing-page-v2/COPY.md); change the drawing first. */
+export const features = {
+  heading: "מה יש במערכת",
+  now: [
+    "בדיקת אספקה שמראה באותה דקה מה חסר",
+    "הזמנות מקטלוג קבוע, אישור בשני שלבים ושליחה לספק בוואטסאפ",
+    "צ׳ק ליסט לכל דירה והתקדמות קומה אחרי קומה",
+    "ליקוי נפתח עם תמונה והתיקון נשלח לאישור",
+    "כל קבלן רואה רק את הקומות והליקויים שלו",
+    "עובד באתר גם בלי קליטה, באייפון ובאנדרואיד",
+  ],
+  inDevelopmentLabel: "בפיתוח",
+  inDevelopment: [
+    "טיוטת חשבון לקבלן מתוך הסעיפים שאושרו בצ׳ק ליסט, עם אזהרה לפני חיוב כפול",
+    "סוכן בוואטסאפ שהופך הודעה קולית למשימה",
+    "נוכחות עובדים לפי מיקום וסידור עבודה למחר",
+    "עלות ורווח של כל פרויקט במסך אחד",
+    "קריאות אחריות של דיירים ברשימה אחת",
+  ],
+};
+
+export const about = {
+  photo: "/home/alex-cutout.webp",
+  alt: "אלכס",
+  /** The first line is drawn bold. */
+  lines: [
+    "אני אלכס, מהנדס תוכנה ובעל בית תוכנה",
+    "החזון שלי הוא לתת לבעלי עסקים את הכלים לנהל את העבודה שלהם",
+  ],
+} as const;
+
+export const projectStart = {
+  heading: "איך מתחילים",
+  steps: [
+    "שיחה קצרה",
+    "אני עובר איתך על ההזמנות ועל הבדיקות באתר",
+    "אתה מקבל את המערכת מותאמת אליך",
+  ],
+};
 
 /** Closing block — specimen section "4 Closing", deviates from the specimen
  * since Alex's 5 Dec 2026 instruction (issue #255): the closing line is now
