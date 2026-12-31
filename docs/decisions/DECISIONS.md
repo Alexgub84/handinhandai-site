@@ -617,3 +617,10 @@ Rulings (his):
 - The page offers no demo, no trial and no ready product. What is shown is an example of what was built.
 - The offer is to build an app made for the reader's company. The page and its buttons must make that plain: an app of their own, not a service they join.
 Reading (manager): the button says, in spoken Hebrew, that he builds an app like this for their company; every line on the drawing that reads as a demo, a trial, a subscription or a ready system is reworded to the same sense; the page's noun for what they get is "app" where it speaks of what is built for them. Wording through his voice files; the first correction is also in the second brain's `knowledge/alex-voice/corrections.md`.
+
+## 2026-12-31 (first), check the phone-app claim; the contact button's wording is left to the session's judgment
+Alex, 31 Dec 2026, typed, verbatim: "Yes, check this. I'm not sure that on the button to contact me, this is the correct word. If you think so, you may do it."
+Context: his reply to the drawing whose green WhatsApp buttons read "אפליקציה כזאת לחברה שלכם", and to the note that the page claims iPhone and Android only for the apartment checks, so "an app like this" may promise more than the example shows if the orders part is not a phone app.
+Rulings (manager, on his delegation):
+- The orders part is checked in the code and records: phone app or web, with or without reception. The page says only what the check supports.
+- A button that opens a chat must read as an action of the person tapping it; a noun phrase does not say what the tap does. The green buttons read "אני רוצה אפליקציה כזאת" (what the tapper is about to say). What is offered is carried by the line under the button, and "דברו ישירות עם אלכס" beside it says who answers. The top-bar button stays "בואו נדבר".
