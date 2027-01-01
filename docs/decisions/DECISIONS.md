@@ -635,3 +635,14 @@ Rulings (his):
 - The sense of the line by the first button: this is an example of an app we built for a big installation company; do you want us to build one for your company. His sentences are the goal, not the copy.
 - The pictures and films are checked against the client app's branch that changed its look; what the page shows must be the app as it looks now.
 Reading (manager): each film is a large preview inside the part it belongs to (orders film in the deliveries part, site film in the apartment checks part), with a play mark on the picture and its length. His photo and first name stay on the first screen and in "who you talk to", without the title line. Every first-person line of the page moves to "we", except "דברו ישירות עם אלכס", the client's recommendation and the heading over it. "Under each part" was not clear in the recording; told to him as understood.
+
+## 2027-01-01 (second), the workshops page: "save a seat" with no "pay", a way on to the build service, the homepage link, proof after Sunday 3.1
+Alex, 1 Jan 2027, by voice to the Claude app ("Just do it"), written up there and passed on by the coordinating session. His words as recorded there: "I need to open like 5 new dates, and because I don't have a really workshop yet, so I need like to have time for people to register and to do it in advance." The rest reached this project as written orders, not as his quoted words: the full text is the private record `projects/hand-in-hand/claude-workshop/page-decisions-2027-01-01.md` in the second brain.
+Orders (his, as written there):
+- Dates: close 6.1 and 13.1, open five Wednesdays, 27.1, 3.2, 10.2, 17.2, 24.2. This is done in Sasha; the site only rebuilds production after it. The hours were not said: the current 17:00 to 21:00, marked for him to confirm.
+- The purchase button ("לשלם ולשמור מקום") and the phone bar ("לתשלום") change to wording about saving a seat, with no paying, until payment is turned on. The Hebrew goes through the Claude Design drawing first.
+- From the line that says the workshop does not suit people who want it built for them, a way on to the build service on the homepage. Hebrew through the drawing.
+- The homepage link to /workshops (issue #335).
+- After Sunday 3.1: proof. He is agreeing a free run with a participant, with a recorded review in return; then the video is set and the review added.
+- Left as is: "כולל מע״מ" waits for his accountant; past dates hide themselves; the footer line stays.
+Reading (manager): nothing live changes before he approves the drawing. This settles the open question of issue #314 (buttons that say pay while nothing is paid): change.
