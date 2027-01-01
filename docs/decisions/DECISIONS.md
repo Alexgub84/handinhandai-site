@@ -624,3 +624,14 @@ Context: his reply to the drawing whose green WhatsApp buttons read "אפליק�
 Rulings (manager, on his delegation):
 - The orders part is checked in the code and records: phone app or web, with or without reception. The page says only what the check supports.
 - A button that opens a chat must read as an action of the person tapping it; a noun phrase does not say what the tap does. The green buttons read "אני רוצה אפליקציה כזאת" (what the tapper is about to say). What is offered is carried by the line under the button, and "דברו ישירות עם אלכס" beside it says who answers. The top-bar button stays "בואו נדבר".
+
+## 2027-01-01 (first), he likes the structure; the film as a preview; "we", not "I"; no engineer-and-owner line; pictures and films must show the app's current look
+Alex, 1 Jan 2027, spoken, verbatim (the client product's name is replaced by [the client app], as this file is public): "Okay, so I like the structure. I want for the video be more visible because it's short button. It should be like a preview, and then I want for the either, or maybe I'm mistaken from under each part, and then it says I'm Alex. I don't like this. It's like a engineer and the owner. This is the example of the app I built. This is the example of the app we built. It should be we, because we're, so it's the example of the app we built for big installation company. Do you want the same for you? Do you want for us to build an app for you or for your company? And the images and videos, you need to check. There is a [the client app] branch where we said that we change in the UI bit. It's not the same UI as it is in the app. So check this, that this is updated."
+Context: his reply to the drawing of the next /plumbing page (issue 354) with the green buttons reading "אני רוצה אפליקציה כזאת".
+Rulings (his):
+- The structure is approved.
+- Each film shows as a preview of the film, not as a small button.
+- The line "אני אלכס, מהנדס תוכנה ובעל בית תוכנה" goes. The page speaks as "we".
+- The sense of the line by the first button: this is an example of an app we built for a big installation company; do you want us to build one for your company. His sentences are the goal, not the copy.
+- The pictures and films are checked against the client app's branch that changed its look; what the page shows must be the app as it looks now.
+Reading (manager): each film is a large preview inside the part it belongs to (orders film in the deliveries part, site film in the apartment checks part), with a play mark on the picture and its length. His photo and first name stay on the first screen and in "who you talk to", without the title line. Every first-person line of the page moves to "we", except "דברו ישירות עם אלכס", the client's recommendation and the heading over it. "Under each part" was not clear in the recording; told to him as understood.
