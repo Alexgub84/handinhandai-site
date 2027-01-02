@@ -1,0 +1,13 @@
+---
+/* A normal day on site, four moments. */
+import { day } from "@/data/plumbing";
+---
+
+<section class="sp-sec" data-track-section="plumbing-day" dir="rtl">
+  <div class="pg-wrap sp-narrow">
+    <h2 class="sp-h2">{day.heading}</h2>
+    <ul class="sp-day">
+      {day.items.map((item) => <li class="sp-item"><b>{item.title}</b><span>{item.text}</span></li>)}
+    </ul>
+  </div>
+</section>

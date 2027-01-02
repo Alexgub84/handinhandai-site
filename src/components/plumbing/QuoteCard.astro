@@ -1,0 +1,26 @@
+---
+/* Sentences of the client's message, set large, word for word. */
+import WhatsAppIcon from "@/components/home/WhatsAppIcon.astro";
+import { recommendation } from "@/data/plumbing";
+import { keepWhole } from "./keep-whole";
+
+interface Props {
+  sentences: string[];
+  class: string;
+}
+const { sentences, class: className } = Astro.props;
+---
+
+<figure class:list={["sp-card", className]}>
+  <div class="sp-cardtop">
+    <span class="sp-mark" aria-hidden="true">”</span>
+    <span class="sp-label">
+      <WhatsAppIcon class="h-[18px] w-[18px]" />
+      <span>{recommendation.label}</span>
+    </span>
+  </div>
+  <blockquote>
+    {sentences.map((sentence) => <p set:html={keepWhole(sentence)} />)}
+  </blockquote>
+  <figcaption>{recommendation.signature}</figcaption>
+</figure>

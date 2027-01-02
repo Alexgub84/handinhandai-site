@@ -33,6 +33,19 @@ mergedAt`.
 
 ---
 
+## 2027-01-02: /plumbing rebuilt from the new drawing: new heading and button wording, film previews, no floating button (#354)
+
+Sections in order: `plumbing-hero`, `plumbing-quote-line`, `plumbing-day`,
+`orders`, `operations`, `plumbing-crew`, `plumbing-recommendation`,
+`plumbing-example`, `plumbing-about`, `plumbing-start`, `plumbing-faq`,
+`plumbing-closing`. `plumbing-features` is gone and `floating-whatsapp` can no
+longer be pressed here. New labels: `plumbing-see-it`,
+`plumbing-recommendation-more`. Put the merge date in this heading when it
+merges.
+
+**Numbers it should move:** presses of the WhatsApp buttons and film plays;
+scroll depth and section reach for this page start again at this date.
+
 ## 2026-12-30 — /plumbing: feature list, about Alex, how a project starts, a client recommendation (#351)
 
 Three new blocks between the two chapters and the closing block, so the closing

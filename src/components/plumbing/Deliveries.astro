@@ -1,0 +1,22 @@
+---
+/* Deliveries and ordering, with the orders film. */
+import Shot from "./Shot.astro";
+import PhoneVideo from "./PhoneVideo.astro";
+import { deliveries } from "@/data/plumbing";
+---
+
+<section id="orders" class="sp-sec sp-tint" dir="rtl">
+  <div class="pg-wrap sp-narrow">
+    <h2 class="sp-h2">{deliveries.heading}</h2>
+    <p class="sp-lead">{deliveries.lead}</p>
+    <div class="sp-grid">
+      {deliveries.shots.map((shot) => <Shot {...shot} />)}
+    </div>
+    <h3 class="sp-h3 sp-gap">{deliveries.orderHeading}</h3>
+    <div class="sp-grid">
+      {deliveries.orderShots.map((shot) => <Shot {...shot} />)}
+    </div>
+    <p class="sp-lead sp-gap">{deliveries.send}</p>
+    <PhoneVideo {...deliveries.film} trackKey="orders" />
+  </div>
+</section>

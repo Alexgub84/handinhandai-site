@@ -1,54 +1,23 @@
 ---
-/* A client's recommendation in full (issue #351): the WhatsApp picture, the
- * whole message typed under it, then the signature. Ported from the Claude
- * Design drawing. */
+/* The client's recommendation (issue #354): two sentences set large, the
+ * covered WhatsApp picture as proof, and the whole message behind a tap. */
+import QuoteCard from "./QuoteCard.astro";
 import { recommendation } from "@/data/plumbing";
+import { keepWhole } from "./keep-whole";
 ---
 
-<figure class="pl-rec" data-track-section="plumbing-recommendation">
-  <img
-    class="pl-rec-shot"
-    src={recommendation.image}
-    width="780"
-    height="1277"
-    alt={recommendation.alt}
-    loading="lazy"
-    decoding="async"
-  />
-  <blockquote><p>{recommendation.text}</p></blockquote>
-  <figcaption>{recommendation.signature}</figcaption>
-</figure>
-
-<style>
-  .pl-rec {
-    margin: 0;
-    display: grid;
-    gap: 18px;
-    justify-items: start;
-    width: 100%;
-  }
-  .pl-rec-shot {
-    display: block;
-    width: 100%;
-    max-width: 360px;
-    height: auto;
-    justify-self: center;
-    border-radius: 28px;
-    border: 1px solid hsl(var(--border));
-  }
-  .pl-rec blockquote {
-    margin: 0;
-    font-size: 18px;
-    line-height: 1.65;
-    color: hsl(var(--foreground));
-    white-space: pre-line;
-    text-wrap: pretty;
-  }
-  .pl-rec blockquote p {
-    margin: 0;
-  }
-  .pl-rec figcaption {
-    font-weight: 800;
-    color: hsl(var(--foreground));
-  }
-</style>
+<section class="sp-sec" data-track-section="plumbing-recommendation" dir="rtl">
+  <div class="pg-wrap sp-narrow">
+    <h2 class="sp-h2">{recommendation.heading}</h2>
+    <div class="sp-card sp-rec2">
+      <div class="sp-recgrid">
+        <QuoteCard sentences={recommendation.big} class="sp-bare" />
+        <img class="sp-proof" src={recommendation.image} width="780" height="1277" alt={recommendation.alt} loading="lazy" decoding="async" />
+      </div>
+      <details class="sp-all">
+        <summary data-track="plumbing-recommendation-more">{recommendation.more}</summary>
+        <p set:html={keepWhole(recommendation.text)} />
+      </details>
+    </div>
+  </div>
+</section>

@@ -1,73 +1,18 @@
 ---
-/* Who is behind it (issue #351): photo and two lines, ported from the Claude
- * Design drawing. */
-import { about } from "@/data/plumbing";
+/* Who the reader talks to: photo and two lines. */
+import { about, hero } from "@/data/plumbing";
 const [first, second] = about.lines;
 ---
 
-<section class="pl-about" data-track-section="plumbing-about" dir="rtl">
-  <div class="pg-wrap pl-about-wrap">
-    <div class="pl-about-photo">
-      <img src={about.photo} alt={about.alt} loading="lazy" decoding="async" />
-    </div>
-    <div class="pl-about-lines">
-      <p><b>{first}</b></p>
-      <p>{second}</p>
+<section class="sp-sec" data-track-section="plumbing-about" dir="rtl">
+  <div class="pg-wrap sp-narrow">
+    <h2 class="sp-h2">{about.heading}</h2>
+    <div class="sp-about">
+      <div class="sp-photo"><img src={hero.photo} alt={hero.photoAlt} loading="lazy" decoding="async" /></div>
+      <div class="sp-lines">
+        <p><b>{first}</b></p>
+        <p>{second}</p>
+      </div>
     </div>
   </div>
 </section>
-
-<style>
-  .pl-about {
-    padding-block: clamp(56px, 8vh, 104px);
-    background: hsl(var(--background-deep));
-  }
-  .pl-about-wrap {
-    max-width: 760px;
-    display: flex;
-    align-items: center;
-    gap: 20px;
-  }
-  .pl-about-photo {
-    flex: none;
-    width: 112px;
-    height: 112px;
-    border-radius: 50%;
-    overflow: hidden;
-    background: hsl(var(--accent));
-    position: relative;
-  }
-  /* `left` with the translate centres the cut-out; it is the same in both
-     text directions. */
-  .pl-about-photo img {
-    position: absolute;
-    top: 8px;
-    left: 50%;
-    transform: translateX(-50%);
-    height: 190px;
-    width: auto;
-    max-width: none;
-  }
-  .pl-about-lines {
-    min-width: 0;
-  }
-  .pl-about-lines p {
-    text-wrap: balance;
-    margin: 0 0 6px;
-    font-size: 17px;
-    line-height: 1.5;
-    color: hsl(var(--foreground));
-  }
-  @media (min-width: 860px) {
-    .pl-about-photo {
-      width: 160px;
-      height: 160px;
-    }
-    .pl-about-photo img {
-      height: 270px;
-    }
-    .pl-about-lines p {
-      font-size: 21px;
-    }
-  }
-</style>
