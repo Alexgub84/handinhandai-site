@@ -646,3 +646,12 @@ Orders (his, as written there):
 - After Sunday 3.1: proof. He is agreeing a free run with a participant, with a recorded review in return; then the video is set and the review added.
 - Left as is: "כולל מע״מ" waits for his accountant; past dates hide themselves; the footer line stays.
 Reading (manager): nothing live changes before he approves the drawing. This settles the open question of issue #314 (buttons that say pay while nothing is paid): change.
+
+## 2027-01-02 (first), the plumbing page: merge what we have, pictures and films are updated later, leave open issues and close
+Alex, 2 Jan 2027, typed, verbatim (the client product's name is replaced by [the client app], as this file is public): "So there is a branch on [the client app] that created simulated images with different design. Just review the status, maybe we need to change it later.I mean to update all the images, but I want for now to close this, to merge what we have, to leave open issues and close."
+Context: his answer to "which look should the new captures show" for the next /plumbing page (issue 354).
+Rulings (his):
+- The page is built from the drawing as it stands and merged, with the pictures and films the drawing holds today.
+- Updating all the pictures and films is a later piece of work, kept as an open issue.
+- What is left stays as open issues; this piece closes.
+Reading (manager): "merge what we have" is his go on the drawing. The branch he means is the film branch in the client app's project: screens drawn for the film in their own look, three commits, last on 29 Dec 2026, never merged and marked never to merge. The page's title and description keep the search phrase the old main heading carried; the main heading is the drawing's.
