@@ -511,3 +511,147 @@ Reading (manager): the build continues and goes live. He does not like some thin
 Alex, 29 Dec 2026, typed, verbatim: "I think we decided it's up to 8.]" Then, 30 Dec 2026, verbatim: "Merge after it's ready."
 Context: he saw "up to 10" in two before pictures taken from a local build. The live page says 8 (read from Sasha). He was offered: "If you want it to say 8 as well, so no picture shows 10 again, reply: fix the saved copy."
 Reading (manager): fix the frozen snapshot's group size from 10 to 8 and merge when the checks pass. Only that one value; the snapshot is not refreshed.
+
+## 2026-12-30 (second), add an issue; he wants to clear the content
+Alex, 30 Dec 2026, typed, verbatim: "Add issue / I want to clear the content"
+Context: sent after the report that the saved workshop details say 8 and are merged. On 29 Dec he had said of the live workshop page: "I don't like some stuff, but we'll review it later".
+Reading (manager): two readings, one issue that serves both. Issue 350 holds the review of the workshop page content with him and every open leftover around it, so the conversation can be cleared and a new session starts from the issue. Nothing on the page is changed until he names what he does not like.
+
+## 2026-12-30 (third), update the plumbing page before a Facebook video ad points to it
+Alex, 30 Dec 2026, typed, verbatim: "Update the plumbing landing page (handinhandai.com/plumbing) before a Facebook video ad points to it. Buttons keep opening my own WhatsApp. Hebrew goes through my Hebrew voice skill. Items 2-5 come from the ad plan; check with me where unsure.
+1. Client recommendation: the WhatsApp screenshot with the full text typed under it. One strong line near the top button, the whole thing above the closing button. Attribution: "יוני צ. בעלים של חברת אינסטלציה". I will save two files onto the Mac, ask me for the path: recommendation-whatsapp.png (contact name and photo covered in black marker) and recommendation-text.txt (full Hebrew text).
+2. Short block about me above the closing block: photo and two lines (the workshop page has both).
+3. "How a project starts" before the closing block: short call, I map their orders and site checks, they get the adapted system. Weeks and price are mine to give.
+4. A line under the headline matching the ad's opening caption (you ordered 40, the delivery note says 28).
+5. Film badges say 30 and 15 seconds; the files run about 48 and 40.
+6. Feature list, strongest first, marked "in use today" or "in development".
+In use today: delivery check showing the same minute what is missing; orders from a fixed catalog, approved in two steps, sent to the supplier on WhatsApp; a checklist per apartment, progress floor by floor; defects opened with a photo, the fix sent for approval; each contractor sees only his floors and defects; works on site without reception, iPhone and Android.
+In development: contractor accounts drafted from approved checklist items, with a warning before double billing; a WhatsApp agent turning a voice message into a task; worker attendance by location and tomorrow's schedule; cost and profit per project on one screen; tenants' warranty calls in one list.
+Keep the client's name, prices and contract terms off the page."
+Context: sent with two phone screenshots of the recommendation in WhatsApp, contact name and photo visible; those two pictures are never used on the page or copied into the repo. Only the file he saves with the name and photo covered is used.
+Reading (manager): one issue tracks it. The page says no number of weeks and no price for a project. The recommendation text is the client's own words, shown as written, not rewritten in Alex's voice; every other new Hebrew line goes through his voice files. New blocks are drawn in Claude Design before the page changes.
+
+## 2026-12-30 (fourth), the agreement for adding features is the source for the "in development" list
+Alex, 30 Dec 2026, typed, verbatim: "The agreement for adding features", with the agreement as a PDF of 29 Dec 2026 (kept on his Mac only, in this session's uploads; its file name is not written here because it names the client's product).
+Context: sent while issue 351 (plumbing page before the Facebook video ad) was being opened.
+Reading (manager): the agreement is read only to check that each "in development" feature on the page is a feature really agreed, described truthfully. The file is never copied into this public repo, and nothing from it reaches the page, an issue, a commit or a work order beyond feature descriptions: no client name, no price, no payment or contract term, no date.
+
+## 2026-12-30 (fifth), the feature list carries no "in use today" mark
+Alex, 30 Dec 2026, typed, verbatim: "No need for working todat / Just feature list / Why you added this"
+Context: his reply to four pictures of the /plumbing drawing (issue 351), where each of the six built features carried a green "in use today" mark and each of the five others an "in development" mark. The marks came from item 6 of his own order of the same day (entry third): "Feature list, strongest first, marked "in use today" or "in development"".
+Ruling (his): the "in use today" mark is removed; it is a plain feature list. This replaces the marking part of item 6 in entry (third).
+Open (asked the same turn): whether the five features not built yet keep an "in development" mark or are listed with no mark at all.
+
+## 2026-12-30 (sixth), the client app's repository holds updated content that can be published
+Alex, 30 Dec 2026, typed, verbatim: a link to the client app's repository on GitHub (not written here, it names the product), then "This is updated content that can be published".
+Context: sent while the /plumbing drawing (issue 351) waited on his answer about the feature list marks and on the two recommendation files.
+Reading (manager): the repository is a source he allows for what the page says and shows. Which content he means is looked up in the repository first and asked only if it is not clear. The anonymity rule stands: no client or product name on the page.
+
+## 2026-12-30 (seventh), the instructions are complete; build the page, ask only what is missing
+Alex, 30 Dec 2026, typed, verbatim: "I'm not sure that you understand what you need to do. Your job is to update the page with my instructions. I gave you all the instructions, so tell me if something missing for you or you have some questions."
+Context: his reply after three questions in a row (the ad caption, the feature marks, which content of the client app's repository).
+Rulings (manager, from his instructions, no further questions to him on these):
+- Feature list: one plain list in his order, no "in use today" mark (entry fifth). The five features not built yet sit last under one small "in development" sub-heading, as item 6 of entry (third) asked; no mark per item.
+- The line under the headline uses the sense he gave (you ordered 40, the delivery note says 28).
+- The client app's repository (entry sixth) is a source to check the feature wording against; the films and pictures on the page stay as they are in this round.
+- The page is built from the drawing without waiting for his look; he sees before and after pictures.
+- Only thing missing from him: the two recommendation files (not found anywhere on the Mac, 30 Dec). Until they arrive the page goes out without the recommendation; it is added the moment they exist.
+
+## 2026-12-30 (eighth), he sent the two WhatsApp screenshots again as the recommendation source
+Alex, 30 Dec 2026: no words, the same two phone screenshots of the recommendation sent a second time, right after being told the only thing missing is the two recommendation files.
+Reading (manager): the screenshots are the source and the session makes the two files itself. The picture is cut to the message alone: the contact's name and photo are covered with an opaque black fill, the phone's status bar, the voice message above and the typing bar are cut away, and the two screens are joined into one. The text is typed from the picture word for word. The uncovered originals never enter the repo. Both files live in local/recommendation/ (ignored by git) until the build copies the covered picture, stripped of metadata, under a neutral file name.
+
+## 2026-12-30 (ninth), the name is covered first, and how the recommendation is published is planned with him
+Alex, 30 Dec 2026, spoken, verbatim: "We need to decide either we need to first we need to delete the name, like to mark mark out the name with the marker, and we need to plan how should we publish this. Either it should be published as images for the whole, or part of it, and the whole thing is written. But it's very important."
+Context: sent right after the two screenshots (entry eighth).
+Reading (manager): two things. The contact's name is covered before anything else is done with the picture. How the recommendation appears (the whole message as pictures, or one part as a picture with the whole text typed) is his decision, made on a plan shown to him with the covered picture; the recommendation does not go on the page before his answer.
+
+## 2026-12-30 (tenth), the name on the WhatsApp picture is covered in a more interesting way
+Alex, 30 Dec 2026, typed, verbatim: "cover the WhatsApp in some more interesting way, not just this."
+Context: his reply to the two pictures where the contact's name and photo were hidden under a plain black rectangle.
+Reading (manager): the cover stays opaque (nothing of the name or photo can be recovered), but it is drawn with some care. Three versions are shown to him and he picks. No invented contact name is drawn into the WhatsApp header: the picture stays an honest screenshot with a part hidden.
+
+## 2026-12-30 (eleventh), the pixelated cover
+Alex, 30 Dec 2026, typed, verbatim: "The blurring one is better."
+Context: his reply to one picture showing three ways to hide the contact's name and photo on the WhatsApp screenshot: marker, pixels, grey. He was also asked part / whole for the layout and did not answer that.
+Ruling (his): the pixelated cover (squares invented over a flat fill, the real name and photo are not under them).
+Ruling (manager, from item 1 of entry third, "the WhatsApp screenshot with the full text typed under it"): one screen of the message as the picture (its last part), the whole message typed under it, then the signature he gave. The sentence near the top button is the client's sentence that opens "אלכס הגיע אלינו עם ראש פתוח", whole and word for word.
+
+## 2026-12-30 (twelfth), after the build: review the plumbing page with a plumber's eye, research who it is for, and plan its structure and words
+Alex, 30 Dec 2026, spoken, verbatim: "After you build, I need you to review this like with another agent, with an eye, like a plumber. I'm gonna do some advertisement, cold calls or videos in Facebook, and people will go to this landing page. So we need to define who are the targeted people. Those plumber agencies, maybe some of the building agencies that don't use and don't work with technology, they're not used to it, and they need to see, like, the flow should be that they're probably all doing this. They're all doing orders. They're all doing inspections. They all have some kind of need to do quality control, and they need to see. So we need to understand. You need to search, like, what they need to see. So they need to see that we understand, that we are a team, that we can understand their needs. That it's what I think. I need you to add what you think and do some research. And how can we learn from them? We need to make sure we know that we stop. We need to do some structure of the landing page. So we need to see their needs. And I don't know what else we need to understand about them, so they will see this and they want to talk to us. And maybe we need to say, maybe not. It's not ready system. It's just an example of what we created for one client, and we can do this tailor-made for them. But those words that I tell you, they shouldn't be written like as it is. It's what should be clear. We need to think how to write and what to write correctly."
+Context: sent while the page work of issue 351 waited for its checks before going live.
+Reading (manager): a second piece of work, after the build is live. Goals, not words to place:
+1. An independent read of the live page as an owner of a plumbing or installation company who is not used to technology and arrived from an ad or after a cold call.
+2. Define who the page is for (plumbing and installation companies, perhaps building companies that work without technology), and research what such an owner needs to see to want to talk: that we know his day (orders, inspections, quality control), that there is a team that understands his needs.
+3. How we learn from them (what to ask, what to measure), and how we know when to stop.
+4. A structure for the page that follows from their needs, and a decision on whether and how the page makes clear that what is shown was built for one client and is made to fit each company, not a ready product. His sentences are not copied onto the page; the wording is worked out, in his voice.
+Nothing on the page changes from this piece until he has seen the findings and the proposed structure.
+
+## 2026-12-30 (thirteenth), a new session continues; save the research in a branch and open an issue
+Alex, 30 Dec 2026, typed, verbatim: "Okay, I need to begin new session. Save all the research that done here in some branch and open issue to continue."
+Context: his reply to the report of the research, the owner's read of the live plumbing page and the proposed structure (issue 354).
+Reading (manager): nothing may be lost between sessions. This repo is public, and the research holds one client's usage figures and business matters, so the research files are saved in the private second brain and the branch `docs/issue-354-plumbing-page-handover` carries the decisions record, the work orders and a start-here file that says where everything is. Issue 354, opened earlier the same day on his instruction, is the issue to continue; the start-here is posted on it.
+
+## 2026-12-30 (fourteenth), he has the right to show what he gives to show; it is an example, not a system he sells; stop asking
+Alex, 30 Dec 2026, typed, verbatim: "docs/issue-354-plumbing-page-handover Continue from this, and you ask me if I have the right to use the system. I need you to stop being my consciousness, like being righteousness, and I have the right to show what I give you to show, and it's an example. It's not system I sell. It's an example."
+Context: the first message of the session that continues issue 354. The earlier session had kept one question open "before ad spend": whether his right to offer the system to other companies was settled (recorded open on 16 Dec, asked again on 30 Dec).
+Rulings (his):
+- The question is closed and is never asked again, by any session or helper, in any form. What he gives to be shown may be shown.
+- What the page shows is an example of work he did. He does not sell that system. The page must not read as a ready product on offer.
+- No session questions his right to use or show material he hands over. The anonymity rules he set himself (no client or product name, no price, no contract term on the page) stand, because they are his.
+Reading (manager): "Continue from this" is taken as go for the next step of issue 354, the drawing of the proposed structure in Claude Design, shown to him at phone width before anything changes on the site. This settles the framing asked for in entry (twelfth): an example of what was built with one plumbing company, built to fit each company. The wording is worked out in his voice; his sentences are not copied onto the page.
+
+## 2026-12-30 (fifteenth), he asked for the drawing as an HTML screen; he likes it; the recommendation goes higher or is highlighted better
+Alex, 30 Dec 2026, typed, verbatim: "I need you to create a screen on HTML. It's much easier to see." Then, after opening it: "OK, I have some comments. Generally I like this. I would like for the recommendation to be maybe higher or highlighted in some better way, better practice, design practice."
+Context: the drawing of the next /plumbing page (issue 354) was first sent as pictures, which he could not read on the phone; it was then created as a private page he scrolls. He said he has comments; this is the first.
+Rulings (manager, design, to be shown to him in the drawing):
+- A drawing for him to judge is sent as a page he can scroll on the phone, not as long pictures.
+- The full recommendation moves up: right after the three sections that show the system (deliveries, apartment checks, the crew on site) and before "this is an example of work I did". The closing button then stands alone at the end.
+- It is drawn as one designed card, not a long run of text: a large quotation mark, two or three of the client's own sentences set large, word for word, the signature he gave, the covered WhatsApp picture as the proof it was really written, and the whole message kept on the page behind "read the whole message", opened by a tap. This replaces "the whole thing above the closing button" in item 1 of entry (third); the whole text still appears once, untouched.
+- The single sentence near the top button becomes a proper quote card as well (quotation mark, signature, a small "written on WhatsApp" label).
+
+## 2026-12-30 (sixteenth), the button label is not Hebrew; and the offer is a custom-made app, not a demo and not a service
+Alex, 30 Dec 2026, typed, verbatim, on the WhatsApp button label of the drawing ("נראה איך זה יעבוד אצלכם"): "OK, this sentence, it's not in Hebrew. I want to say, look how it can work in your company. But it doesn't fit. Can you maybe review other examples in the internet? Or what's the right sentence in Hebrew?"
+Then, after four options and a list of buttons read on Israeli sites (most of which offer a demo): "But we're not offering a demo. This is an example for what we did, and if we offer to build custom-made app for them, it should be clear that we're not offering, it's not a service, it's an app."
+Rulings (his):
+- The page offers no demo, no trial and no ready product. What is shown is an example of what was built.
+- The offer is to build an app made for the reader's company. The page and its buttons must make that plain: an app of their own, not a service they join.
+Reading (manager): the button says, in spoken Hebrew, that he builds an app like this for their company; every line on the drawing that reads as a demo, a trial, a subscription or a ready system is reworded to the same sense; the page's noun for what they get is "app" where it speaks of what is built for them. Wording through his voice files; the first correction is also in the second brain's `knowledge/alex-voice/corrections.md`.
+
+## 2026-12-31 (first), check the phone-app claim; the contact button's wording is left to the session's judgment
+Alex, 31 Dec 2026, typed, verbatim: "Yes, check this. I'm not sure that on the button to contact me, this is the correct word. If you think so, you may do it."
+Context: his reply to the drawing whose green WhatsApp buttons read "אפליקציה כזאת לחברה שלכם", and to the note that the page claims iPhone and Android only for the apartment checks, so "an app like this" may promise more than the example shows if the orders part is not a phone app.
+Rulings (manager, on his delegation):
+- The orders part is checked in the code and records: phone app or web, with or without reception. The page says only what the check supports.
+- A button that opens a chat must read as an action of the person tapping it; a noun phrase does not say what the tap does. The green buttons read "אני רוצה אפליקציה כזאת" (what the tapper is about to say). What is offered is carried by the line under the button, and "דברו ישירות עם אלכס" beside it says who answers. The top-bar button stays "בואו נדבר".
+
+## 2027-01-01 (first), he likes the structure; the film as a preview; "we", not "I"; no engineer-and-owner line; pictures and films must show the app's current look
+Alex, 1 Jan 2027, spoken, verbatim (the client product's name is replaced by [the client app], as this file is public): "Okay, so I like the structure. I want for the video be more visible because it's short button. It should be like a preview, and then I want for the either, or maybe I'm mistaken from under each part, and then it says I'm Alex. I don't like this. It's like a engineer and the owner. This is the example of the app I built. This is the example of the app we built. It should be we, because we're, so it's the example of the app we built for big installation company. Do you want the same for you? Do you want for us to build an app for you or for your company? And the images and videos, you need to check. There is a [the client app] branch where we said that we change in the UI bit. It's not the same UI as it is in the app. So check this, that this is updated."
+Context: his reply to the drawing of the next /plumbing page (issue 354) with the green buttons reading "אני רוצה אפליקציה כזאת".
+Rulings (his):
+- The structure is approved.
+- Each film shows as a preview of the film, not as a small button.
+- The line "אני אלכס, מהנדס תוכנה ובעל בית תוכנה" goes. The page speaks as "we".
+- The sense of the line by the first button: this is an example of an app we built for a big installation company; do you want us to build one for your company. His sentences are the goal, not the copy.
+- The pictures and films are checked against the client app's branch that changed its look; what the page shows must be the app as it looks now.
+Reading (manager): each film is a large preview inside the part it belongs to (orders film in the deliveries part, site film in the apartment checks part), with a play mark on the picture and its length. His photo and first name stay on the first screen and in "who you talk to", without the title line. Every first-person line of the page moves to "we", except "דברו ישירות עם אלכס", the client's recommendation and the heading over it. "Under each part" was not clear in the recording; told to him as understood.
+
+## 2027-01-01 (second), the workshops page: "save a seat" with no "pay", a way on to the build service, the homepage link, proof after Sunday 3.1
+Alex, 1 Jan 2027, by voice to the Claude app ("Just do it"), written up there and passed on by the coordinating session. His words as recorded there: "I need to open like 5 new dates, and because I don't have a really workshop yet, so I need like to have time for people to register and to do it in advance." The rest reached this project as written orders, not as his quoted words: the full text is the private record `projects/hand-in-hand/claude-workshop/page-decisions-2027-01-01.md` in the second brain.
+Orders (his, as written there):
+- Dates: close 6.1 and 13.1, open five Wednesdays, 27.1, 3.2, 10.2, 17.2, 24.2. This is done in Sasha; the site only rebuilds production after it. The hours were not said: the current 17:00 to 21:00, marked for him to confirm.
+- The purchase button ("לשלם ולשמור מקום") and the phone bar ("לתשלום") change to wording about saving a seat, with no paying, until payment is turned on. The Hebrew goes through the Claude Design drawing first.
+- From the line that says the workshop does not suit people who want it built for them, a way on to the build service on the homepage. Hebrew through the drawing.
+- The homepage link to /workshops (issue #335).
+- After Sunday 3.1: proof. He is agreeing a free run with a participant, with a recorded review in return; then the video is set and the review added.
+- Left as is: "כולל מע״מ" waits for his accountant; past dates hide themselves; the footer line stays.
+Reading (manager): nothing live changes before he approves the drawing. This settles the open question of issue #314 (buttons that say pay while nothing is paid): change.
+
+## 2027-01-02 (first), the plumbing page: merge what we have, pictures and films are updated later, leave open issues and close
+Alex, 2 Jan 2027, typed, verbatim (the client product's name is replaced by [the client app], as this file is public): "So there is a branch on [the client app] that created simulated images with different design. Just review the status, maybe we need to change it later.I mean to update all the images, but I want for now to close this, to merge what we have, to leave open issues and close."
+Context: his answer to "which look should the new captures show" for the next /plumbing page (issue 354).
+Rulings (his):
+- The page is built from the drawing as it stands and merged, with the pictures and films the drawing holds today.
+- Updating all the pictures and films is a later piece of work, kept as an open issue.
+- What is left stays as open issues; this piece closes.
+Reading (manager): "merge what we have" is his go on the drawing. The branch he means is the film branch in the client app's project: screens drawn for the film in their own look, three commits, last on 29 Dec 2026, never merged and marked never to merge. The page's title and description keep the search phrase the old main heading carried; the main heading is the drawing's.
