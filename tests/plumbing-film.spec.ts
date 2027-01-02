@@ -10,11 +10,11 @@ import { test, expect } from "@playwright/test";
 // screenshot since it is a state transition, not a static look.
 
 const FILMS = [
-  { anchor: "#film-orders", track: "plumbing-film-play-orders" },
-  { anchor: "#film-operations", track: "plumbing-film-play-operations" },
+  { anchor: "#film-orders", track: "plumbing-film-play-orders", poster: "/plumbing/poster-orders.jpg" },
+  { anchor: "#film-operations", track: "plumbing-film-play-operations", poster: "/plumbing/poster-operations.jpg" },
 ];
 
-for (const { anchor, track } of FILMS) {
+for (const { anchor, track, poster } of FILMS) {
   test(`${anchor}: shows a play button and duration badge, no controls, until pressed`, async ({
     page,
   }) => {
@@ -24,12 +24,13 @@ for (const { anchor, track } of FILMS) {
     const playButton = block.locator(`[data-track="${track}"]`);
 
     await expect(playButton).toBeVisible();
-    await expect(block.locator(".pv-badge")).toBeVisible();
+    await expect(block.locator(".sp-len")).toBeVisible();
+    await expect(video).toHaveAttribute("poster", poster);
     // No native control bar before the first press.
     expect(await video.evaluate((el: HTMLVideoElement) => el.controls)).toBe(false);
   });
 
-  test(`${anchor}: pressing play starts the (muted) video and reveals native controls`, async ({
+  test(`${anchor}: tapping the picture starts the (muted) video and reveals native controls`, async ({
     page,
   }) => {
     await page.goto("/plumbing");
@@ -37,7 +38,8 @@ for (const { anchor, track } of FILMS) {
     const video = block.locator("video");
     const playButton = block.locator(`[data-track="${track}"]`);
 
-    await playButton.click();
+    // A tap on the corner of the picture, not only on the play mark.
+    await playButton.click({ position: { x: 20, y: 20 } });
 
     await expect(video).toHaveJSProperty("controls", true);
     await expect(video).toHaveJSProperty("muted", true);

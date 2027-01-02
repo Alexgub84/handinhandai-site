@@ -1,0 +1,16 @@
+---
+/* One captioned picture of the app. */
+interface Props {
+  image: string;
+  width: number;
+  height: number;
+  alt: string;
+  caption: string;
+}
+const { image, width, height, alt, caption } = Astro.props;
+---
+
+<figure class="sp-fig">
+  <figcaption>{caption}</figcaption>
+  <img src={image} width={width} height={height} alt={alt} loading="lazy" decoding="async" />
+</figure>

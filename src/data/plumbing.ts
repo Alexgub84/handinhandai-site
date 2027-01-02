@@ -1,28 +1,8 @@
 /**
- * All copy and content for /plumbing — the two-chapter product page (v6).
- * Work order: briefs/wo-landing-page-v6-build.md in ~/Projects/plumbing-videos,
- * issue #250. Ported verbatim from the approved Claude Design specimen at
- * ~/Projects/plumbing-videos/docs/claude-design/plumbing-landing-2026-12-04.dc.html
- * — every Hebrew string here is copied from that file; the specimen wins over
- * anything this file used to say.
- *
- * Replaces the v4 eight-chapter story (story-plan.md) entirely: Alex, 4 Dec
- * 2026, "three images for each site... practical, not story... then the
- * video and maybe a button scroll to video." The "by hand today" / chapter
- * letter / evidence-band shape from v4 is gone — two chapters, three real
- * screenshots plus one film each, a closing block.
- *
- * writing-voice pass, 6 Dec 2026 (issue #259): every string here was run
- * against the writing-voice/hebrew-voice kill-lists. `meta.description` was
- * first rewritten the same day because it still described the retired v4
- * eight-step story ("שמונה שלבים") instead of today's two-chapter, two-film
- * page — a content-accuracy fix, not a kill-list failure. A second reader
- * then caught a real tell the first pass missed: both `hero.whatWeDo` and
- * `meta.description` used the same "label: explanation" colon skeleton —
- * rewritten again, same day, as one flowing sentence each, no colon,
- * keeping the search phrase "מערכת ניהול לחברת אינסטלציה" (issue #238) at
- * the start of both. Before/after record:
- * ~/Projects/plumbing-videos/local/review/plumbing-copy-voice-2026-12-06.md
+ * All copy for /plumbing. Every Hebrew string is copied from the approved
+ * Claude Design drawing (local/design/plumbing-page-v3, copy.json), issue
+ * #354; change the drawing first. The export names follow the drawing's
+ * sections in page order.
  */
 import { waLink as buildWaLink } from "./site-contact";
 
@@ -40,173 +20,156 @@ export const meta = {
   ogImagePath: "/og/default.jpg",
 };
 
-/** First screen — specimen section "1 First screen". `whatWeDo` is the
- * page's `<h1>` (findability pass, 2026-12-03): carries the primary query
- * "מערכת ניהול לחברת אינסטלציה". `scrollToFilm` is the secondary button's
- * label; it scrolls to the first chapter's film (`#film-orders`). */
 export const hero = {
-  /** Drawn right under the headline; matches the video ad's opening caption. */
-  underHeadline: "הזמנת 40 ובתעודת המשלוח כתוב 28",
-  whatWeDo:
-    "מערכת ניהול לחברת אינסטלציה שמראה מה הזמנת ומה באמת הגיע, מה הצוות התקין ומה כבר נבדק.",
-  ctaLabel: "נראה איך זה עובד אצלך",
-  scrollToFilm: "רואים את זה בפעולה",
+  "kicker": "לחברות אינסטלציה בפרויקטים של בנייה",
+  "heading": "הזמנתם 40 ובתעודת המשלוח כתוב 28",
+  "lead": "עדיף שבמשרד יידעו על זה מיד ולא אחרי כמה ימים כשעוברים על הניירת.",
+  "photo": "/home/alex-cutout.webp",
+  "photoAlt": "אלכס",
+  "ctaLabel": "אני רוצה אפליקציה כזאת",
+  "example": [
+    "זאת דוגמה לאפליקציה שבנינו לחברת אינסטלציה גדולה.",
+    "רוצים שנבנה גם לחברה שלכם?"
+  ],
+  "seeIt": "ככה זה עובד"
 };
 
-export interface ChapterShot {
-  image: string;
-  alt: string;
-  label: string;
-  caption: string;
-}
-
-export interface ChapterFilm {
-  /** DOM id the film's wrapping <figure> carries — the hero's secondary
-   * button scrolls to the first chapter's id (`film-orders`). */
-  id: string;
-  src: string;
-  poster: string;
-  /** Heading rendered above the frame with the film icon (issue #257).
-   * Kept literal per chapter, not computed by concatenation, so it reads as
-   * exactly what the specimen wrote — do not re-derive this from `label`. */
-  heading: string;
-  /** Pill badge shown on the poster until played, e.g. "סרטון · 48 שנ׳"
-   * (issue #257). */
-  badge: string;
-  caption: string;
-  /** Second, lighter caption line under `caption` (issue #257). */
-  note: string;
-}
-
-export interface ChapterData {
-  id: string;
-  label: string;
-  shots: ChapterShot[];
-  film: ChapterFilm;
-}
-
-/** The two chapters, in order — specimen sections "2 Orders" and "3 Site
- * control". Every heading/caption/alt string below is copied verbatim from
- * the specimen. */
-export const chapters: ChapterData[] = [
-  {
-    id: "orders",
-    label: "ניהול הזמנות ואימות אספקה",
-    shots: [
-      {
-        image: "/plumbing/orders-list.jpg",
-        alt: "מסך רשימת ההזמנות: ארבע הזמנות, כל אחת עם סטטוס",
-        label: "רשימת ההזמנות",
-        caption:
-          "סטטוס אחד לכל הזמנה: ממתינה לאישור, אושרה או נשלחה לספק.",
-      },
-      {
-        image: "/plumbing/catalog.jpg",
-        alt: "מסך הקטלוג: פריטים עם שדה כמות וכפתור הוספה",
-        label: "קטלוג",
-        caption: "בוחרים פריטים וכמויות מרשימה קבועה, בלי להקליד מאפס.",
-      },
-      {
-        image: "/plumbing/order-whatsapp.jpg",
-        alt: "מסך הזמנה מאושרת: אישור שהודעת וואטסאפ נשלחה לספק",
-        label: "אישור בוואטסאפ",
-        caption: "ההזמנה המאושרת נשלחת לספק בוואטסאפ, מוכנה לאישור שלו.",
-      },
-    ],
-    film: {
-      id: "film-orders",
-      src: "/videos/orders.mp4",
-      poster: "/videos/orders-poster.jpg",
-      heading: "הסרטון: ניהול הזמנות ואימות אספקה",
-      badge: "סרטון · 48 שנ׳",
-      caption: "הדגמה. כל מה שמוצג קיים במערכת.",
-      note: "בלי קול. אפשר להגדיל למסך מלא.",
+export const day = {
+  "heading": "יום רגיל בשטח",
+  "items": [
+    {
+      "title": "הזמנה",
+      "text": "חסר חומר באתר ומישהו צריך להזמין מהספק."
     },
-  },
-  {
-    id: "operations",
-    label: "בקרת התקנות באתרי בנייה",
-    shots: [
-      {
-        image: "/plumbing/site-checklists.jpg",
-        alt: "מסך צ׳ק ליסט של חדר בדירה: שורות מסומנות תקין, שורה אחת פתוחה ושורה אחת עם ליקוי",
-        label: "צ׳ק ליסט לדירה",
-        caption: "בניין חדש נפתח, וכל דירה מקבלת צ׳ק ליסט משלה.",
-      },
-      {
-        image: "/plumbing/defect-check.jpg",
-        alt: "מסך ליקוי פתוח: תמונה של נזילה מתחת לכיור והיסטוריית טיפול",
-        label: "בדיקת ליקוי",
-        caption: "שורה שמסומנת ״לא תקין״ פותחת ליקוי עם תמונה.",
-      },
-      {
-        image: "/plumbing/progress.jpg",
-        alt: "מסך התקדמות הפרויקט: מטריצת דירות לפי קומה, עם מצב לכל דירה",
-        label: "התקדמות",
-        caption: "במשרד רואים איפה כל דירה עומדת, בזמן אמת.",
-      },
-    ],
-    film: {
-      id: "film-operations",
-      src: "/videos/operations.mp4",
-      poster: "/videos/operations-poster.jpg",
-      heading: "הסרטון: בקרת התקנות באתרי בנייה",
-      badge: "סרטון · 40 שנ׳",
-      caption: "הדגמה. כל מה שמוצג קיים במערכת.",
-      note: "בלי קול. אפשר להגדיל למסך מלא.",
+    {
+      "title": "אספקה",
+      "text": "המשלוח מגיע, חותמים מהר ורק אחר כך מגלים שחסר."
     },
-  },
-];
-
-/** The three blocks between the chapters and the closing (issue #351). Every
- * Hebrew string is copied from the Claude Design drawing
- * (local/design/plumbing-page-v2/COPY.md); change the drawing first. */
-export const features = {
-  heading: "מה יש במערכת",
-  now: [
-    "בדיקת אספקה שמראה באותה דקה מה חסר",
-    "הזמנות מקטלוג קבוע, אישור בשני שלבים ושליחה לספק בוואטסאפ",
-    "צ׳ק ליסט לכל דירה והתקדמות קומה אחרי קומה",
-    "ליקוי נפתח עם תמונה והתיקון נשלח לאישור",
-    "כל קבלן רואה רק את הקומות והליקויים שלו",
-    "עובד באתר גם בלי קליטה, באייפון ובאנדרואיד",
-  ],
-  inDevelopmentLabel: "בפיתוח",
-  inDevelopment: [
-    "טיוטת חשבון לקבלן מתוך הסעיפים שאושרו בצ׳ק ליסט, עם אזהרה לפני חיוב כפול",
-    "סוכן בוואטסאפ שהופך הודעה קולית למשימה",
-    "נוכחות עובדים לפי מיקום וסידור עבודה למחר",
-    "עלות ורווח של כל פרויקט במסך אחד",
-    "קריאות אחריות של דיירים ברשימה אחת",
-  ],
+    {
+      "title": "בדיקה בדירה",
+      "text": "לפני שסוגרים את הקירות צריך לבדוק את הצנרת, דירה אחרי דירה."
+    },
+    {
+      "title": "ליקוי",
+      "text": "תמונה של ליקוי מגיעה בוואטסאפ והולכת לאיבוד בין שאר ההודעות."
+    }
+  ]
 };
 
-export const about = {
-  photo: "/home/alex-cutout.webp",
-  alt: "אלכס",
-  /** The first line is drawn bold. */
-  lines: [
-    "אני אלכס, מהנדס תוכנה ובעל בית תוכנה",
-    "החזון שלי הוא לתת לבעלי עסקים את הכלים לנהל את העבודה שלהם",
+export const deliveries = {
+  "heading": "החוסר מתגלה כשהמשלוח מגיע",
+  "lead": "מצלמים את תעודת המשלוח והמערכת משווה אותה להזמנה.",
+  "shots": [
+    {
+      "image": "/plumbing/count.jpg",
+      "width": 824,
+      "height": 510,
+      "alt": "מסך ספירת משלוח. מופה 110, בתעודה 28, הוזמן 40, נספר בפועל 28",
+      "caption": "הוזמנו 40 ובתעודה 28. לפני שסוגרים את ההזמנה סופרים מה באמת הגיע."
+    },
+    {
+      "image": "/plumbing/alert.jpg",
+      "width": 508,
+      "height": 368,
+      "alt": "הודעת וואטסאפ. ההזמנה סופקה חלקית, מופה 110 חוסר 12",
+      "caption": "הבעלים מקבל באותה דקה הודעה בוואטסאפ עם מה שחסר."
+    }
   ],
-} as const;
+  "orderHeading": "ככה מזמינים",
+  "orderShots": [
+    {
+      "image": "/plumbing/orders-list.jpg",
+      "width": 720,
+      "height": 860,
+      "alt": "מסך רשימת ההזמנות, לכל הזמנה סטטוס",
+      "caption": "בכל הזמנה רואים אם היא מחכה לאישור, אושרה או כבר נשלחה לספק."
+    },
+    {
+      "image": "/plumbing/catalog.jpg",
+      "width": 700,
+      "height": 770,
+      "alt": "מסך הקטלוג, פריטים עם שדה כמות וכפתור הוספה",
+      "caption": "בוחרים פריטים וכמויות מרשימה קבועה בלי להקליד מאפס."
+    }
+  ],
+  "send": "ההזמנה עוברת שני אישורים ואז נשלחת לספק בוואטסאפ.",
+  "film": {
+    "src": "/videos/orders.mp4",
+    "poster": "/plumbing/poster-orders.jpg",
+    "heading": "סרטון על הזמנות ובדיקת משלוחים",
+    "badge": "48 שנ׳",
+    "note": "סרטון בלי קול."
+  }
+};
 
-export const projectStart = {
-  heading: "איך מתחילים",
-  steps: [
-    "שיחה קצרה",
-    "אני עובר איתך על ההזמנות ועל הבדיקות באתר",
-    "אתה מקבל את המערכת מותאמת אליך",
+export const checks = {
+  "heading": "ליקוי נפתח עם תמונה והתיקון נשלח לאישור",
+  "shots": [
+    {
+      "image": "/plumbing/site-checklists.jpg",
+      "width": 760,
+      "height": 970,
+      "alt": "צ׳ק ליסט של חדר בדירה, שורות תקינות ושורה עם ליקוי",
+      "caption": "לכל דירה צ׳ק ליסט משלה."
+    },
+    {
+      "image": "/plumbing/defect.jpg",
+      "width": 780,
+      "height": 626,
+      "alt": "ליקוי פתוח עם תמונה של נזילה מתחת לכיור",
+      "caption": "סעיף שמסומן ״לא תקין״ פותח ליקוי עם תמונה."
+    },
+    {
+      "image": "/plumbing/fix.jpg",
+      "width": 828,
+      "height": 1150,
+      "alt": "ליקוי במצב ממתין לאישור עם תמונות לפני ואחרי",
+      "caption": "הקבלן מצלם את התיקון והליקוי ממתין לאישור."
+    }
   ],
+  "film": {
+    "src": "/videos/operations.mp4",
+    "poster": "/plumbing/poster-operations.jpg",
+    "heading": "סרטון על בדיקות הדירות באתר",
+    "badge": "40 שנ׳",
+    "note": "סרטון בלי קול."
+  }
+};
+
+export const crew = {
+  "heading": "הצוות והקבלנים עובדים עם זה באתר",
+  "leads": [
+    "כל קבלן רואה רק את הקומות והליקויים שלו.",
+    "בדיקות הדירות עובדות באייפון ובאנדרואיד, גם בלי קליטה."
+  ],
+  "shots": [
+    {
+      "image": "/plumbing/contractor.jpg",
+      "width": 966,
+      "height": 1129,
+      "alt": "מסך קבלן עם שבעה ליקויים פתוחים",
+      "caption": "ככה קבלן רואה את הליקויים שלו."
+    },
+    {
+      "image": "/plumbing/office.jpg",
+      "width": 1036,
+      "height": 1229,
+      "alt": "התקדמות הפרויקט לפי מגדל ודירה עם מקרא צבעים",
+      "caption": "במשרד רואים איפה כל דירה עומדת."
+    }
+  ]
 };
 
 /** A client's recommendation (issue #351). `text` is the client's own words,
  * exactly as written: the page's copy rules do not apply to it, never edit a
- * character. `quote` is one of its sentences, shown near the top button. */
+ * character. `quote` and `big` are sentences of it, set large. */
 export const recommendation = {
-  quote:
-    "אלכס הגיע אלינו עם ראש פתוח, הקשבה אמיתית ורצון להבין את הצרכים שלנו, את קו המחשבה שלנו, את אופי העסק ואת הדרך שבה אנחנו רוצים להתפתח.",
+  heading: "מה לקוח כתב לי",
+  label: "נכתב בוואטסאפ",
+  quote: "אלכס הגיע אלינו עם ראש פתוח, הקשבה אמיתית ורצון להבין את הצרכים שלנו, את קו המחשבה שלנו, את אופי העסק ואת הדרך שבה אנחנו רוצים להתפתח.",
+  big: ["הגדולה בעיניי היא לא רק להכיר את עולם ה-AI, אלא לדעת להנגיש אותו, להתאים את הכלים הנכונים לעסק ולהפוך טכנולוגיה מתקדמת לחלק פרקטי, נוח וטבעי משגרת העבודה.", "תודה אלכס על המקצועיות, ההקשבה, הסבלנות והיכולת לפתוח בפנינו עולם שלם של אפשרויות חדשות."],
   signature: "יוני צ. בעלים של חברת אינסטלציה",
+  more: "לקרוא את כל ההודעה",
   image: "/plumbing/recommendation.jpg",
   alt: "הודעת המלצה בוואטסאפ מלקוח שהוא בעל חברת אינסטלציה, השם מוסתר",
   text: `כבעל עסק, אני מבין שאנחנו נמצאים בעיצומה של מהפכה טכנולוגית, ממש כפי שחווינו בשנות ה-90 עם כניסת האינטרנט לחיינו. היום, הבינה המלאכותית משנה את חוקי המשחק, את שיטות העבודה ואת הדרך שבה עסקים חושבים, מתפתחים וצומחים.
@@ -228,11 +191,70 @@ export const recommendation = {
 תודה אלכס על המקצועיות, ההקשבה, הסבלנות והיכולת לפתוח בפנינו עולם שלם של אפשרויות חדשות. 🚀`,
 };
 
-/** Closing block — specimen section "4 Closing", deviates from the specimen
- * since Alex's 5 Dec 2026 instruction (issue #255): the closing line is now
- * a plain "want to see how this could help your business" question instead
- * of the specimen's "write to us" ask. */
+export const example = {
+  "heading": "זאת דוגמה לאפליקציה שבנינו",
+  "leads": [
+    "את האפליקציה בנינו לחברת אינסטלציה גדולה, עם ההזמנות, האספקות והבדיקות בדירות. הם עובדים עם זה ביום־יום.",
+    "לכם אנחנו בונים אפליקציה משלכם לפי צורת העבודה שלכם, עם הפריטים, הספקים והצ׳ק ליסט שלכם ועם מי שמאשר אצלכם.",
+    "אפשר לבנות קודם חלק אחד, את האספקות או את הבדיקות בדירות."
+  ]
+};
+
+/** The first line is drawn bold. */
+export const about = {
+  "heading": "עם מי מדברים",
+  "lines": [
+    "מי שמדבר איתכם זה אלכס. אנחנו צוות מוצר, עובדים איתכם, מנתחים את התהליכים שלכם ומתאימים לזה את הטכנולוגיה.",
+    "החזון שלנו הוא לתת לבעלי עסקים את הכלים לנהל את העבודה שלהם"
+  ]
+};
+
+export const projectStart = {
+  "heading": "איך מתחילים",
+  "steps": [
+    "שיחה קצרה",
+    "אנחנו עוברים איתכם על ההזמנות ועל הבדיקות באתר",
+    "אחר כך אנחנו בונים לכם אפליקציה לפי צורת העבודה שלכם"
+  ],
+  "askHeading": "מה צריך מכם בשיחה הראשונה",
+  "ask": "לספר לנו איך אתם מזמינים חומר היום ואיך אתם בודקים בדירות."
+};
+
+export const questions = {
+  "heading": "שאלות קצרות",
+  "items": [
+    {
+      "q": "כמה זה עולה?",
+      "a": "על המחיר נדבר בשיחה."
+    },
+    {
+      "q": "אתם בונים גם לחברה קטנה?",
+      "a": "ספרו לנו בשיחה כמה אתם וכמה אתרים יש לכם ונבדוק מה נכון לבנות לכם."
+    },
+    {
+      "q": "אני עובד באקסל.",
+      "a": "זה בסדר. בשיחה נעבור על מה שיש לכם שם."
+    },
+    {
+      "q": "ומה עם קבלני המשנה?",
+      "a": "כל קבלן רואה רק את הקומות והליקויים שלו. בדיקות הדירות עובדות באייפון ובאנדרואיד, גם בלי קליטה."
+    },
+    {
+      "q": "מה עדיין אין באפליקציה שבדוגמה?",
+      "a": "מה שברשימה למטה עדיין בפיתוח."
+    }
+  ],
+  "addHeading": "מה עוד אנחנו יכולים לבנות לכם",
+  "add": [
+    "טיוטת חשבון לקבלן מתוך הסעיפים שאושרו בצ׳ק ליסט, עם אזהרה לפני חיוב כפול",
+    "סוכן בוואטסאפ שהופך הודעה קולית למשימה",
+    "נוכחות עובדים לפי מיקום וסידור עבודה למחר",
+    "עלות ורווח של כל פרויקט במסך אחד",
+    "קריאות אחריות של דיירים ברשימה אחת"
+  ]
+};
+
 export const closing = {
-  line: "רוצים לראות איך זה יכול לשפר את העבודה אצלכם בחברה?",
-  ctaLabel: "נראה איך זה עובד אצלך",
+  "line": "רוצים שנבנה אפליקציה כזאת לחברה שלכם?",
+  "ctaLabel": "אני רוצה אפליקציה כזאת"
 };

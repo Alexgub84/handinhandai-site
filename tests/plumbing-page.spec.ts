@@ -1,10 +1,10 @@
 import { readFileSync } from "node:fs";
 import { test, expect } from "@playwright/test";
-import * as data from "../src/data/plumbing";
 import { siteContact } from "../src/data/site-contact";
 
-// Issue #351, order 351-d: the feature list, the block about Alex and "how a
-// project starts" on /plumbing, ahead of a Facebook video ad.
+// Issue #354: /plumbing ported from the approved drawing (v3). Hebrew strings
+// are literals here, copied from the drawing's copy.json, so the page cannot
+// drift from it through the data file.
 
 const section = (name: string) => `[data-track-section="${name}"]`;
 
@@ -26,57 +26,112 @@ test.beforeEach(async ({ page }) => {
   await page.goto("/plumbing");
 });
 
-test("blocks come in order: chapters, features, about, start, closing", async ({ page }) => {
+const SECTIONS = [
+  "plumbing-hero",
+  "plumbing-quote-line",
+  "plumbing-day",
+  "orders",
+  "operations",
+  "plumbing-crew",
+  "plumbing-recommendation",
+  "plumbing-example",
+  "plumbing-about",
+  "plumbing-start",
+  "plumbing-faq",
+  "plumbing-closing",
+];
+
+const CTA = "אני רוצה אפליקציה כזאת";
+const WHO = "דברו ישירות עם אלכס";
+
+test("sections come in the drawing's order, each labelled once", async ({ page }) => {
   const order = await page
-    .locator(
-      [
-        "#orders",
-        "#operations",
-        section("plumbing-features"),
-        section("plumbing-about"),
-        section("plumbing-start"),
-        section("plumbing-closing"),
-      ].join(", "),
-    )
+    .locator("#main > section")
     .evaluateAll((els) => els.map((el) => el.id || el.getAttribute("data-track-section")));
-  expect(order).toEqual([
-    "orders",
-    "operations",
-    "plumbing-features",
-    "plumbing-about",
-    "plumbing-start",
-    "plumbing-closing",
+  expect(order).toEqual(SECTIONS);
+});
+
+test("one h1 with the drawing's heading; the title keeps the search phrase", async ({ page }) => {
+  expect(await page.evaluate(() => document.querySelectorAll("h1").length)).toBe(1);
+  await expect(page.locator("#main h1")).toHaveText("הזמנתם 40 ובתעודת המשלוח כתוב 28");
+  await expect(page).toHaveTitle(/מערכת ניהול לחברת אינסטלציה/);
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+    "content",
+    /מערכת ניהול לחברת אינסטלציה/,
+  );
+});
+
+test("the section headings", async ({ page }) => {
+  await expect(page.locator("#main h2")).toHaveText([
+    "יום רגיל בשטח",
+    "החוסר מתגלה כשהמשלוח מגיע",
+    "ליקוי נפתח עם תמונה והתיקון נשלח לאישור",
+    "הצוות והקבלנים עובדים עם זה באתר",
+    "מה לקוח כתב לי",
+    "זאת דוגמה לאפליקציה שבנינו",
+    "עם מי מדברים",
+    "איך מתחילים",
+    "שאלות קצרות",
   ]);
 });
 
-test("feature list: six built items, then the in-development sub-heading, then five", async ({
+test("the two page buttons say the same words and each has the who-answers line beside it", async ({
   page,
 }) => {
-  const now = data.features?.now ?? [];
-  const dev = data.features?.inDevelopment ?? [];
-  expect(now).toHaveLength(6);
-  expect(dev).toHaveLength(5);
-
-  const block = page.locator(section("plumbing-features"));
-  const rows = await block
-    .locator("li, h3")
-    .evaluateAll((els) => els.map((el) => `${el.tagName} ${el.textContent?.trim()}`));
-  expect(rows).toEqual([
-    ...now.map((text) => `LI ${text}`),
-    `H3 ${data.features.inDevelopmentLabel}`,
-    ...dev.map((text) => `LI ${text}`),
-  ]);
-  await expect(block).not.toContainText("בשימוש");
+  for (const label of ["plumbing-hero-whatsapp", "plumbing-closing-whatsapp"]) {
+    const button = page.locator(`[data-track="${label}"]`);
+    await expect(button).toHaveText(CTA);
+    await expect(page.locator(`[data-track="${label}"] + .ai-note`)).toHaveText(WHO);
+  }
+  await expect(page.locator('[data-track="page-header-whatsapp"]')).toHaveText("בואו נדבר");
 });
 
-test("about: the photo loads and there are exactly two lines", async ({ page }) => {
-  const block = page.locator(section("plumbing-about"));
-  const photo = block.locator("img");
-  await photo.scrollIntoViewIfNeeded();
-  await expect
-    .poll(() => photo.evaluate((img: HTMLImageElement) => img.naturalWidth))
-    .toBeGreaterThan(0);
-  await expect(block.locator("p")).toHaveCount(2);
+test("the line under the first button says it is an example and asks", async ({ page }) => {
+  const line = page.locator(".sp-hero .pl-cta-row + p");
+  await expect(line).toHaveText(
+    "זאת דוגמה לאפליקציה שבנינו לחברת אינסטלציה גדולה.רוצים שנבנה גם לחברה שלכם?",
+  );
+  await expect(line.locator("br")).toHaveCount(1);
+});
+
+test("no floating WhatsApp button shows, even after scrolling down", async ({ page }) => {
+  await page.mouse.wheel(0, 5000);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(1000);
+  await expect(page.locator('[data-track="floating-whatsapp"]')).toBeHidden();
+});
+
+test("the films sit inside their sections with a length badge equal to the file", async ({
+  page,
+}) => {
+  for (const [sec, src] of [
+    ["orders", "/videos/orders.mp4"],
+    ["operations", "/videos/operations.mp4"],
+  ] as const) {
+    const video = page.locator(`#${sec} video`);
+    await expect(video).toHaveAttribute("src", src);
+    await expect(video).toHaveAttribute("preload", "metadata");
+    await expect(video).toHaveAttribute("playsinline", "");
+    expect(await video.evaluate((el: HTMLVideoElement) => el.autoplay)).toBe(false);
+    await expect(page.locator(`#${sec} .sp-len`)).toHaveText(
+      `${Math.floor(filmSeconds(src))} שנ׳`,
+    );
+  }
+});
+
+test("every picture on the page loads at the size it declares", async ({ page }) => {
+  const images = page.locator("#main img");
+  await expect(images).toHaveCount(12);
+  for (const img of await images.all()) {
+    await img.scrollIntoViewIfNeeded();
+    await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
+    const [nw, nh, w, h] = await img.evaluate((el: HTMLImageElement) => [
+      el.naturalWidth,
+      el.naturalHeight,
+      Number(el.getAttribute("width") ?? el.naturalWidth),
+      Number(el.getAttribute("height") ?? el.naturalHeight),
+    ]);
+    expect([w, h]).toEqual([nw, nh]);
+  }
 });
 
 test("how a project starts: three steps, no price and no duration", async ({ page }) => {
@@ -89,11 +144,11 @@ test("how a project starts: three steps, no price and no duration", async ({ pag
   expect(text).not.toMatch(/שבוע/);
 });
 
-test("each film badge says the film file's real length in whole seconds", async ({ page }) => {
-  for (const { film } of data.chapters) {
-    const badge = await page.locator(`#${film.id} .pv-badge`).textContent();
-    expect(badge?.match(/\d+/)?.[0]).toBe(String(Math.floor(filmSeconds(film.src))));
-  }
+test("five short answers, then the five things not built yet", async ({ page }) => {
+  const block = page.locator(section("plumbing-faq"));
+  await expect(block.locator("dl dt")).toHaveCount(5);
+  await expect(block.locator("h3")).toHaveText("מה עוד אנחנו יכולים לבנות לכם");
+  await expect(block.locator("ul > li")).toHaveCount(5);
 });
 
 test("every WhatsApp link goes to Alex's number", async ({ page }) => {
@@ -106,124 +161,64 @@ test("every WhatsApp link goes to Alex's number", async ({ page }) => {
   }
 });
 
-test("the page's sections and buttons are labelled for analytics", async ({ page }) => {
-  for (const name of [
-    "plumbing-hero",
-    "plumbing-features",
-    "plumbing-about",
-    "plumbing-start",
-    "plumbing-closing",
-  ]) {
-    await expect(page.locator(section(name)), name).toHaveCount(1);
-  }
+test("the buttons are labelled for analytics", async ({ page }) => {
   for (const label of [
     "page-header-whatsapp",
     "plumbing-hero-whatsapp",
-    "plumbing-closing-whatsapp",
+    "plumbing-see-it",
     "plumbing-film-play-orders",
     "plumbing-film-play-operations",
-    "floating-whatsapp",
+    "plumbing-recommendation-more",
+    "plumbing-closing-whatsapp",
   ]) {
-    await expect(page.locator(`[data-track="${label}"]`), label).not.toHaveCount(0);
+    await expect(page.locator(`[data-track="${label}"]`), label).toHaveCount(1);
   }
 });
 
-test("nothing is wider than a 390px screen", async ({ page }) => {
+test("nothing is wider than a 390px screen, and nothing zooms on a tap", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const { scrollWidth, clientWidth } = await page.evaluate(() => ({
     scrollWidth: document.documentElement.scrollWidth,
     clientWidth: document.documentElement.clientWidth,
   }));
   expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
+  const zooming = await page
+    .locator("#main a, #main button, #main summary")
+    .evaluateAll((els) =>
+      els.filter((el) => getComputedStyle(el).touchAction !== "manipulation").map((el) => el.outerHTML),
+    );
+  expect(zooming).toEqual([]);
 });
 
-// Issue #351, order 351-e: the line under the headline and the client's
-// recommendation. The fixture is the client's own text, unchanged.
+// The client's recommendation. The fixture is the client's own text, unchanged.
 const recommendationFile = readFileSync(
   new URL("./fixtures/plumbing/recommendation-text.txt", import.meta.url),
   "utf8",
 ).trim();
 const signature = "יוני צ. בעלים של חברת אינסטלציה";
 
-test("the line under the headline is the element right after the h1", async ({ page }) => {
-  const next = page.locator(".pl-hero h1 + *");
-  await expect(next).toHaveText(/40.*28/);
-  await expect(next).toHaveText(data.hero.underHeadline);
-});
-
-test("one recommendation sentence sits between the hero WhatsApp button and the chapters", async ({
-  page,
-}) => {
+test("one recommendation sentence follows the first screen", async ({ page }) => {
   const block = page.locator(section("plumbing-quote-line"));
-  await expect(block.locator("footer")).toHaveText(signature);
-  const sentence = (await block.locator("p").textContent()) ?? "";
+  await expect(block.locator("figcaption")).toHaveText(signature);
+  const sentence = (await block.locator("blockquote p").textContent()) ?? "";
   expect(sentence).not.toBe("");
   expect(recommendationFile).toContain(sentence);
-
-  const order = await page
-    .locator(
-      [
-        '[data-track="plumbing-hero-whatsapp"]',
-        ".pl-hero .ai-note",
-        section("plumbing-quote-line"),
-        "[data-pl-scroll-to-film]",
-        "#orders",
-      ].join(", "),
-    )
-    .evaluateAll((els) =>
-      els.map(
-        (el) =>
-          el.getAttribute("data-track") ??
-          el.getAttribute("data-track-section") ??
-          (el.id || el.classList[0]),
-      ),
-    );
-  expect(order).toEqual([
-    "plumbing-hero-whatsapp",
-    "ai-note",
-    "plumbing-quote-line",
-    "pl-scroll-btn",
-    "orders",
-  ]);
 });
 
-test("the whole recommendation is above the closing button: picture, text, signature", async ({
+test("the recommendation card: two sentences, the picture, and the whole message behind a tap", async ({
   page,
 }) => {
-  const block = page.locator(`.pl-closing ${section("plumbing-recommendation")}`);
-  const text = (await block.locator("blockquote p").textContent()) ?? "";
-  expect(text.split("\n\n")).toEqual(recommendationFile.split("\n\n"));
+  const block = page.locator(section("plumbing-recommendation"));
+  const sentences = await block.locator("blockquote p").allTextContents();
+  expect(sentences).toHaveLength(2);
+  for (const sentence of sentences) expect(recommendationFile).toContain(sentence);
   await expect(block.locator("figcaption")).toHaveText(signature);
+  await expect(block.locator("img")).toHaveAttribute("alt", /\S/);
 
-  const picture = block.locator("img");
-  await expect(picture).toHaveAttribute("alt", /\S/);
-  await expect(picture).toHaveAttribute("loading", "lazy");
-  await picture.scrollIntoViewIfNeeded();
-  await expect
-    .poll(() => picture.evaluate((img: HTMLImageElement) => img.naturalWidth))
-    .toBeGreaterThan(0);
-  const size = await picture.evaluate((img: HTMLImageElement) => [
-    img.naturalWidth,
-    img.naturalHeight,
-    Number(img.getAttribute("width")),
-    Number(img.getAttribute("height")),
-  ]);
-  expect(size.slice(2)).toEqual(size.slice(0, 2));
-
-  const order = await block.evaluate((el) => {
-    const button = document.querySelector('[data-track="plumbing-closing-whatsapp"]');
-    const parts = [...el.querySelectorAll("img, blockquote, figcaption"), button];
-    const inOrder = parts.every(
-      (part, i) =>
-        i === 0 ||
-        !!(parts[i - 1]!.compareDocumentPosition(part!) & Node.DOCUMENT_POSITION_FOLLOWING),
-    );
-    return { tags: parts.map((part) => part?.tagName), inOrder };
-  });
-  expect(order).toEqual({ tags: ["IMG", "BLOCKQUOTE", "FIGCAPTION", "A"], inOrder: true });
-});
-
-test("the two recommendation sections are labelled once each", async ({ page }) => {
-  await expect(page.locator(section("plumbing-quote-line"))).toHaveCount(1);
-  await expect(page.locator(section("plumbing-recommendation"))).toHaveCount(1);
+  const whole = block.locator("details p");
+  await expect(whole).toBeHidden();
+  await block.locator("summary").click();
+  await expect(whole).toBeVisible();
+  const text = (await whole.textContent()) ?? "";
+  expect(text.split("\n\n")).toEqual(recommendationFile.split("\n\n"));
 });

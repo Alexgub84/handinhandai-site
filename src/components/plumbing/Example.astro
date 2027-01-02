@@ -1,0 +1,11 @@
+---
+/* What is shown is an example of an app we built; theirs is built for them. */
+import { example } from "@/data/plumbing";
+---
+
+<section class="sp-sec sp-tint" data-track-section="plumbing-example" dir="rtl">
+  <div class="pg-wrap sp-narrow">
+    <h2 class="sp-h2">{example.heading}</h2>
+    {example.leads.map((text) => <p class="sp-lead">{text}</p>)}
+  </div>
+</section>

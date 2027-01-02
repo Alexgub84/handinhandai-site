@@ -1,0 +1,16 @@
+---
+/* Apartment checks and defects, with the site film. */
+import Shot from "./Shot.astro";
+import PhoneVideo from "./PhoneVideo.astro";
+import { checks } from "@/data/plumbing";
+---
+
+<section id="operations" class="sp-sec" dir="rtl">
+  <div class="pg-wrap sp-narrow">
+    <h2 class="sp-h2">{checks.heading}</h2>
+    <div class="sp-grid sp-three">
+      {checks.shots.map((shot) => <Shot {...shot} />)}
+    </div>
+    <PhoneVideo {...checks.film} trackKey="operations" />
+  </div>
+</section>

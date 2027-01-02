@@ -1,0 +1,17 @@
+---
+/* Short answers, then what else can be built. */
+import { questions } from "@/data/plumbing";
+---
+
+<section class="sp-sec" data-track-section="plumbing-faq" dir="rtl">
+  <div class="pg-wrap sp-narrow">
+    <h2 class="sp-h2">{questions.heading}</h2>
+    <dl class="sp-faq">
+      {questions.items.map((item) => <div><dt>{item.q}</dt><dd>{item.a}</dd></div>)}
+    </dl>
+    <h3 class="sp-h3 sp-gap">{questions.addHeading}</h3>
+    <ul class="sp-day">
+      {questions.add.map((text) => <li class="sp-item"><span>{text}</span></li>)}
+    </ul>
+  </div>
+</section>
